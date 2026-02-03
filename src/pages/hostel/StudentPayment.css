@@ -1,0 +1,20 @@
+.table-info {
+  background-color: #e7f3ff !important;
+}
+
+.table-success {
+  background-color: #e6fffa !important;
+}
+
+.table-secondary {
+  opacity: 0.6;
+}
+
+.ant-table td,
+.ant-table th {
+  vertical-align: middle;
+}
+
+.ant-card {
+  border-radius: 16px;
+}

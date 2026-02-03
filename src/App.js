@@ -1,24 +1,109 @@
-import logo from './logo.svg';
-import './App.css';
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { useState, useEffect } from "react";
+
+/* PAGES */
+import Home from "./pages/Home";
+import Login from "./pages/auth/Login";
+import Register from "./pages/auth/Register";
+import ForgotPassword from "./pages/auth/ForgotPassword";
+
+import StudentDashboard from "./pages/dashboard/student/StudentDashboard";
+import AdminDashboard from "./pages/dashboard/admin/AdminDashboard";
+
+import Applications from "./pages/administration/Applications";
+import DocumentVerification from "./pages/administration/DocumentVerification";
+import InterviewSchedule from "./pages/administration/InterviewSchedule";
+import BranchAllotment from "./pages/administration/BranchAllotment";
+import MeritListSeatAllocation from "./pages/administration/MeritListSeatAllocation"; 
+import BranchChange from "./pages/administration/BranchChange";
+import AdmissionConfirm from "./pages/administration/AdmissionConfirm";
+import Notifications from "./pages/administration/Notifications";
+import NewApplication from "./pages/students/NewApplication";
+import HostelStudentList from "./pages/hostel/HostelStudentList"
+import HostelRoomManagement  from "./pages/hostel/HostelRoomManagement";
+import RoomAllotmentManagement from "./pages/hostel/RoomAllotmentManagement";
+import StudentPaymentPage from "./pages/hostel/StudentPaymentPage";
+import MessManagement from "./pages/hostel/MessManagement";
+import BillingRefundManagement from "./pages/hostel/BillingRefundManagement";
+import OverduePaymentNotification from "./pages/hostel/OverduePaymentNotification";
+import StudentRegistration from "./pages/pre-examination/StudentRegistration";
+import ExamFormApproval from "./pages/pre-examination/ExamFormApproval";
+import AddSubject from "./pages/course/AddSubject";
+import AdminExamPayments from "./pages/pre-examination/AdminExamPayments";
+
+/* LAYOUT & ROUTES */
+import AppLayout from "./components/layout/AppLayout";
+import ProtectedRoute from "./routes/ProtectedRoute";
+import ExamForm from "./pages/pre-examination/ExamForm";
+
+
 
 function App() {
+  /* ================= THEME STATE (GLOBAL) ================= */
+  const [theme, setTheme] = useState(
+    localStorage.getItem("theme") || "dark"
+  );
+
+  useEffect(() => {
+    document.body.setAttribute("data-theme", theme);
+    localStorage.setItem("theme", theme);
+  }, [theme]);
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
+    <BrowserRouter>
+      <Routes>
+
+        {/* ================= PUBLIC ROUTES ================= */}
+        <Route path="/" element={<Home theme={theme} setTheme={setTheme} />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+
+        {/* ================= STUDENT FORM ================= */}
+        <Route
+          path="/student/new-application"
+          element={<NewApplication />}
+        />
+
+        {/* ================= DASHBOARD LAYOUT ================= */}
+        <Route
+          element={
+            <ProtectedRoute role="admin,student">
+              <AppLayout theme={theme} setTheme={setTheme} />
+            </ProtectedRoute>
+          }
         >
-          Learn React
-        </a>
-      </header>
-    </div>
+          {/* STUDENT */}
+          <Route path="/dashboard" element={<StudentDashboard />} />
+          <Route path="/student/hostel-payment" element={<StudentPaymentPage/>} />
+          <Route path="/student/examform" element={<ExamForm/>} />
+        
+
+          {/* ADMIN */}
+          <Route path="/admin/dashboard" element={<AdminDashboard />} />
+          <Route path="/admin/applications" element={<Applications />} />
+          <Route path="/admin/documentverification" element={<DocumentVerification />}/>
+          <Route path="/admin/interviewschedule" element={<InterviewSchedule/>}/>
+          <Route path="/admin/MeritListSeatAllocation" element={<MeritListSeatAllocation/>}/>
+          <Route path="/admin/branchallotment" element={<BranchAllotment />}/>
+          <Route path="/admin/branchchange" element={<BranchChange />} />
+          <Route path="/admin/admissionconfirm" element={<AdmissionConfirm />}/>
+          <Route path="/admin/notifications" element={<Notifications />}/>
+          <Route path="/admin/hostel-student-list" element={<HostelStudentList />} />
+          <Route path="/admin/hostel-management" element={<HostelRoomManagement />} />
+          <Route path="/admin/room-allotment" element={<RoomAllotmentManagement />} />
+          <Route path="/student/mess-management" element={<MessManagement/>} />
+          <Route path="/student/billing-refund" element={<BillingRefundManagement/>} />
+          <Route path="/student/duepayment" element={<OverduePaymentNotification/>} />
+          <Route path="/admin/studentreg" element={<StudentRegistration/>} />
+          <Route path="/admin/examformapproval" element={<ExamFormApproval/>} />
+          <Route path="/admin/addsubject" element={<AddSubject/>} />
+          <Route path="/admin/exampayments" element={<AdminExamPayments />} />
+
+        </Route>
+
+      </Routes>
+    </BrowserRouter>
   );
 }
 

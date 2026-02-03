@@ -1,0 +1,336 @@
+import React, { useState } from "react";
+import { Layout, Menu, Typography, Switch } from "antd";
+import {
+  DashboardOutlined,
+  UserAddOutlined,
+  ApartmentOutlined,
+  BellOutlined,
+  LogoutOutlined,
+  CrownOutlined,
+  FileTextOutlined,
+  FileDoneOutlined,
+  SwapOutlined,
+  CheckCircleOutlined,
+  HomeOutlined,
+  TeamOutlined,
+} from "@ant-design/icons";
+import { Outlet, useNavigate } from "react-router-dom";
+import logo from "../../assets/images/logo.jpg";
+import { BookOutlined } from "@ant-design/icons";
+
+const { Header, Sider, Content } = Layout;
+const { Title } = Typography;
+
+export default function AppLayout({ theme, setTheme }) {
+  const [collapsed, setCollapsed] = useState(false);
+  const role = localStorage.getItem("role"); // admin / student
+  const navigate = useNavigate();
+
+  const logout = () => {
+    localStorage.clear();
+    navigate("/");
+  };
+
+  const isDark = theme === "dark";
+
+  return (
+    <Layout style={{ minHeight: "100vh" }}>
+      {/* ================= SIDEBAR ================= */}
+      <Sider
+        collapsible
+        collapsed={collapsed}
+        onCollapse={setCollapsed}
+        theme={isDark ? "dark" : "light"}
+      >
+        {/* LOGO */}
+        <div
+          style={{
+            height: 90,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <img
+            src={logo}
+            alt="MBM University"
+            style={{
+              width: collapsed ? 48 : 64,
+              height: collapsed ? 48 : 64,
+              borderRadius: "50%",
+              objectFit: "cover",
+              transition: "all 0.3s",
+              border: "2px solid var(--border-color)",
+            }}
+          />
+        </div>
+
+        {/* MENU */}
+        <Menu mode="inline" theme={isDark ? "dark" : "light"}>
+          {/* DASHBOARD */}
+          <Menu.Item
+            icon={<DashboardOutlined />}
+            onClick={() =>
+              navigate(role === "admin" ? "/admin/dashboard" : "/dashboard")
+            }
+          >
+            Dashboard
+          </Menu.Item>
+
+          {/* ================= STUDENT MENU ================= */}
+          {role === "student" && (
+            <>
+              {/* Admission Menu */}
+              <Menu.SubMenu
+                key="admission"
+                icon={<CrownOutlined />}
+                title="Admission"
+              >
+                <Menu.Item
+                  key="applications"
+                  icon={<FileTextOutlined />}
+                  onClick={() => navigate("/student/applications")}
+                >
+                  Applications
+                </Menu.Item>
+              </Menu.SubMenu>
+
+              {/* Hostel Menu (Admission ke niche, andar nahi) */}
+              <Menu.SubMenu
+                key="hostel"
+                icon={<ApartmentOutlined />}
+                title="Hostel"
+              >
+                <Menu.Item
+                  key="hostel-payment"
+                  icon={<SwapOutlined />}
+                  onClick={() => navigate("/student/hostel-payment")}
+                >
+                  Hostel Payment
+                </Menu.Item>
+                 <Menu.Item
+                  key="examform"
+                  icon={<TeamOutlined />}
+                  onClick={() => navigate("/student/examform")}
+                >
+                 Exam Form
+                </Menu.Item>
+              </Menu.SubMenu>
+            </>
+          )}
+
+          {/* ================= ADMIN MENU ================= */}
+          {role === "admin" && (
+            <>
+              {/* ===== ADMISSION MENU ===== */}
+              <Menu.SubMenu
+                key="admission"
+                icon={<CrownOutlined />}
+                title="Admission"
+              >
+                <Menu.Item
+                  key="applications"
+                  icon={<FileTextOutlined />}
+                  onClick={() => navigate("/admin/applications")}
+                >
+                  Applications
+                </Menu.Item>
+
+                <Menu.Item
+                  key="doc-verification"
+                  icon={<FileDoneOutlined />}
+                  onClick={() => navigate("/admin/documentverification")}
+                >
+                  Document Verification
+                </Menu.Item>
+
+                <Menu.Item
+                  key="interview"
+                  icon={<FileDoneOutlined />}
+                  onClick={() => navigate("/admin/interviewschedule")}
+                >
+                  Interview Schedule
+                </Menu.Item>
+
+                <Menu.Item
+                  key="merit"
+                  icon={<ApartmentOutlined />}
+                  onClick={() => navigate("/admin/meritlistseatallocation")}
+                >
+                  Merit List & Seat Allocation
+                </Menu.Item>
+
+                <Menu.Item
+                  key="confirm"
+                  icon={<CheckCircleOutlined />}
+                  onClick={() => navigate("/admin/admissionconfirm")}
+                >
+                  Admission Confirm
+                </Menu.Item>
+
+                <Menu.Item
+                  key="notify"
+                  icon={<BellOutlined />}
+                  onClick={() => navigate("/admin/notifications")}
+                >
+                  Notifications
+                </Menu.Item>
+              </Menu.SubMenu>
+
+              {/* ===== HOSTEL MENU (SEPARATE) ===== */}
+              <Menu.SubMenu key="hostel" icon={<HomeOutlined />} title="Hostel">
+                {/* <Menu.Item
+        key="hostel-students"
+        icon={<TeamOutlined />}
+        onClick={() => navigate("/admin/hostel-student-list")}
+      >
+        Hostel Student List
+      </Menu.Item> */}
+                <Menu.Item
+                  key="hostel-management"
+                  icon={<TeamOutlined />}
+                  onClick={() => navigate("/admin/hostel-management")}
+                >
+                  Hostel Room Management
+                </Menu.Item>
+                <Menu.Item
+                  key="/room-allotment"
+                  icon={<TeamOutlined />}
+                  onClick={() => navigate("/admin/room-allotment")}
+                >
+                  Hostel Allotment
+                </Menu.Item>
+
+                <Menu.Item
+                  key="mess-management"
+                  icon={<SwapOutlined />}
+                  onClick={() => navigate("/student/mess-management")}
+                >
+                  Mess Management
+                </Menu.Item>
+
+                <Menu.Item
+                  key="billing-refund"
+                  icon={<SwapOutlined />}
+                  onClick={() => navigate("/student/billing-refund")}
+                >
+                  Billing & Refund Management
+                </Menu.Item>
+
+                <Menu.Item
+                  key="duepayment"
+                  icon={<SwapOutlined />}
+                  onClick={() => navigate("/student/duepayment")}
+                >
+                  Notification
+                </Menu.Item>
+              </Menu.SubMenu>
+
+              {/* ===== Pre-Examination ===== */}
+
+              <Menu.SubMenu
+                key="Pre-Examination"
+                icon={<HomeOutlined />}
+                title="Pre-Examination"
+              >
+                <Menu.Item
+                  key="studentreg"
+                  icon={<TeamOutlined />}
+                  onClick={() => navigate("/admin/studentreg")}
+                >
+                  Student Registration
+                </Menu.Item>
+
+                <Menu.Item
+                  key="exampayments"
+                  icon={<TeamOutlined />}
+                  onClick={() => navigate("/admin/exampayments")}
+                >
+                  Admit Card Genrate
+                </Menu.Item>
+            
+               
+
+                 <Menu.Item
+                  key="examformapproval"
+                  icon={<TeamOutlined />}
+                  onClick={() => navigate("/admin/examformapproval")}
+                >
+                 Exam Form Approval
+                </Menu.Item>
+
+              </Menu.SubMenu>
+<Menu.Item
+  key="addsubject"
+  icon={<BookOutlined />}
+  onClick={() => navigate("/admin/addsubject")}
+>
+  Add Subject
+</Menu.Item>
+
+            </>
+          )}
+
+          {/* LOGOUT */}
+          <Menu.Item icon={<LogoutOutlined />} onClick={logout}>
+            Logout
+          </Menu.Item>
+        </Menu>
+      </Sider>
+
+      {/* ================= MAIN AREA ================= */}
+      <Layout>
+        {/* HEADER */}
+
+        <Header
+          style={{
+            background: isDark ? "#001529" : "#fff",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            padding: "0 24px",
+            color: isDark ? "#fff" : "#001529",
+          }}
+        >
+          {/* LEFT TITLE */}
+          <Title
+            level={4}
+            style={{
+              margin: 0,
+              color: isDark ? "#fff" : "#001529",
+            }}
+          >
+            MBM University
+          </Title>
+
+          {/* RIGHT SIDE */}
+          <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+            {/* USER ROLE */}
+            <div>👤 {role}</div>
+
+            {/* THEME SWITCH */}
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <span style={{ color: isDark ? "#fff" : "#001529" }}>
+                {isDark ? "Dark" : "Light"}
+              </span>
+              <Switch
+                checked={isDark}
+                onChange={() => setTheme(isDark ? "light" : "dark")}
+              />
+            </div>
+          </div>
+        </Header>
+        {/* CONTENT */}
+        <Content
+          style={{
+            padding: 24,
+            background: isDark ? "#0b2231" : "#fff",
+            minHeight: "calc(100vh - 64px)",
+          }}
+        >
+          <Outlet />
+        </Content>
+      </Layout>
+    </Layout>
+  );
+}

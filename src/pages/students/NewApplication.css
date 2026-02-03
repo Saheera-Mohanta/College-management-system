@@ -1,0 +1,115 @@
+/* ===== ERP MODAL STYLE ===== */
+.erp-modal {
+  width: 100%;
+  max-width: 1200px;
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: 18px;
+  background: linear-gradient(
+    145deg,
+    #041a2b,
+    #05243d
+  );
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(14px);
+}
+
+.erp-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.15);
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.erp-modal-body {
+  padding: 25px;
+}
+
+/* ===== FORM CARD OVERRIDE ===== */
+.admission-container .card {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+/* Header */
+.admission-container .card-header {
+  background: rgba(0, 0, 0, 0.35) !important;
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,0.12);
+}
+
+/* Body */
+.admission-container .card-body {
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 16px;
+  color: #fff;
+}
+
+/* Inputs */
+.admission-container .form-control,
+.admission-container .form-select {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255,255,255,0.2);
+  color: #fff;
+}
+
+.admission-container .form-control::placeholder {
+  color: rgba(255,255,255,0.6);
+}
+
+.admission-container label {
+  color: #cfd8ff;
+  font-weight: 500;
+}
+
+.step-box {
+width: 40px; /* fixed size */
+height: 40px;
+display: flex;
+align-items: center;
+justify-content: center;
+border-radius: 50%;
+background: #ddd;
+font-weight: bold;
+}
+
+
+.step-box.active {
+background: #0d6efd;
+color: white;
+}
+
+
+.step-box.completed {
+background: #198754;
+color: white;
+}
+/* Buttons */
+.btn-primary {
+  background: #0d6efd;
+  border: none;
+}
+
+.btn-success {
+  background: #198754;
+  border: none;
+}
+
+.btn-secondary {
+  background: rgba(255,255,255,0.2);
+  border: none;
+}
+/* FIX dropdown option visibility */
+select.form-select {
+  background-color: #fff !important;
+  color: #000 !important;
+}
+
+select.form-select option {
+  background-color: #fff !important;
+  color: #000 !important;
+}

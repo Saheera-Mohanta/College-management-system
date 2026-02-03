@@ -1,0 +1,137 @@
+mbm-university-erp/
+│
+├── public/
+│   ├── index.html
+│   ├── favicon.ico
+│   └── assets/
+│       └── images/
+│
+├── src/
+│
+│   ├── api/                        # Only API calls
+│   │   ├── axiosInstance.js
+│   │   ├── auth.api.js
+│   │   ├── student.api.js
+│   │   ├── faculty.api.js
+│   │   ├── finance.api.js
+│   │   └── exam.api.js
+│
+│   ├── assets/                     # Static resources
+│   │   ├── images/
+│   │   ├── icons/
+│   │   └── styles/
+│   │       ├── variables.css
+│   │       ├── theme.css
+│   │       └── global.css
+│
+│   ├── components/                 # Reusable UI components
+│   │
+│   │   ├── common/
+│   │   │   ├── Button.jsx
+│   │   │   ├── Input.jsx
+│   │   │   ├── Modal.jsx
+│   │   │   ├── Table.jsx
+│   │   │   └── Loader.jsx
+│   │
+│   │   ├── layout/
+│   │   │   ├── AdminLayout.jsx
+│   │   │   ├── StudentLayout.jsx
+│   │   │   ├── FacultyLayout.jsx
+│   │   │   ├── Header.jsx
+│   │   │   ├── Sidebar.jsx
+│   │   │   └── Footer.jsx
+│
+│   ├── config/                     # App level configs
+│   │   ├── constants.js
+│   │   ├── roles.js
+│   │   ├── permissions.js
+│   │   └── menu.config.js
+│
+│   ├── context/                    # Global state
+│   │   ├── AuthContext.jsx
+│   │   ├── UserContext.jsx
+│   │   └── ThemeContext.jsx
+│
+│   ├── hooks/                      # Custom hooks
+│   │   ├── useAuth.js
+│   │   ├── usePermission.js
+│   │   └── useFetch.js
+│
+│   ├── pages/                      # ERP MODULES (CORE)
+│   │
+│   │   ├── auth/
+│   │   │   ├── Login.jsx
+│   │   │   ├── ForgotPassword.jsx
+│   │   │   └── ResetPassword.jsx
+│   │
+│   │   ├── dashboard/
+│   │   │   ├── admin/
+│   │   │   │   └── AdminDashboard.jsx
+│   │   │   ├── student/
+│   │   │   │   └── StudentDashboard.jsx
+│   │   │   └── faculty/
+│   │   │       └── FacultyDashboard.jsx
+│   │
+│   │   ├── students/
+│   │   │   ├── StudentList.jsx
+│   │   │   ├── StudentAdd.jsx
+│   │   │   ├── StudentEdit.jsx
+│   │   │   └── StudentProfile.jsx
+│   │
+│   │   ├── faculty/
+│   │   │   ├── FacultyList.jsx
+│   │   │   ├── FacultyAdd.jsx
+│   │   │   └── FacultyProfile.jsx
+│   │
+│   │   ├── academics/
+│   │   │   ├── Courses.jsx
+│   │   │   ├── Subjects.jsx
+│   │   │   ├── Attendance.jsx
+│   │   │   └── Timetable.jsx
+│   │
+│   │   ├── examinations/
+│   │   │   ├── ExamList.jsx
+│   │   │   ├── MarksEntry.jsx
+│   │   │   └── Results.jsx
+│   │
+│   │   ├── finance/
+│   │   │   ├── FeesCollection.jsx
+│   │   │   ├── FeeStructure.jsx
+│   │   │   ├── Payments.jsx
+│   │   │   └── FinanceReports.jsx
+│   │
+│   │   ├── administration/
+│   │   │   ├── Users.jsx
+│   │   │   ├── Roles.jsx
+│   │   │   ├── Permissions.jsx
+│   │   │   └── Settings.jsx
+│   │
+│   │   └── reports/
+│   │       ├── StudentReports.jsx
+│   │       ├── AcademicReports.jsx
+│   │       └── FinanceReports.jsx
+│
+│   ├── routes/                     # Routing & protection
+│   │   ├── AppRoutes.jsx
+│   │   ├── PrivateRoute.jsx
+│   │   └── RoleRoute.jsx
+│
+│   ├── services/                   # Business logic
+│   │   ├── auth.service.js
+│   │   ├── student.service.js
+│   │   ├── faculty.service.js
+│   │   └── finance.service.js
+│
+│   ├── utils/                      # Helpers
+│   │   ├── date.utils.js
+│   │   ├── format.utils.js
+│   │   └── validation.utils.js
+│
+│   ├── App.jsx
+│   ├── index.js
+│   └── reportWebVitals.js
+│
+├── .env
+├── .gitignore
+├── package.json
+└── README.md

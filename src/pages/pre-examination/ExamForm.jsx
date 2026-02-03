@@ -1,0 +1,369 @@
+import React, { useEffect, useState } from "react";
+import {
+  Card,
+  Form,
+  Input,
+  Select,
+  Button,
+  Typography,
+  Row,
+  Col,
+  Divider,
+  message,
+  Modal,
+} from "antd";
+import { Upload } from "antd";
+import { InboxOutlined } from "@ant-design/icons";
+import { useLocation } from "react-router-dom";
+
+const { Title, Text } = Typography;
+const { Option } = Select;
+
+const ExaminationForm = () => {
+  const [form] = Form.useForm();
+  const [student, setStudent] = useState(null);
+  const [courseData, setCourseData] = useState(null);
+  const [semesters, setSemesters] = useState([]);
+  const [subjects, setSubjects] = useState([]);
+  const [paymentModalOpen, setPaymentModalOpen] = useState(false);
+  const [latestExamFormIndex, setLatestExamFormIndex] = useState(null);
+  const [photo, setPhoto] = useState(null);
+
+  /* ===== LOAD DATA ===== */
+ const location = useLocation(); // inside the component
+
+useEffect(() => {
+  // Load student and course data
+  const applications = JSON.parse(localStorage.getItem("applications")) || [];
+  const courses = JSON.parse(localStorage.getItem("courses")) || [];
+
+  if (applications.length === 0) return;
+
+  const studentData = applications[0];
+  setStudent(studentData);
+
+  const matchedCourse = courses.find(
+    (c) =>
+      c.courseName === studentData.course &&
+      c.branch === studentData.branch
+  );
+
+  if (!matchedCourse) {
+    message.error("Subject master not configured for your course");
+    return;
+  }
+
+  setCourseData(matchedCourse);
+  setSemesters(Object.keys(matchedCourse.semesters));
+
+  // 🔑 Check if Dashboard sent flag to auto-open payment modal
+  if (location.state?.openPaymentModal) {
+    const examForms = JSON.parse(localStorage.getItem("examForms")) || [];
+    const lastIndex = examForms.findIndex(f => f.appId === studentData.appId);
+
+    if (lastIndex !== -1) {
+      setLatestExamFormIndex(lastIndex); // set index for modal
+      setPaymentModalOpen(true); // open payment modal
+    }
+  }
+}, [location.state]); 
+
+  /* ===== SEM CHANGE ===== */
+  const handleSemesterChange = (semester) => {
+    if (courseData?.semesters?.[semester]) {
+      setSubjects(courseData.semesters[semester]);
+      form.setFieldsValue({ subject: undefined });
+    } else {
+      setSubjects([]);
+    }
+  };
+
+  const handlePhotoUpload = (file) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      setPhoto(reader.result); // Base64 string
+    };
+    reader.readAsDataURL(file);
+    return false; // Prevent default upload behavior
+  };
+  /* ===== SUBMIT ===== */
+  const onFinish = (values) => {
+    const examForms = JSON.parse(localStorage.getItem("examForms")) || [];
+
+    examForms.push({
+      appId: student.appId,
+      name: `${student.fullName} ${student.lastName}`,
+      course: student.course,
+      branch: student.branch,
+      semester: values.semester,
+      subjects: values.subject.map((code) => {
+        const s = subjects.find((sub) => sub.code === code);
+        return { code: s.code, name: s.name };
+      }),
+        photo: photo || "", 
+      // 🔑 IMPORTANT STATUS
+      status: "FORM_SUBMITTED",
+      paymentStatus: "PENDING",
+
+      submitDate: new Date().toLocaleString(),
+    });
+
+    localStorage.setItem("examForms", JSON.stringify(examForms));
+
+    setLatestExamFormIndex(examForms.length - 1); // 🔑 track last form
+    setPaymentModalOpen(true); // 🔥 OPEN PAYMENT POPUP
+
+    message.success("Exam Form Submitted. Please complete payment.");
+  };
+  if (!student) return null;
+
+  return (
+    <Card
+      bordered={false}
+      style={{
+        maxWidth: 950,
+        margin: "30px auto",
+        boxShadow: "0 6px 20px rgba(0,0,0,0.15)",
+      }}
+    >
+      {/* ===== COLLEGE HEADER ===== */}
+      <div style={{ textAlign: "center" }}>
+        <Title level={3} style={{ marginBottom: 0 }}>
+          MBM University
+        </Title>
+        <Text type="secondary">Jodhpur, Rajasthan – 342001</Text>
+
+        <Divider />
+        <Title level={4}>Examination Application Form</Title>
+      </div>
+
+      <Form layout="vertical" form={form} onFinish={onFinish}>
+        {/* ===== STUDENT DETAILS ===== */}
+        <Card
+          size="small"
+          title="Student Information"
+          style={{ marginBottom: 20 }}
+        >
+          <Form.Item label="Upload Photo" required>
+            <Upload.Dragger
+              name="photo"
+              multiple={false}
+              beforeUpload={handlePhotoUpload}
+              accept="image/*"
+              maxCount={1}
+            >
+              <p className="ant-upload-drag-icon">
+                <InboxOutlined />
+              </p>
+              <p className="ant-upload-text">
+                Click or drag file to this area to upload
+              </p>
+            </Upload.Dragger>
+          </Form.Item>
+
+          {photo && (
+            <div style={{ marginTop: 10, textAlign: "center" }}>
+              <Text strong>Preview:</Text>
+              <br />
+              <img
+                src={photo}
+                alt="Preview"
+                style={{ maxWidth: 120, borderRadius: 6, marginTop: 5 }}
+              />
+            </div>
+          )}
+          <Row gutter={16}>
+            <Col span={8}>
+              <Form.Item label="Student Name">
+                <Input
+                  value={`${student.fullName} ${student.lastName}`}
+                  disabled
+                />
+              </Form.Item>
+            </Col>
+            <Col span={8}>
+              <Form.Item label="Father Name">
+                <Input value={student.fatherName} disabled />
+              </Form.Item>
+            </Col>
+            <Col span={8}>
+              <Form.Item label="Mother Name">
+                <Input value={student.motherName} disabled />
+              </Form.Item>
+            </Col>
+          </Row>
+
+          <Row gutter={16}>
+            <Col span={6}>
+              <Form.Item label="Gender">
+                <Input value={student.gender} disabled />
+              </Form.Item>
+            </Col>
+            <Col span={6}>
+              <Form.Item label="DOB">
+                <Input value={student.dob} disabled />
+              </Form.Item>
+            </Col>
+            <Col span={6}>
+              <Form.Item label="Category">
+                <Input value={student.category} disabled />
+              </Form.Item>
+            </Col>
+            <Col span={6}>
+              <Form.Item label="Session">
+                <Input value={student.session} disabled />
+              </Form.Item>
+            </Col>
+          </Row>
+
+          <Row gutter={16}>
+            <Col span={8}>
+              <Form.Item label="Course">
+                <Input value={student.course} disabled />
+              </Form.Item>
+            </Col>
+            <Col span={8}>
+              <Form.Item label="Branch">
+                <Input value={student.branch} disabled />
+              </Form.Item>
+            </Col>
+            <Col span={8}>
+              <Form.Item label="Mobile No.">
+                <Input value={student.mobile} disabled />
+              </Form.Item>
+            </Col>
+          </Row>
+        </Card>
+
+        {/* ===== EXAM DETAILS ===== */}
+        <Card size="small" title="Examination Details">
+          <Row gutter={16}>
+            <Col span={12}>
+              <Form.Item
+                label="Semester"
+                name="semester"
+                rules={[{ required: true }]}
+              >
+                <Select
+                  placeholder="Select Semester"
+                  onChange={handleSemesterChange}
+                >
+                  {semesters.map((s) => (
+                    <Option key={s} value={s}>
+                      Semester {s}
+                    </Option>
+                  ))}
+                </Select>
+              </Form.Item>
+            </Col>
+
+            <Col span={12}>
+              <Form.Item
+                label="Subjects"
+                name="subject"
+                rules={[{ required: true, message: "Select subject(s)" }]}
+              >
+                <Select
+                  placeholder="Select Subject(s)"
+                  mode="multiple" // 🔑 allow multiple selection
+                >
+                  {subjects.map((sub) => (
+                    <Option key={sub.code} value={sub.code}>
+                      {sub.code} — {sub.name}
+                    </Option>
+                  ))}
+                </Select>
+              </Form.Item>
+            </Col>
+          </Row>
+        </Card>
+
+        {/* ===== DECLARATION ===== */}
+        <Divider />
+        <Text type="secondary">
+          I hereby declare that the information furnished above is true and
+          correct to the best of my knowledge. I agree to abide by the rules and
+          regulations of the examination.
+        </Text>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "center",
+            gap: 16,
+            marginTop: 25,
+          }}
+        >
+          <Button size="large" onClick={() => window.history.back()}>
+            Back
+          </Button>
+
+          <Button type="primary" size="large" htmlType="submit">
+            Submit Examination Form
+          </Button>
+        </div>
+      </Form>
+
+      {/* ===== PAYMENT MODAL ===== */}
+      <Modal
+        title="Examination Fee Payment"
+        open={paymentModalOpen}
+        footer={null}
+        closable={true} // ✅ cross button
+        onCancel={() => {
+          message.warning("Payment pending. Complete payment to proceed.");
+          setPaymentModalOpen(false);
+        }}
+      >
+        <Form
+          layout="vertical"
+          onFinish={() => {
+            const examForms =
+              JSON.parse(localStorage.getItem("examForms")) || [];
+
+            if (latestExamFormIndex !== null) {
+              examForms[latestExamFormIndex].paymentStatus = "PAID";
+              examForms[latestExamFormIndex].status = "PAYMENT_SUCCESS";
+              examForms[latestExamFormIndex].paymentDate =
+                new Date().toLocaleString();
+
+              localStorage.setItem("examForms", JSON.stringify(examForms));
+            }
+
+            message.success("Payment Successful 🎉");
+            setPaymentModalOpen(false);
+            form.resetFields(["semester", "subject"]);
+          }}
+        >
+          <Form.Item label="Student Name">
+            <Input value={`${student.fullName} ${student.lastName}`} disabled />
+          </Form.Item>
+
+          <Form.Item label="Course">
+            <Input value={`${student.course} (${student.branch})`} disabled />
+          </Form.Item>
+
+          <Form.Item label="Examination Fee">
+            <Input value="₹ 1500" disabled />
+          </Form.Item>
+
+          <Form.Item
+            label="Payment Mode"
+            rules={[{ required: true, message: "Select payment mode" }]}
+          >
+            <Select placeholder="Select Payment Mode">
+              <Option value="UPI">UPI</Option>
+              <Option value="Card">Debit / Credit Card</Option>
+              <Option value="NetBanking">Net Banking</Option>
+            </Select>
+          </Form.Item>
+
+          <Button type="primary" htmlType="submit" block>
+            Pay Now
+          </Button>
+        </Form>
+      </Modal>
+    </Card>
+  );
+};
+
+export default ExaminationForm;

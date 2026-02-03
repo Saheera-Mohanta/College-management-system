@@ -11,3 +11,78 @@ code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
     monospace;
 }
+
+
+/* =====================
+   THEME VARIABLES
+===================== */
+
+/* 🌙 DARK MODE (default) */
+:root {
+  --bg-main: #0b1c2d;
+  --bg-card: #10273f;
+  --text-main: #ffffff;
+  --text-muted: #bfc9d4;
+  --border-color: #1f3b57;
+  --primary: #0d6efd;
+}
+
+/* ☀️ LIGHT MODE */
+[data-theme="light"] {
+  --bg-main: #f4f6f9;
+  --bg-card: #ffffff;
+  --text-main: #000000;
+  --text-muted: #6c757d;
+  --border-color: #dee2e6;
+  --primary: #0d6efd;
+}
+
+/* =====================
+   GLOBAL APPLY
+===================== */
+
+body {
+  background-color: var(--bg-main);
+  color: var(--text-main);
+  transition: all 0.3s ease;
+}
+
+/* Cards */
+.card {
+  background-color: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+}
+
+/* Sidebar / Menus */
+.sidebar,
+.navbar {
+  background-color: var(--bg-card) !important;
+  color: var(--text-main);
+}
+
+/* Tables */
+.table {
+  color: var(--text-main);
+}
+.table thead {
+  background-color: var(--bg-card);
+}
+
+/* Forms */
+.form-control,
+.form-select {
+  background-color: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+}
+
+.form-control::placeholder {
+  color: var(--text-muted);
+}
+
+/* Buttons */
+.btn-primary {
+  background-color: var(--primary);
+  border: none;
+}
