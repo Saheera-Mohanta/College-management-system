@@ -11,7 +11,9 @@ import {
   Descriptions,
   Popconfirm,
   Select,
+  DatePicker,
 } from "antd";
+import dayjs from "dayjs";
 
 const { Title } = Typography;
 const { Option } = Select;
@@ -21,13 +23,23 @@ const MeritList = () => {
   const [viewApp, setViewApp] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
+  const [coursesData, setCoursesData] = useState([]);
+
+  // Filters
+  const [selectedCourse, setSelectedCourse] = useState("");
+  const [selectedBranch, setSelectedBranch] = useState("");
+  const [selectedSession, setSelectedSession] = useState(null);
+
+  const [filteredApps, setFilteredApps] = useState([]);
+
   useEffect(() => {
     loadApplications();
+    const coursesLocal = JSON.parse(localStorage.getItem("courses")) || [];
+    setCoursesData(coursesLocal);
   }, []);
 
   const loadApplications = () => {
     const raw = JSON.parse(localStorage.getItem("applications")) || [];
-    // Only Approved + Verified + Selected Interview
     const filtered = raw.filter(
       (app) =>
         app.status === "Approved" &&
@@ -35,6 +47,32 @@ const MeritList = () => {
         app.interviewResult === "Selected"
     );
     setApplications(filtered);
+    setFilteredApps(filtered);
+  };
+
+  // Update filtered applications whenever filter changes
+  useEffect(() => {
+    let apps = [...applications];
+
+    if (selectedCourse) apps = apps.filter((a) => a.course === selectedCourse);
+
+    if (selectedBranch) apps = apps.filter((a) => a.branch === selectedBranch);
+
+    if (selectedSession) {
+      const year = selectedSession.year();
+      apps = apps.filter(
+        (a) => a.session && a.session.startsWith(year.toString())
+      );
+    }
+
+    setFilteredApps(apps);
+  }, [applications, selectedCourse, selectedBranch, selectedSession]);
+
+  // Get branches dynamically for selected course
+  const getBranchesForCourse = (courseName) => {
+    return coursesData
+      .filter((c) => c.courseName === courseName)
+      .map((c) => c.branch);
   };
 
   // View application details
@@ -67,7 +105,6 @@ const MeritList = () => {
 
   // Update localStorage in sync
   const updateLocalStorage = (updatedApps) => {
-    // Also update the original applications list
     const allApps = JSON.parse(localStorage.getItem("applications")) || [];
     const newAllApps = allApps.map((app) => {
       const updatedApp = updatedApps.find((u) => u.appId === app.appId);
@@ -91,10 +128,11 @@ const MeritList = () => {
             style={{ width: 150 }}
             onChange={(value) => allocateBranch(record.appId, value)}
           >
-            <Option value="Computer Science">Computer Science</Option>
-            <Option value="Electronics">Electronics</Option>
-            <Option value="Mechanical">Mechanical</Option>
-            <Option value="Civil">Civil</Option>
+            {getBranchesForCourse(record.course).map((b, idx) => (
+              <Option key={idx} value={b}>
+                {b}
+              </Option>
+            ))}
           </Select>
         ),
     },
@@ -124,9 +162,11 @@ const MeritList = () => {
           <Popconfirm
             title="Remove this student from merit list?"
             onConfirm={() => {
-              const updated = applications.filter((app) => app.appId !== record.appId);
+              const updated = applications.filter(
+                (app) => app.appId !== record.appId
+              );
               setApplications(updated);
-              // Also remove from main localStorage
+              // Reset in main localStorage
               const allApps = JSON.parse(localStorage.getItem("applications")) || [];
               const newAllApps = allApps.map((app) =>
                 app.appId === record.appId
@@ -147,14 +187,60 @@ const MeritList = () => {
   ];
 
   return (
-    <div style={{ minHeight: "100vh",  padding: 24 }}>
+    <div style={{ minHeight: "100vh", padding: 24 }}>
       <Card>
         <Title level={3} style={{ color: "#fff" }}>
           Merit List & Seat/Branch Allocation
         </Title>
+
+        {/* FILTERS */}
+        <div style={{ marginBottom: 16, display: "flex", gap: 16 }}>
+          <Select
+            placeholder="Select Course"
+            style={{ width: 180 }}
+            value={selectedCourse || undefined}
+            onChange={(value) => {
+              setSelectedCourse(value);
+              setSelectedBranch("");
+            }}
+            allowClear
+          >
+            {coursesData.map((c, idx) => (
+              <Option key={idx} value={c.courseName}>
+                {c.courseName}
+              </Option>
+            ))}
+          </Select>
+
+          <Select
+            placeholder="Select Branch"
+            style={{ width: 180 }}
+            value={selectedBranch || undefined}
+            onChange={setSelectedBranch}
+            allowClear
+            disabled={!selectedCourse}
+          >
+            {getBranchesForCourse(selectedCourse).map((b, idx) => (
+              <Option key={idx} value={b}>
+                {b}
+              </Option>
+            ))}
+          </Select>
+
+          <DatePicker
+            picker="year"
+            placeholder="Select Start Year"
+            style={{ width: 180 }}
+            value={selectedSession}
+            onChange={(value) => setSelectedSession(value)}
+            allowClear
+          />
+        </div>
+
+        {/* TABLE */}
         <Table
           columns={columns}
-          dataSource={applications}
+          dataSource={filteredApps}
           rowKey="appId"
           pagination={{ pageSize: 5 }}
         />

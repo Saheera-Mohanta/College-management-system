@@ -30,11 +30,22 @@ import StudentRegistration from "./pages/pre-examination/StudentRegistration";
 import ExamFormApproval from "./pages/pre-examination/ExamFormApproval";
 import AddSubject from "./pages/course/AddSubject";
 import AdminExamPayments from "./pages/pre-examination/AdminExamPayments";
+import ExamTimeTable from "./pages/pre-examination/ExamTimeTable";
+import CreateQuestionPaper from "./pages/pre-examination/CreateQuestionPaper";
+import QuestionPaperDashboard from "./pages/pre-examination/QuestionPaperDashboard";
+import BarcodeScriptMapping from "./pages/pre-examination/BarcodeScriptMapping";
+import CentreQuestionPaperRequirement from "./pages/pre-examination/CentreQuestionPaperRequirement";
+import SeatingDashboard from "./pages/pre-examination/SeatingDashboard";
+import CentreAllocation from "./pages/pre-examination/CentreAllocation";
+import SeatingArrangement from "./pages/pre-examination/SeatingArrangement";
+import SeatingPreview from "./pages/pre-examination/SeatingPreview";
 
 /* LAYOUT & ROUTES */
 import AppLayout from "./components/layout/AppLayout";
 import ProtectedRoute from "./routes/ProtectedRoute";
-import ExamForm from "./pages/pre-examination/ExamForm";
+import ExamForm from "./pages/pre-examination/ExamForm"; // ✅ default
+
+
 
 
 
@@ -99,6 +110,18 @@ function App() {
           <Route path="/admin/examformapproval" element={<ExamFormApproval/>} />
           <Route path="/admin/addsubject" element={<AddSubject/>} />
           <Route path="/admin/exampayments" element={<AdminExamPayments />} />
+          <Route path="/admin/examtimetable" element={<ExamTimeTable />} />
+          <Route path="/admin/question-paper" element={<QuestionPaperDashboard />} />
+          <Route path="/admin/questioncreate" element={<CreateQuestionPaper />} />
+          <Route path="/admin/question-paper-barcode" element={<BarcodeScriptMapping />} />
+          <Route path="/admin/CentreQuestionPaper" element={<CentreQuestionPaperRequirement />} />
+          <Route path="/admin/seatingdashboard" element={< SeatingDashboard/>}/>
+          <Route path="/admin/centerallocation" element={< CentreAllocation/>}/>
+          <Route path="/admin/seatingarrangement" element={< SeatingArrangement/>}/>
+          <Route path="/admin/seatingpreview" element={< SeatingPreview/>}/>
+          
+
+
 
         </Route>
 

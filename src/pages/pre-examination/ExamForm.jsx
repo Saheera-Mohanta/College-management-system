@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+
 import {
   Card,
   Form,
@@ -11,6 +12,7 @@ import {
   Divider,
   message,
   Modal,
+   Tag,
 } from "antd";
 import { Upload } from "antd";
 import { InboxOutlined } from "@ant-design/icons";
@@ -19,7 +21,7 @@ import { useLocation } from "react-router-dom";
 const { Title, Text } = Typography;
 const { Option } = Select;
 
-const ExaminationForm = () => {
+const ExamForm = () => {
   const [form] = Form.useForm();
   const [student, setStudent] = useState(null);
   const [courseData, setCourseData] = useState(null);
@@ -33,13 +35,21 @@ const ExaminationForm = () => {
  const location = useLocation(); // inside the component
 
 useEffect(() => {
-  // Load student and course data
   const applications = JSON.parse(localStorage.getItem("applications")) || [];
   const courses = JSON.parse(localStorage.getItem("courses")) || [];
+  const currentUser = JSON.parse(localStorage.getItem("currentUser"));
 
-  if (applications.length === 0) return;
+  if (!currentUser) return;
 
-  const studentData = applications[0];
+  const studentData = applications.find(
+    (a) => a.email === currentUser.email
+  );
+
+  if (!studentData) {
+    message.error("Student record not found");
+    return;
+  }
+
   setStudent(studentData);
 
   const matchedCourse = courses.find(
@@ -56,27 +66,28 @@ useEffect(() => {
   setCourseData(matchedCourse);
   setSemesters(Object.keys(matchedCourse.semesters));
 
-  // 🔑 Check if Dashboard sent flag to auto-open payment modal
+  // Auto-open payment modal if redirected
   if (location.state?.openPaymentModal) {
     const examForms = JSON.parse(localStorage.getItem("examForms")) || [];
-    const lastIndex = examForms.findIndex(f => f.appId === studentData.appId);
+    const lastIndex = examForms.findIndex(
+      (f) => f.appId === studentData.appId
+    );
 
     if (lastIndex !== -1) {
-      setLatestExamFormIndex(lastIndex); // set index for modal
-      setPaymentModalOpen(true); // open payment modal
+      setLatestExamFormIndex(lastIndex);
+      setPaymentModalOpen(true);
     }
   }
-}, [location.state]); 
+}, [location.state]);
+
 
   /* ===== SEM CHANGE ===== */
   const handleSemesterChange = (semester) => {
-    if (courseData?.semesters?.[semester]) {
-      setSubjects(courseData.semesters[semester]);
-      form.setFieldsValue({ subject: undefined });
-    } else {
-      setSubjects([]);
-    }
-  };
+  const semSubjects = courseData?.semesters?.[semester] || [];
+  setSubjects(semSubjects);
+  form.setFieldsValue({ subject: [] });
+};
+
 
   const handlePhotoUpload = (file) => {
     const reader = new FileReader();
@@ -258,22 +269,44 @@ useEffect(() => {
             </Col>
 
             <Col span={12}>
-              <Form.Item
-                label="Subjects"
-                name="subject"
-                rules={[{ required: true, message: "Select subject(s)" }]}
-              >
-                <Select
-                  placeholder="Select Subject(s)"
-                  mode="multiple" // 🔑 allow multiple selection
-                >
-                  {subjects.map((sub) => (
-                    <Option key={sub.code} value={sub.code}>
-                      {sub.code} — {sub.name}
-                    </Option>
-                  ))}
-                </Select>
-              </Form.Item>
+<Form.Item
+  label="Subjects"
+  name="subject"
+  rules={[{ required: true, message: "Select subject(s)" }]}
+>
+  <Select
+    mode="multiple"
+    placeholder="Select Subjects"
+    optionLabelProp="label"
+  >
+    {subjects.map((sub) => (
+      <Option
+        key={sub.code}
+        value={sub.code}
+        label={`${sub.name} (${sub.subjectType})`}
+      >
+        <div style={{ display: "flex", justifyContent: "space-between" }}>
+          <span>
+            {sub.code} — {sub.name}
+          </span>
+          <Tag
+            color={
+              sub.subjectType === "Core"
+                ? "blue"
+                : sub.subjectType === "Elective"
+                ? "green"
+                : "orange"
+            }
+          >
+            {sub.subjectType}
+          </Tag>
+        </div>
+      </Option>
+    ))}
+  </Select>
+</Form.Item>
+
+
             </Col>
           </Row>
         </Card>
@@ -366,4 +399,4 @@ useEffect(() => {
   );
 };
 
-export default ExaminationForm;
+export default ExamForm;

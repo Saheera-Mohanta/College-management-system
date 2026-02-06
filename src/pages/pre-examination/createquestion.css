@@ -1,0 +1,191 @@
+/* ===== Page ===== */
+.exam-wrapper {
+  display: flex;
+  justify-content: center;
+  background: #f2f2f2;
+  padding: 20px;
+}
+
+.exam-page {
+  width: 794px; /* A4 width */
+  min-height: 1123px;
+  background: #fff;
+  padding: 40px;
+  font-family: "Times New Roman", serif;
+  font-size: 15px;
+  color: #000;
+}
+
+/* ===== Top Line ===== */
+.top-line {
+  display: flex;
+  justify-content: space-between;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+/* ===== Header ===== */
+.exam-header {
+  text-align: center;
+  margin-bottom: 15px;
+}
+
+.exam-header h4,
+.exam-header h5,
+.exam-header p {
+  margin: 3px 0;
+  font-weight: bold;
+}
+
+/* ===== Meta ===== */
+.exam-meta {
+  display: flex;
+  justify-content: space-between;
+  font-weight: bold;
+  margin: 10px 0;
+}
+
+/* ===== Instructions ===== */
+.instruction {
+  margin-top: 10px;
+  text-align: justify;
+}
+
+/* ===== Note ===== */
+.note-title {
+  font-weight: bold;
+  margin-top: 8px;
+}
+
+.note-list {
+  margin-left: 30px;
+  margin-bottom: 10px;
+}
+
+.note-list li {
+  line-height: 1.5;
+}
+
+/* ===== Questions ===== */
+.question-row {
+  margin-bottom: 18px;
+}
+
+.question-line {
+  display: flex;
+  align-items: flex-start;
+}
+
+.q-no {
+  width: 30px;
+  font-weight: bold;
+}
+
+.q-text {
+  flex: 1;
+}
+
+.q-text pre {
+  margin: 0;
+  white-space: pre-wrap;
+  font-family: "Times New Roman", serif;
+}
+
+.q-marks {
+  width: 40px;
+  text-align: right;
+  font-weight: bold;
+}
+
+/* ===== MCQ ===== */
+.mcq-options {
+  margin-left: 45px;
+  margin-top: 6px;
+}
+
+.mcq-options li {
+  line-height: 1.6;
+}
+/* ----------------------------- */
+.dashboard-header {
+  border-bottom: 1px solid #e5e5e5;
+  padding-bottom: 10px;
+}
+.dashboard-header h3 {
+  color: #ffffff;
+}
+
+.dashboard-header p {
+  color: #e9ecef !important;
+  font-size: 14px;
+}
+
+/* Action Cards */
+.action-card {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 25px;
+  text-align: center;
+  cursor: pointer;
+  height: 100%;
+  transition: all 0.25s ease;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.action-card h5 {
+  margin-top: 12px;
+  font-weight: 600;
+}
+
+.action-card p {
+  font-size: 14px;
+  color: #6c757d;
+  margin-bottom: 0;
+}
+
+.action-icon {
+  font-size: 38px;
+}
+
+/* Hover Effects */
+.action-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.12);
+}
+
+/* Color Variants */
+.action-card.create {
+  border-top: 4px solid #2c323a;
+}
+
+.action-card.requirement {
+  border-top: 4px solid #ffc107;
+}
+
+.action-card.barcode {
+  border-top: 4px solid #198754;
+}
+
+/* ------------------------------ */
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  .exam-page,
+  .exam-page * {
+    visibility: visible;
+  }
+
+  .exam-page {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+  }
+
+  button {
+    display: none !important;
+  }
+}

@@ -27,10 +27,10 @@ export default function AppLayout({ theme, setTheme }) {
   const navigate = useNavigate();
 
   const logout = () => {
-    localStorage.clear();
+    localStorage.removeItem("auth");
+    localStorage.removeItem("role");
     navigate("/");
   };
-
   const isDark = theme === "dark";
 
   return (
@@ -108,12 +108,12 @@ export default function AppLayout({ theme, setTheme }) {
                 >
                   Hostel Payment
                 </Menu.Item>
-                 <Menu.Item
+                <Menu.Item
                   key="examform"
                   icon={<TeamOutlined />}
                   onClick={() => navigate("/student/examform")}
                 >
-                 Exam Form
+                  Exam Form
                 </Menu.Item>
               </Menu.SubMenu>
             </>
@@ -242,32 +242,54 @@ export default function AppLayout({ theme, setTheme }) {
                 </Menu.Item>
 
                 <Menu.Item
+                  key="examformapproval"
+                  icon={<TeamOutlined />}
+                  onClick={() => navigate("/admin/examformapproval")}
+                >
+                  Exam Form Approval
+                </Menu.Item>
+
+                <Menu.Item
+                  key="examtimetable"
+                  icon={<TeamOutlined />}
+                  onClick={() => navigate("/admin/examtimetable")}
+                >
+                  Exam Time Table
+                </Menu.Item>
+
+                <Menu.Item
                   key="exampayments"
                   icon={<TeamOutlined />}
                   onClick={() => navigate("/admin/exampayments")}
                 >
                   Admit Card Genrate
                 </Menu.Item>
-            
-               
 
-                 <Menu.Item
-                  key="examformapproval"
+                <Menu.Item
+                  key="question-paper"
                   icon={<TeamOutlined />}
-                  onClick={() => navigate("/admin/examformapproval")}
+                  onClick={() => navigate("/admin/question-paper")}
                 >
-                 Exam Form Approval
+                  Create Question Paper
+                </Menu.Item>
+
+                <Menu.Item
+                  key="seatingdashboard"
+                  icon={<TeamOutlined />}
+                  onClick={() => navigate("/admin/seatingdashboard")}
+                >
+                  Seating Dashboard
                 </Menu.Item>
 
               </Menu.SubMenu>
-<Menu.Item
-  key="addsubject"
-  icon={<BookOutlined />}
-  onClick={() => navigate("/admin/addsubject")}
->
-  Add Subject
-</Menu.Item>
 
+              <Menu.Item
+                key="addsubject"
+                icon={<BookOutlined />}
+                onClick={() => navigate("/admin/addsubject")}
+              >
+                Add Subject
+              </Menu.Item>
             </>
           )}
 

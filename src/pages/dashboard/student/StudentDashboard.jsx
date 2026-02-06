@@ -9,17 +9,25 @@ import {
   BarChartOutlined,
 } from "@ant-design/icons";
 
-const { Title, Text } = Typography;
+
+
+const { Title, Text } = Typography
+const normalize = (val = "") =>
+  val.toString().replace(/[-.\s]/g, "").toLowerCase();
 
 export default function StudentDashboard() {
   const navigate = useNavigate();
 
-  // ------------------- STUDENT DATA -------------------
+  /* ===================== LOAD DATA ===================== */
   const currentUser = JSON.parse(localStorage.getItem("currentUser"));
   const applications = JSON.parse(localStorage.getItem("applications")) || [];
   const examControls = JSON.parse(localStorage.getItem("examControls")) || [];
+  const examForms = JSON.parse(localStorage.getItem("examForms")) || [];
 
-  const student = applications.find((a) => a.email === currentUser?.email);
+  const student = applications.find(
+    (a) => a.email === currentUser?.email
+  );
+
   if (!student) {
     return (
       <Alert
@@ -31,32 +39,55 @@ export default function StudentDashboard() {
     );
   }
 
-  // Make sure semester exists (default to "Sem 1" if missing)
-  const studentSemester = student.semester || "Sem 1";
+ const studentSemester = student.semester;
 
-  const examControl = examControls.find(
-    (e) => e.course === student.course && e.semester === studentSemester,
+
+  const studentForm = examForms.find(
+    (f) => f.appId === student.appId
   );
+const examControl = examControls.find(
+  (e) =>
+    normalize(e.course) === normalize(student.course) &&
+    normalize(e.branch || "") === normalize(student.branch || "") &&
+    normalize(e.semester).includes(normalize(student.semester))
+);
 
-  const today = dayjs().format("YYYY-MM-DD");
 
-  // const examNotOpened = !examControl;
-  // const examUpcoming = examControl && today < examControl.examStartDate;
-  // const examClosed = examControl && today > examControl.examEndDate;
-  // const canFillExam = examControl && today >= examControl.examStartDate && today <= examControl.examEndDate;
-  // At the top of your StudentDashboard.jsx component
-  const examForms = JSON.parse(localStorage.getItem("examForms")) || [];
 
-  const studentForm = examForms.find((f) => f.appId === student.appId);
 
-  const examNotOpened = new Date() < new Date(examControl.examStartDate);
-  const examClosed = new Date() > new Date(examControl.examEndDate);
-  const canFillExam = !studentForm && !examNotOpened && !examClosed;
+  const today = dayjs().startOf("day").valueOf();
 
-  // ------------------- JSX -------------------
+  const hasSubmittedForm = !!studentForm;
+
+  const examStart = examControl
+    ? dayjs(examControl.examStartDate).startOf("day").valueOf()
+    : null;
+
+  const examEnd = examControl
+    ? dayjs(examControl.examEndDate).endOf("day").valueOf()
+    : null;
+
+  const examNotOpened =
+    examControl &&
+    !hasSubmittedForm &&
+    today < examStart;
+
+  const examClosed =
+    examControl &&
+    !hasSubmittedForm &&
+    today > examEnd;
+
+  const canFillExam =
+    examControl &&
+    !hasSubmittedForm &&
+    today >= examStart &&
+    today <= examEnd;
+
+
+  /* ===================== JSX ===================== */
   return (
     <div style={{ minHeight: "100vh", background: "#f4f6fa" }}>
-      {/* HEADER */}
+      {/* ================= HEADER ================= */}
       <div
         style={{
           background: "linear-gradient(135deg, #1f1c2c, #928dab)",
@@ -70,6 +101,7 @@ export default function StudentDashboard() {
         <Text style={{ color: "#e0e0ff", fontSize: 16 }}>
           Student Dashboard – MBM University
         </Text>
+
         <div style={{ marginTop: 12 }}>
           <Tag color="gold">Session 2025–26</Tag>
           <Tag color="green">Student Access</Tag>
@@ -80,197 +112,153 @@ export default function StudentDashboard() {
         </div>
       </div>
 
-      {/* QUICK ACTIONS */}
+      {/* ================= QUICK ACTIONS ================= */}
       <div style={{ padding: 32 }}>
         <Row gutter={[24, 24]}>
-          <Col xs={24} md={6}>
-            <Card hoverable style={{ borderRadius: 16, textAlign: "center" }}>
-              <UserOutlined style={{ fontSize: 34, color: "#1677ff" }} />
-              <Title level={4}>View Profile</Title>
-              <Text>Personal & Academic Details</Text>
-              <br />
-              <Button
-                type="primary"
-                style={{ marginTop: 14 }}
-                onClick={() => navigate("/student/profile")}
-              >
-                Open
-              </Button>
-            </Card>
-          </Col>
-
-          <Col xs={24} md={6}>
-            <Card hoverable style={{ borderRadius: 16, textAlign: "center" }}>
-              <FileDoneOutlined style={{ fontSize: 34, color: "#52c41a" }} />
-              <Title level={4}>My Marks</Title>
-              <Text>View Exam Results</Text>
-              <br />
-              <Button
-                type="primary"
-                style={{ marginTop: 14 }}
-                onClick={() => navigate("/student/marks")}
-              >
-                View
-              </Button>
-            </Card>
-          </Col>
-
-          <Col xs={24} md={6}>
-            <Card hoverable style={{ borderRadius: 16, textAlign: "center" }}>
-              <DollarOutlined style={{ fontSize: 34, color: "#fa8c16" }} />
-              <Title level={4}>Pay Fees</Title>
-              <Text>Hostel & Mess Fees</Text>
-              <br />
-              <Button
-                type="primary"
-                style={{ marginTop: 14 }}
-                onClick={() => navigate("/student/fees")}
-              >
-                Pay
-              </Button>
-            </Card>
-          </Col>
-
-          <Col xs={24} md={6}>
-            <Card hoverable style={{ borderRadius: 16, textAlign: "center" }}>
-              <BarChartOutlined style={{ fontSize: 34, color: "#722ed1" }} />
-              <Title level={4}>Reports</Title>
-              <Text>Academic & Finance Reports</Text>
-              <br />
-              <Button
-                type="primary"
-                style={{ marginTop: 14 }}
-                onClick={() => navigate("/student/reports")}
-              >
-                View
-              </Button>
-            </Card>
-          </Col>
+          {[
+            {
+              icon: <UserOutlined />,
+              title: "View Profile",
+              text: "Personal & Academic Details",
+              route: "/student/profile",
+              color: "#1677ff",
+            },
+            {
+              icon: <FileDoneOutlined />,
+              title: "My Marks",
+              text: "View Exam Results",
+              route: "/student/marks",
+              color: "#52c41a",
+            },
+            {
+              icon: <DollarOutlined />,
+              title: "Pay Fees",
+              text: "Hostel & Mess Fees",
+              route: "/student/fees",
+              color: "#fa8c16",
+            },
+            {
+              icon: <BarChartOutlined />,
+              title: "Reports",
+              text: "Academic & Finance Reports",
+              route: "/student/reports",
+              color: "#722ed1",
+            },
+          ].map((item, i) => (
+            <Col xs={24} md={6} key={i}>
+              <Card hoverable style={{ borderRadius: 16, textAlign: "center" }}>
+                {React.cloneElement(item.icon, {
+                  style: { fontSize: 34, color: item.color },
+                })}
+                <Title level={4}>{item.title}</Title>
+                <Text>{item.text}</Text>
+                <br />
+                <Button
+                  type="primary"
+                  style={{ marginTop: 14 }}
+                  onClick={() => navigate(item.route)}
+                >
+                  Open
+                </Button>
+              </Card>
+            </Col>
+          ))}
         </Row>
 
-        {/* NOTICE + EXAM FORM */}
+        {/* ================= NOTICE & EXAM FORM ================= */}
         <Row justify="center" style={{ marginTop: 32 }}>
           <Col xs={24} md={12} lg={10}>
             <Card style={{ borderRadius: 16 }}>
               <Title level={4}>Notices & Exam Form</Title>
               <Text>Please stay updated with university notifications.</Text>
 
-              {/* ===== Exam not opened yet ===== */}
-              {examNotOpened && (
+              {/* Exam control not created */}
+              {!examControl && (
                 <Alert
                   type="warning"
-                  message="Exam form is not allowed for your course/semester yet"
                   showIcon
+                  message="Exam form is not available yet"
+                  description="Please wait for the examination department to open the exam form."
                   style={{ marginTop: 16 }}
                 />
               )}
 
-              {/* ===== Exam will open soon ===== */}
-              {!studentForm && !examNotOpened && !examClosed && (
+              {/* Exam will open soon */}
+              {examNotOpened && (
                 <Alert
                   type="info"
-                  message={`Exam form will open on ${examControl.examStartDate}`}
                   showIcon
+                  message="Exam form will open soon"
+                  description={`Opening Date: ${examControl.examStartDate}`}
                   style={{ marginTop: 16 }}
                 />
               )}
 
-              {/* ===== Exam closed ===== */}
-              {examClosed && !studentForm && (
-                <Alert
-                  type="error"
-                  message="Exam form submission is closed"
-                  showIcon
-                  style={{ marginTop: 16 }}
-                />
-              )}
-
-              {/* ===== Can fill exam ===== */}
-              {canFillExam && examControl?.examStartDate && (
+              {/* Exam open */}
+              {canFillExam && (
                 <Alert
                   type="success"
                   showIcon
                   message="Exam Form is Open"
                   description={
-                    <div style={{ marginTop: 8 }}>
+                    <>
                       <Text>
-                        Exam Window:{" "}
+                        Window:{" "}
                         <strong>
-                          {examControl.examStartDate} to{" "}
+                          {examControl.examStartDate} →{" "}
                           {examControl.examEndDate}
                         </strong>
                       </Text>
                       <br />
                       <Link to="/student/examform">Open Exam Form</Link>
-                    </div>
-                  }
-                />
-              )}
-
-              {/* ===== Form submitted but payment pending ===== */}
-              {studentForm && studentForm.paymentStatus === "PENDING" && (
-                <Alert
-                  type="warning"
-                  showIcon
-                  message="Your exam form is submitted but payment is pending"
-                  description={
-                    <Link
-                      to="/student/examform"
-                      state={{ openPaymentModal: true }} // 🔑 pass state
-                      style={{
-                        color: "#1890ff",
-                        fontWeight: 500,
-                        textDecoration: "underline",
-                      }}
-                    >
-                      Complete Payment Here
-                    </Link>
+                    </>
                   }
                   style={{ marginTop: 16 }}
                 />
               )}
 
-              {/* ===== Payment done, waiting for admit card ===== */}
-              {/* ===== NOTICE: Admit Card Available ===== */}
-{studentForm &&
-  studentForm.paymentStatus === "PAID" &&
-  studentForm.status === "ADMIT_APPROVED" && (
-    <Alert
-      type="success"
-      showIcon
-      banner
-      message="📢 Important Notice"
-      description={
-        <div style={{ marginTop: 8 }}>
-          <Text strong>
-            Your Admit Card has been approved by the Examination Department.
-          </Text>
-          <br />
-          <Text type="secondary">
-            Please download and print your admit card before the examination.
-          </Text>
-          <br />
-       <Link
-  to="/admin/exampayments"
-  state={{ openModal: true, fromStudent: true }}   // 🔑 flags
-  style={{
-    display: "inline-block",
-    marginTop: 10,
-    color: "#1677ff",
-    fontWeight: 600,
-    textDecoration: "underline",
-  }}
->
-  👉 Download Admit Card
-</Link>
+              {/* Payment pending */}
+              {studentForm &&
+                studentForm.paymentStatus === "PENDING" && (
+                  <Alert
+                    type="warning"
+                    showIcon
+                    message="Exam form submitted, payment pending"
+                    description={
+                      <Link
+                        to="/student/examform"
+                        state={{ openPaymentModal: true }}
+                      >
+                        Complete Payment
+                      </Link>
+                    }
+                    style={{ marginTop: 16 }}
+                  />
+                )}
 
-
-        </div>
-      }
-      style={{ marginTop: 16 }}
-    />
-  )}
-
+              {/* Admit card approved */}
+              {studentForm &&
+                studentForm.paymentStatus === "PAID" &&
+                studentForm.status === "ADMIT_APPROVED" && (
+                  <Alert
+                    type="success"
+                    showIcon
+                    banner
+                    message="📢 Admit Card Approved"
+                    description={
+                      <>
+                        <Text strong>
+                          Your admit card is ready.
+                        </Text>
+                        <br />
+                        <Link to="/student/admit-card">
+                          👉 Download Admit Card
+                        </Link>
+                      </>
+                    }
+                    style={{ marginTop: 16 }}
+                  />
+                )}
             </Card>
           </Col>
         </Row>

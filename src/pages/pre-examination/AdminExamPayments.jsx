@@ -18,20 +18,25 @@ import {
   CheckCircleOutlined,
 } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
+import logo from "../../assets/images/logo.jpg";
 
-const { Title, Text } = Typography;
+  const { Title, Text } = Typography;
 
-const AdminExamForms = () => {
+  const AdminExamForms = () => {
   const navigate = useNavigate();
 
   const [examForms, setExamForms] = useState([]);
+  const [timeTable, setTimeTable] = useState([]); // ✅ NEW
   const [selectedRecord, setSelectedRecord] = useState(null);
   const [modalOpen, setModalOpen] = useState(false);
 
-  /* ================= LOAD EXAM FORMS ================= */
+  /* ================= LOAD DATA ================= */
   useEffect(() => {
-    const data = JSON.parse(localStorage.getItem("examForms")) || [];
-    setExamForms(data);
+    const forms = JSON.parse(localStorage.getItem("examForms")) || [];
+    setExamForms(forms);
+
+    const tt = JSON.parse(localStorage.getItem("timetable")) || [];
+    setTimeTable(tt);
   }, []);
 
   /* ================= VIEW ADMIT CARD ================= */
@@ -40,7 +45,7 @@ const AdminExamForms = () => {
     setModalOpen(true);
   };
 
-  /* ================= APPROVE ADMIT CARD ================= */
+  /* ================= APPROVE ================= */
   const approveAdmitCard = (record) => {
     const updated = examForms.map((f) =>
       f.appId === record.appId
@@ -49,19 +54,16 @@ const AdminExamForms = () => {
             status: "ADMIT_APPROVED",
             admitApprovedDate: new Date().toLocaleString(),
           }
-        : f
+        : f,
     );
 
     localStorage.setItem("examForms", JSON.stringify(updated));
     setExamForms(updated);
-
     message.success("Admit Card Approved Successfully");
   };
 
   /* ================= PRINT ================= */
-  const printAdmitCard = () => {
-    window.print();
-  };
+  const printAdmitCard = () => window.print();
 
   /* ================= TABLE COLUMNS ================= */
   const columns = [
@@ -73,20 +75,17 @@ const AdminExamForms = () => {
     {
       title: "Payment",
       dataIndex: "paymentStatus",
-      render: (status) => (
-        <Tag color={status === "PAID" ? "green" : "orange"}>{status}</Tag>
-      ),
+      render: (s) => <Tag color={s === "PAID" ? "green" : "orange"}>{s}</Tag>,
     },
     {
       title: "Status",
       dataIndex: "status",
-      render: (status) => {
-        if (status === "ADMIT_APPROVED")
-          return <Tag color="green">Approved</Tag>;
-        if (status === "PAYMENT_SUCCESS")
-          return <Tag color="orange">Pending</Tag>;
-        return <Tag>{status}</Tag>;
-      },
+      render: (s) =>
+        s === "ADMIT_APPROVED" ? (
+          <Tag color="green">Approved</Tag>
+        ) : (
+          <Tag color="orange">Pending</Tag>
+        ),
     },
     {
       title: "Action",
@@ -95,7 +94,6 @@ const AdminExamForms = () => {
           <Button type="link" onClick={() => viewAdmitCard(record)}>
             View
           </Button>
-
           {record.status !== "ADMIT_APPROVED" && (
             <Button
               type="link"
@@ -136,7 +134,7 @@ const AdminExamForms = () => {
         />
       </Card>
 
-      {/* ================= ADMIT CARD MODAL ================= */}
+      {/* ================= ADMIT CARD ================= */}
       <Modal
         open={modalOpen}
         onCancel={() => setModalOpen(false)}
@@ -157,11 +155,7 @@ const AdminExamForms = () => {
             {/* ===== HEADER ===== */}
             <Row align="middle">
               <Col span={6}>
-                <Image
-                  width={80}
-                  src="/logo.png"
-                  fallback="https://via.placeholder.com/80"
-                />
+              <Image width={80} src={logo} preview={false} />
               </Col>
 
               <Col span={12} style={{ textAlign: "center" }}>
@@ -177,8 +171,7 @@ const AdminExamForms = () => {
                 <Image
                   width={100}
                   src={
-                    selectedRecord.photo ||
-                    "https://via.placeholder.com/100"
+                    selectedRecord.photo || "https://via.placeholder.com/100"
                   }
                 />
               </Col>
@@ -189,8 +182,6 @@ const AdminExamForms = () => {
             {/* ===== STUDENT INFO ===== */}
             <Row gutter={16}>
               <Col span={12}>
-                <Text strong>Application ID:</Text> {selectedRecord.appId}
-                <br />
                 <Text strong>Name:</Text> {selectedRecord.name}
                 <br />
                 <Text strong>Course:</Text> {selectedRecord.course}
@@ -201,17 +192,17 @@ const AdminExamForms = () => {
               </Col>
 
               <Col span={12}>
-                <Text strong>Submit Date:</Text>{" "}
-                {selectedRecord.submitDate}
+                <Text strong>Application ID:</Text> {selectedRecord.appId}
                 <br />
-                <Text strong>Status:</Text>{" "}
-                <Tag color="green">{selectedRecord.status}</Tag>
+                <Text strong>Examination Centre:</Text> MBM University Campus
+                <br />
+                <Text strong>Room No:</Text> A-102
               </Col>
             </Row>
 
             <Divider />
 
-            {/* ===== SUBJECT TABLE ===== */}
+            {/* ===== SUBJECT + TIMETABLE ===== */}
             <Table
               bordered
               pagination={false}
@@ -220,18 +211,32 @@ const AdminExamForms = () => {
                 { title: "Sr. No.", dataIndex: "sr" },
                 { title: "Subject Name", dataIndex: "name" },
                 { title: "Subject Code", dataIndex: "code" },
+                { title: "Exam Date", dataIndex: "examDate" },
+                { title: "Exam Time", dataIndex: "examTime" },
               ]}
-              dataSource={selectedRecord.subjects.map((sub, index) => ({
-                key: index,
-                sr: index + 1,
-                name: sub.name,
-                code: sub.code,
-              }))}
+              dataSource={selectedRecord.subjects.map((sub, index) => {
+                const match = timeTable.find(
+                  (t) =>
+                    t.course === selectedRecord.course &&
+                    t.branch === selectedRecord.branch &&
+                    String(t.semester) === String(selectedRecord.semester) &&
+                    t.paperCode === sub.code,
+                );
+
+                return {
+                  key: index,
+                  sr: index + 1,
+                  name: sub.name,
+                  code: sub.code,
+                  examDate: match?.examDate || "Not Scheduled",
+                  examTime: match?.examTime || "Not Scheduled",
+                };
+              })}
             />
 
             <Divider />
 
-            {/* ===== SIGNATURES ===== */}
+            {/* ===== SIGN ===== */}
             <Row justify="space-between">
               <Col style={{ textAlign: "center" }}>
                 <Text>__________________________</Text>

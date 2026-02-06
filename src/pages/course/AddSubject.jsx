@@ -13,7 +13,12 @@ import {
   Col,
   Radio,
 } from "antd";
-import { EditOutlined, DeleteOutlined, PlusOutlined, SearchOutlined } from "@ant-design/icons";
+import {
+  EditOutlined,
+  DeleteOutlined,
+  PlusOutlined,
+  SearchOutlined,
+} from "@ant-design/icons";
 
 const { Option } = Select;
 
@@ -27,7 +32,13 @@ const CourseSemesterSubjectMaster = () => {
   const [updateModalOpen, setUpdateModalOpen] = useState(false);
   const [selectedRecord, setSelectedRecord] = useState(null);
   const [selectedSubjects, setSelectedSubjects] = useState({});
+
   const [addType, setAddType] = useState("course");
+  const [courseValue, setCourseValue] = useState();
+  const [branchValue, setBranchValue] = useState();
+  const [selectedCourse] = useState(null);
+  const [selectedBranch, setSelectedBranch] = useState({});
+  const [selectedSemester, setSelectedSemester] = useState({});
 
   const [filterForm] = Form.useForm();
   const [courseForm] = Form.useForm();
@@ -55,7 +66,9 @@ const CourseSemesterSubjectMaster = () => {
       data = data.map((c) => ({
         ...c,
         semesters: Object.fromEntries(
-          Object.entries(c.semesters).filter(([sem]) => sem === String(v.semester))
+          Object.entries(c.semesters).filter(
+            ([sem]) => sem === String(v.semester),
+          ),
         ),
       }));
     }
@@ -65,7 +78,8 @@ const CourseSemesterSubjectMaster = () => {
   /* ===== ADD HANDLERS ===== */
   const handleAdd = (v) => {
     if (addType === "course") {
-      if (courses.find((c) => c.branch === v.branch)) return message.error("Branch exists");
+      if (courses.find((c) => c.branch === v.branch))
+        return message.error("Branch exists");
       saveData([...courses, { ...v, semesters: {} }]);
       courseForm.resetFields();
     } else if (addType === "semester") {
@@ -83,15 +97,29 @@ const CourseSemesterSubjectMaster = () => {
       if (!c.semesters[v.semester]) c.semesters[v.semester] = [];
       const list = c.semesters[v.semester];
 
-      v.subjectNames
-        .split("\n")
-        .map((s) => s.trim())
-        .filter(Boolean)
-        .forEach((name) =>
+      const addList = [
+        ...(v.subjectNames
+          ?.split("\n")
+          .map((s) => ({ name: s.trim(), type: "General" })) || []),
+        ...(v.coreSubjects
+          ?.split("\n")
+          .map((s) => ({ name: s.trim(), type: "Core" })) || []),
+        ...(v.electiveSubjects
+          ?.split("\n")
+          .map((s) => ({ name: s.trim(), type: "Elective" })) || []),
+        ...(v.practicalSubjects
+          ?.split("\n")
+          .map((s) => ({ name: s.trim(), type: "Practical" })) || []),
+      ];
+
+      addList
+        .filter((s) => s.name)
+        .forEach((sub) =>
           list.push({
             code: generateSubjectCode(v.branch, v.semester, list),
-            name,
-          })
+            name: sub.name,
+            subjectType: sub.type, // ✅ Add type
+          }),
         );
 
       saveData(updated);
@@ -101,92 +129,217 @@ const CourseSemesterSubjectMaster = () => {
   };
 
   /* ===== DELETE SUBJECT ===== */
-const deleteSubject = ({ branch, semester }) => {
-  const updated = courses
-    .map((c) => {
-      if (c.branch !== branch) return c;
+  const deleteSubject = ({ courseName, branch, semester }) => {
+    let updated = [...courses];
 
-      // clone semesters
-      const newSemesters = { ...c.semesters };
+    // 1️⃣ Find course
+    const courseIndex = updated.findIndex(
+      (c) => c.courseName === courseName && c.branch === branch,
+    );
 
-      // 🔑 DELETE FULL SEMESTER (all subjects)
-      delete newSemesters[semester];
+    if (courseIndex === -1) return;
 
-      return {
-        ...c,
-        semesters: newSemesters,
-      };
-    })
-    // 🔑 remove course if no semesters left
-    .filter((c) => Object.keys(c.semesters).length > 0);
+    // 2️⃣ Delete semester
+    const course = updated[courseIndex];
+    delete course.semesters[semester];
 
-  saveData(updated);
-  message.success("Course / Branch / Semester deleted successfully");
-};
+    // 3️⃣ If no semesters left → remove branch
+    if (Object.keys(course.semesters).length === 0) {
+      updated.splice(courseIndex, 1);
+    }
 
+    // 4️⃣ If no branches left for course → remove course rows
+    const remainingSameCourse = updated.filter(
+      (c) => c.courseName === courseName,
+    );
+
+    if (remainingSameCourse.length === 0) {
+      updated = updated.filter((c) => c.courseName !== courseName);
+    }
+
+    saveData(updated);
+    message.success("Row deleted successfully");
+  };
 
   /* ===== UPDATE SUBJECT ===== */
   const updateSubject = (v) => {
     const updated = [...courses];
-    const c = updated.find((x) => x.branch === selectedRecord.branch);
 
-    // remove from old semester
-    c.semesters[selectedRecord.semester] = c.semesters[selectedRecord.semester].filter(
-      (s) => s.code !== selectedRecord.subject.code
-    );
+    // old branch & semester
+    const oldCourse = updated.find((c) => c.branch === selectedRecord.branch);
 
-    // add to new semester
-    c.semesters[v.semester].push({
-      ...selectedRecord.subject,
+    oldCourse.semesters[selectedRecord.semester] = oldCourse.semesters[
+      selectedRecord.semester
+    ].filter((s) => s.code !== selectedRecord.subject.code);
+
+    // new branch & semester
+    const newCourse = updated.find((c) => c.branch === v.branch);
+    if (!newCourse.semesters[v.semester]) {
+      newCourse.semesters[v.semester] = [];
+    }
+
+    // const newList = newCourse.semesters[v.semester];
+
+    newCourse.semesters[v.semester].push({
+      code: v.code,
       name: v.name,
+      subjectType: selectedRecord.subject.subjectType,
     });
 
     saveData(updated);
     setUpdateModalOpen(false);
+    message.success("Subject updated successfully");
   };
 
   /* ===== TABLE DATA ===== */
-  const tableData = [];
-  filteredCourses.forEach((c) => {
-    const courseName = c.courseName || c.branch;
-    Object.keys(c.semesters).forEach((sem) => {
-      const subjects = Array.isArray(c.semesters[sem]) ? c.semesters[sem] : [];
-      tableData.push({
-        key: `${c.branch}-${sem}`,
-        course: courseName,
-        branch: c.branch,
-        semester: sem,
-        subjects,
-      });
-    });
-  });
+  const tableData = filteredCourses.reduce((acc, c) => {
+    let row = acc.find((r) => r.course === c.courseName);
+
+    if (!row) {
+      row = {
+        key: c.courseName,
+        course: c.courseName,
+        branches: {},
+      };
+      acc.push(row);
+    }
+
+    row.branches[c.branch] = c.semesters;
+    return acc;
+  }, []);
 
   /* ===== TABLE COLUMNS ===== */
   const columns = [
     { title: "Course", dataIndex: "course" },
-    { title: "Branch", dataIndex: "branch" },
-    { title: "Semester", dataIndex: "semester" },
+    {
+      title: "Branch",
+      render: (_, r) => {
+        const branches = Object.keys(r.branches);
+        const branch = selectedBranch[r.key] || branches[0];
+
+        return (
+          <Select
+            value={branch}
+            style={{ width: 130 }}
+            onChange={(v) => setSelectedBranch((p) => ({ ...p, [r.key]: v }))}
+          >
+            {branches.map((b) => (
+              <Option key={b} value={b}>
+                {b}
+              </Option>
+            ))}
+          </Select>
+        );
+      },
+    },
+
+    {
+      title: "Semester",
+      render: (_, r) => {
+        const branch = selectedBranch[r.key] || Object.keys(r.branches)[0];
+        const semesters = Object.keys(r.branches[branch] || {});
+        const sem = selectedSemester[r.key] || semesters[0];
+
+        return (
+          <Select
+            value={sem}
+            style={{ width: 120 }}
+            onChange={(v) => setSelectedSemester((p) => ({ ...p, [r.key]: v }))}
+          >
+            {semesters.map((s) => (
+              <Option key={s} value={s}>
+                {s}
+              </Option>
+            ))}
+          </Select>
+        );
+      },
+    },
+
     {
       title: "Subjects",
-      render: (_, r) => (
-        <Select
-          className="w-100"
-          value={selectedSubjects[r.key] || r.subjects[0]?.code}
-          onChange={(v) => setSelectedSubjects((p) => ({ ...p, [r.key]: v }))}
-        >
-          {r.subjects.map((s) => (
-            <Option key={s.code} value={s.code}>
-              {s.code} - {s.name}
-            </Option>
-          ))}
-        </Select>
-      ),
+      render: (_, r) => {
+        const branch = selectedBranch[r.key] || Object.keys(r.branches)[0];
+        const semester =
+          selectedSemester[r.key] || Object.keys(r.branches[branch] || {})[0];
+
+        const subjects = r.branches?.[branch]?.[semester] || [];
+
+        if (!subjects.length) return "No subjects";
+
+        const coreSubjects = subjects.filter((s) => s.subjectType === "Core");
+        const electiveSubjects = subjects.filter(
+          (s) => s.subjectType === "Elective",
+        );
+        const practicalSubjects = subjects.filter(
+          (s) => s.subjectType === "Practical",
+        );
+        const generalSubjects = subjects.filter(
+          (s) => s.subjectType === "General",
+        );
+
+        return (
+          <Select
+            className="w-100"
+            value={selectedSubjects[r.key] || subjects[0].code}
+            onChange={(v) => setSelectedSubjects((p) => ({ ...p, [r.key]: v }))}
+          >
+            {coreSubjects.length > 0 && (
+              <Select.OptGroup label="Core Subjects">
+                {coreSubjects.map((s) => (
+                  <Option key={s.code} value={s.code}>
+                    {s.code} - {s.name}
+                  </Option>
+                ))}
+              </Select.OptGroup>
+            )}
+
+            {electiveSubjects.length > 0 && (
+              <Select.OptGroup label="Elective Subjects">
+                {electiveSubjects.map((s) => (
+                  <Option key={s.code} value={s.code}>
+                    {s.code} - {s.name}
+                  </Option>
+                ))}
+              </Select.OptGroup>
+            )}
+
+            {practicalSubjects.length > 0 && (
+              <Select.OptGroup label="Practical Subjects">
+                {practicalSubjects.map((s) => (
+                  <Option key={s.code} value={s.code}>
+                    {s.code} - {s.name}
+                  </Option>
+                ))}
+              </Select.OptGroup>
+            )}
+
+            {generalSubjects.length > 0 && (
+              <Select.OptGroup label="General Subjects">
+                {generalSubjects.map((s) => (
+                  <Option key={s.code} value={s.code}>
+                    {s.code} - {s.name}
+                  </Option>
+                ))}
+              </Select.OptGroup>
+            )}
+          </Select>
+        );
+      },
     },
+
     {
       title: "Action",
       render: (_, r) => {
-        const code = selectedSubjects[r.key] || r.subjects[0]?.code;
-        const subject = r.subjects.find((s) => s.code === code);
+        const branch = selectedBranch[r.key] || Object.keys(r.branches)[0];
+        const semester =
+          selectedSemester[r.key] || Object.keys(r.branches[branch])[0];
+        const subjects = r.branches[branch][semester] || [];
+        const subject =
+          subjects.find((s) => s.code === selectedSubjects[r.key]) ||
+          subjects[0];
+
+        if (!subject) return null;
 
         return (
           <>
@@ -195,14 +348,17 @@ const deleteSubject = ({ branch, semester }) => {
               icon={<EditOutlined />}
               onClick={() => {
                 setSelectedRecord({
-                  branch: r.branch,
-                  semester: r.semester,
+                  courseName: r.course,
+                  branch,
+                  semester,
                   subject,
                 });
+
                 updateForm.setFieldsValue({
                   name: subject.name,
-                  semester: r.semester,
+                  semester,
                 });
+
                 setUpdateModalOpen(true);
               }}
             >
@@ -213,9 +369,9 @@ const deleteSubject = ({ branch, semester }) => {
               title="Delete?"
               onConfirm={() =>
                 deleteSubject({
-                  branch: r.branch,
-                  semester: r.semester,
-                  subject,
+                  courseName: r.course,
+                  branch,
+                  semester,
                 })
               }
             >
@@ -235,7 +391,11 @@ const deleteSubject = ({ branch, semester }) => {
       extra={
         <Row gutter={8}>
           <Col>
-            <Button type="primary" icon={<PlusOutlined />} onClick={() => setAddModalOpen(true)}>
+            <Button
+              type="primary"
+              icon={<PlusOutlined />}
+              onClick={() => setAddModalOpen(true)}
+            >
               Add
             </Button>
           </Col>
@@ -284,7 +444,6 @@ const deleteSubject = ({ branch, semester }) => {
         {addType === "course" && (
           <Form layout="vertical" form={courseForm} onFinish={handleAdd}>
             <Form.Item
-              
               label="Course Name"
               name="courseName"
               rules={[{ required: true, message: "Please enter course   " }]}
@@ -336,34 +495,142 @@ const deleteSubject = ({ branch, semester }) => {
 
         {addType === "subject" && (
           <Form layout="vertical" form={subjectForm} onFinish={handleAdd}>
+            {/* COURSE */}
+            <Form.Item
+              label="Course"
+              name="courseName"
+              rules={[{ required: true, message: "Select course" }]}
+            >
+              <Select
+                placeholder="Select Course"
+                onChange={(value) => {
+                  setCourseValue(value);
+                  setBranchValue(undefined);
+                  subjectForm.setFieldsValue({
+                    branch: undefined,
+                    semester: undefined,
+                  });
+                }}
+              >
+                {[...new Set(courses.map((c) => c.courseName))].map(
+                  (course) => (
+                    <Option key={course} value={course}>
+                      {course}
+                    </Option>
+                  ),
+                )}
+              </Select>
+            </Form.Item>
+
+            {/* BRANCH */}
             <Form.Item
               label="Branch"
               name="branch"
               rules={[{ required: true, message: "Select branch" }]}
             >
-              <Select>
-                {courses.map((c) => (
-                  <Option key={c.branch}>{c.branch}</Option>
-                ))}
+              <Select
+                placeholder="Select Branch"
+                disabled={!courseValue}
+                onChange={(value) => {
+                  setBranchValue(value);
+                  subjectForm.setFieldsValue({ semester: undefined });
+                }}
+              >
+                {courses
+                  .filter((c) => c.courseName === courseValue)
+                  .map((c) => (
+                    <Option key={c.branch} value={c.branch}>
+                      {c.branch}
+                    </Option>
+                  ))}
               </Select>
             </Form.Item>
+
+            {/* SEMESTER */}
             <Form.Item
               label="Semester"
               name="semester"
               rules={[{ required: true, message: "Select semester" }]}
             >
-              <Select>
-                {[1, 2, 3, 4, 5, 6, 7,8].map((s) => (
-                  <Option key={s}>{s}</Option>
+              <Select placeholder="Select Semester" disabled={!branchValue}>
+                {Object.keys(
+                  courses.find((c) => c.branch === branchValue)?.semesters ||
+                    {},
+                ).map((sem) => (
+                  <Option key={sem} value={sem}>
+                    {sem}
+                  </Option>
                 ))}
               </Select>
             </Form.Item>
+
+            {/* BRANCH */}
             <Form.Item
-              label="Subject Names (one per line)"
-              name="subjectNames"
-              rules={[{ required: true, message: "Enter at least one subject" }]}
+              label="Branch"
+              name="branch"
+              rules={[{ required: true, message: "Select branch" }]}
             >
-              <Input.TextArea rows={4} />
+              <Select
+                placeholder="Select Branch"
+                disabled={!selectedCourse}
+                onChange={(value) => {
+                  setSelectedBranch(value);
+                  subjectForm.setFieldsValue({ semester: undefined });
+                }}
+              >
+                {courses
+                  .filter((c) => c.courseName === selectedCourse)
+                  .map((c) => (
+                    <Option key={c.branch} value={c.branch}>
+                      {c.branch}
+                    </Option>
+                  ))}
+              </Select>
+            </Form.Item>
+
+            {/* SEMESTER */}
+            <Form.Item
+              label="Semester"
+              name="semester"
+              rules={[{ required: true, message: "Select semester" }]}
+            >
+              <Select placeholder="Select Semester" disabled={!selectedBranch}>
+                {Object.keys(
+                  courses.find((c) => c.branch === selectedBranch)?.semesters ||
+                    {},
+                ).map((sem) => (
+                  <Option key={sem} value={sem}>
+                    {sem}
+                  </Option>
+                ))}
+              </Select>
+            </Form.Item>
+
+            <Form.Item label="Core Subjects (one per line)" name="coreSubjects">
+              <Input.TextArea
+                rows={2}
+                placeholder="Enter core subjects, one per line"
+              />
+            </Form.Item>
+
+            <Form.Item
+              label="Elective Subjects (one per line)"
+              name="electiveSubjects"
+            >
+              <Input.TextArea
+                rows={2}
+                placeholder="Enter elective subjects, one per line"
+              />
+            </Form.Item>
+
+            <Form.Item
+              label="Practical Subjects (one per line)"
+              name="practicalSubjects"
+            >
+              <Input.TextArea
+                rows={2}
+                placeholder="Enter practical subjects, one per line"
+              />
             </Form.Item>
             <Button block type="primary" htmlType="submit">
               Add Subjects
@@ -378,24 +645,85 @@ const deleteSubject = ({ branch, semester }) => {
         footer={null}
         onCancel={() => setUpdateModalOpen(false)}
       >
-        <Form layout="vertical" form={updateForm} onFinish={updateSubject}>
-          <Form.Item label="Subject Code">
-            <Input value={selectedRecord?.subject?.code} disabled />
-          </Form.Item>
+        <Form
+          layout="vertical"
+          form={updateForm}
+          onFinish={updateSubject}
+          initialValues={{
+            courseName: selectedRecord?.courseName,
+            branch: selectedRecord?.branch,
+            semester: selectedRecord?.semester,
+            name: selectedRecord?.subject?.name,
+          }}
+        >
+          {/* COURSE */}
           <Form.Item
-            name="name"
-            label="Subject Name"
-            rules={[{ required: true, message: "Please enter subject name" }]}
+            label="Course"
+            name="courseName"
+            rules={[{ required: true }]}
           >
-            <Input />
-          </Form.Item>
-          <Form.Item name="semester" label="Change Semester">
-            <Select>
-              {[1, 2, 3, 4, 5, 6, 7, 8].map((s) => (
-                <Option key={s}>{s}</Option>
+            <Select mode="combobox" placeholder="Select or type course">
+              {[...new Set(courses.map((c) => c.courseName))].map((course) => (
+                <Option key={course} value={course}>
+                  {course}
+                </Option>
               ))}
             </Select>
           </Form.Item>
+
+          {/* BRANCH */}
+          <Form.Item label="Branch" name="branch" rules={[{ required: true }]}>
+            <Select mode="combobox" placeholder="Select or type branch">
+              {courses
+                .filter(
+                  (c) =>
+                    c.courseName === updateForm.getFieldValue("courseName"),
+                )
+                .map((c) => (
+                  <Option key={c.branch} value={c.branch}>
+                    {c.branch}
+                  </Option>
+                ))}
+            </Select>
+          </Form.Item>
+
+          {/* SEMESTER */}
+          <Form.Item
+            label="Semester"
+            name="semester"
+            rules={[{ required: true }]}
+          >
+            <Select mode="combobox" placeholder="Select or type semester">
+              {Object.keys(
+                courses.find(
+                  (c) => c.branch === updateForm.getFieldValue("branch"),
+                )?.semesters || {},
+              ).map((sem) => (
+                <Option key={sem} value={sem}>
+                  {sem}
+                </Option>
+              ))}
+            </Select>
+          </Form.Item>
+
+          {/* SUBJECT CODE */}
+          <Form.Item
+            name="code"
+            label="Subject Code"
+            rules={[{ required: true, message: "Enter subject code" }]}
+          >
+            <Input placeholder="Enter or edit subject code" />
+          </Form.Item>
+
+          {/* SUBJECT NAME */}
+          <Form.Item
+            name="name"
+            label="Subject Name"
+            rules={[{ required: true }]}
+          >
+            <Input />
+          </Form.Item>
+
           <Button block type="primary" htmlType="submit">
             Update Subject
           </Button>

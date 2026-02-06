@@ -1,6 +1,6 @@
-import React, { useState } from "react";
-import "./NewApplication.css";
+import React, { useState, useEffect } from "react";
 
+import "./NewApplication.css";
 
 export default function NewApplication({ isLoggedIn = false }) {
   const [step, setStep] = useState(1);
@@ -48,7 +48,8 @@ export default function NewApplication({ isLoggedIn = false }) {
     entranceRoll: "",
     entranceRank: "",
     // Step 4: Course
-    session: "2025-26",
+    sessionStart: "", // new
+    sessionEnd: "", // new
     course: "",
     branch: "",
     admissionMode: "",
@@ -69,17 +70,42 @@ export default function NewApplication({ isLoggedIn = false }) {
     date: "",
   });
 
-  const branches = {
-    BTech: ["CSE", "AI/DS", "IT", "ECE", "MECH", "CE"],
-    BSc: ["CS", "IT", "Math", "Physics"],
-    MBA: ["HR", "Finance", "Marketing"],
-  };
+  const [coursesData, setCoursesData] = useState([]);
+  const [courseList, setCourseList] = useState([]);
+  const [branchList, setBranchList] = useState([]);
+
+  useEffect(() => {
+    const data = JSON.parse(localStorage.getItem("courses")) || [];
+
+    setCoursesData(data);
+
+    // unique course list
+    const uniqueCourses = [...new Set(data.map((c) => c.courseName))];
+    setCourseList(uniqueCourses);
+  }, []);
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
 
+    // 🔹 COURSE CHANGE → LOAD BRANCH
+    if (name === "course") {
+      const branches = coursesData
+        .filter((c) => c.courseName === value)
+        .map((c) => c.branch);
+
+      setBranchList(branches);
+
+      setFormData((prev) => ({
+        ...prev,
+        course: value,
+        branch: "", // reset branch
+      }));
+
+      return; // 🔑 important
+    }
+
     setFormData((prev) => {
-      // ✅ COPY CURRENT → PERMANENT ADDRESS
+      // 🔹 COPY ADDRESS
       if (name === "copyAddress") {
         if (checked) {
           return {
@@ -618,37 +644,83 @@ export default function NewApplication({ isLoggedIn = false }) {
                     <h5 className="border-bottom pb-2 mb-4">
                       Step 4: Course Choice
                     </h5>
+
                     <div className="row g-3">
+                      {/* SESSION */}
+                     {/* SESSION */}
+<div className="col-md-6">
+  <label>Session Start Year</label>
+  <input
+    type="number"
+    className="form-control"
+    name="sessionStart"
+    value={formData.sessionStart || ""}
+    onChange={handleChange}
+    min={2020}
+    max={2030}
+    placeholder="e.g. 2026"
+  />
+</div>
+
+<div className="col-md-6">
+  <label>Session End Year</label>
+  <input
+    type="number"
+    className="form-control"
+    name="sessionEnd"
+    value={formData.sessionEnd || ""}
+    onChange={handleChange}
+    min={2021}
+    max={2031}
+    placeholder="e.g. 2028"
+  />
+</div>
+
+
+                      {/* COURSE */}
                       <div className="col-md-6">
                         <label>Select Course</label>
                         <select
                           className="form-select"
                           name="course"
+                          value={formData.course || ""}
                           onChange={handleChange}
                         >
-                          <option value="">Select</option>
-                          <option value="BTech">B.Tech</option>
-                          <option value="MBA">MBA</option>
+                          <option value="">Select Course</option>
+                          {courseList.map((course) => (
+                            <option key={course} value={course}>
+                              {course}
+                            </option>
+                          ))}
                         </select>
                       </div>
+
+                      {/* BRANCH */}
                       <div className="col-md-6">
                         <label>Branch</label>
                         <select
                           className="form-select"
                           name="branch"
+                          value={formData.branch || ""}
                           onChange={handleChange}
+                          disabled={!branchList.length}
                         >
                           <option value="">Select Branch</option>
-                          {(branches[formData.course] || []).map((b) => (
-                            <option key={b}>{b}</option>
+                          {branchList.map((branch) => (
+                            <option key={branch} value={branch}>
+                              {branch}
+                            </option>
                           ))}
                         </select>
                       </div>
+
+                      {/* HOSTEL */}
                       <div className="col-md-6">
                         <label>Hostel Required?</label>
                         <select
                           className="form-select"
                           name="hostel"
+                          value={formData.hostel || "No"}
                           onChange={handleChange}
                         >
                           <option>No</option>
@@ -774,36 +846,33 @@ export default function NewApplication({ isLoggedIn = false }) {
               </div>
             ) : (
               <div className="text-center py-5">
-<h2 className="text-success">✔ Submission Successful!</h2>
+                <h2 className="text-success">✔ Submission Successful!</h2>
 
+                <p className="mt-3">
+                  Registration ID: <strong>{appId}</strong>
+                </p>
 
-<p className="mt-3">
-Registration ID: <strong>{appId}</strong>
-</p>
+                <p className="text-primary fw-semibold mt-3">
+                  👉 Application status check karne ke liye{" "}
+                  <strong>Login</strong> karein.
+                </p>
 
+                <div className="mt-4">
+                  <button
+                    className="btn btn-primary me-3"
+                    onClick={() => (window.location.href = "/login")}
+                  >
+                    Login
+                  </button>
 
-<p className="text-primary fw-semibold mt-3">
-👉 Application status check karne ke liye <strong>Login</strong> karein.
-</p>
-
-
-<div className="mt-4">
-<button
-className="btn btn-primary me-3"
-onClick={() => window.location.href = "/login"}
->
-Login
-</button>
-
-
-<button
-className="btn btn-outline-secondary"
-onClick={() => window.location.reload()}
->
-New Application
-</button>
-</div>
-</div>
+                  <button
+                    className="btn btn-outline-secondary"
+                    onClick={() => window.location.reload()}
+                  >
+                    New Application
+                  </button>
+                </div>
+              </div>
             )}
           </div>
         </div>

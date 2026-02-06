@@ -1,53 +1,50 @@
 import React, { useEffect, useState } from "react";
-import {
-  Card,
-  Select,
-  DatePicker,
-  Button,
-  Typography,
-  Tag,
-  message,
-} from "antd";
+import { Card, Select, DatePicker, Button, Typography, Tag, message } from "antd";
 import dayjs from "dayjs";
 
 const { Title } = Typography;
 const { Option } = Select;
 
 const AdminExamBulkControl = () => {
+  const [coursesData, setCoursesData] = useState([]);
   const [course, setCourse] = useState(null);
+  const [branch, setBranch] = useState(null);
   const [semester, setSemester] = useState(null);
   const [startDate, setStartDate] = useState(null);
   const [endDate, setEndDate] = useState(null);
   const [examControls, setExamControls] = useState([]);
 
-  // Load stored exam controls
+  // Load courses and exam controls from localStorage
   useEffect(() => {
-    const stored = JSON.parse(localStorage.getItem("examControls")) || [];
-    setExamControls(stored);
+    const storedCourses = JSON.parse(localStorage.getItem("courses")) || [];
+    setCoursesData(storedCourses);
+
+    const storedControls = JSON.parse(localStorage.getItem("examControls")) || [];
+    setExamControls(storedControls);
   }, []);
 
-  // Check if already allowed
+  // Already allowed exam for this course/branch/semester
   const alreadyAllowed = examControls.find(
-    (e) => e.course === course && e.semester === semester,
+    (e) => e.course === course && e.branch === branch && e.semester === semester
   );
 
-  // Today date
+  // Today's date
   const today = dayjs().format("YYYY-MM-DD");
 
-  // Active status (NO plugins)
+  // Active status
   const isActive =
     alreadyAllowed &&
     today >= alreadyAllowed.examStartDate &&
     today <= alreadyAllowed.examEndDate;
 
   const allowExamForm = () => {
-    if (!course || !semester || !startDate || !endDate) {
+    if (!course || !branch || !semester || !startDate || !endDate) {
       message.error("Please select all fields");
       return;
     }
 
     if (alreadyAllowed) {
-      message.warning("Exam already allowed for this Course & Semester");
+      message.warning("Exam already allowed for this Course, Branch & Semester");
       return;
     }
 
@@ -58,8 +55,9 @@ const AdminExamBulkControl = () => {
 
     // Save exam control
     const newControl = {
-      course,
-      semester,
+      course: course.trim(),
+      branch: branch.trim(),
+      semester: semester.trim(),
       examStartDate: startDate,
       examEndDate: endDate,
     };
@@ -70,22 +68,33 @@ const AdminExamBulkControl = () => {
 
     // Update applications
     const applications = JSON.parse(localStorage.getItem("applications")) || [];
-
     const updatedApps = applications.map((app) =>
-      app.course === course && app.semester === semester
-        ? {
-            ...app,
-            examAllowed: true,
-            examStartDate: startDate,
-            examEndDate: endDate,
-          }
-        : app,
+      app.course === course && app.branch === branch && app.semester === semester
+        ? { ...app, examAllowed: true, examStartDate: startDate, examEndDate: endDate }
+        : app
     );
-
     localStorage.setItem("applications", JSON.stringify(updatedApps));
 
-    message.success(`Exam form enabled for ${course} ${semester}`);
+    message.success(`Exam form enabled for ${course} - ${branch} - ${semester}`);
   };
+
+  // Get branches for selected course
+  const branches = course
+    ? coursesData.filter((c) => c.courseName === course).map((c) => c.branch)
+    : [];
+
+  // Get semesters for selected course & branch
+  const semesters =
+    course && branch
+      ? coursesData
+          .find((c) => c.courseName === course && c.branch === branch)
+          ?.semesters
+          ? Object.keys(
+              coursesData.find((c) => c.courseName === course && c.branch === branch)
+                .semesters
+            )
+          : []
+      : [];
 
   return (
     <Card style={{ maxWidth: 540, margin: "30px auto" }}>
@@ -96,10 +105,35 @@ const AdminExamBulkControl = () => {
         placeholder="Select Course"
         style={{ width: "100%", marginBottom: 15 }}
         value={course}
-        onChange={setCourse}
+        onChange={(value) => {
+          setCourse(value);
+          setBranch(null);
+          setSemester(null);
+        }}
       >
-        <Option value="MBA">MBA</Option>
-        <Option value="BTech">BTech</Option>
+        {coursesData.map((c) => (
+          <Option key={c.courseName} value={c.courseName}>
+            {c.courseName}
+          </Option>
+        ))}
+      </Select>
+
+      {/* Branch */}
+      <Select
+        placeholder="Select Branch"
+        style={{ width: "100%", marginBottom: 15 }}
+        value={branch}
+        onChange={(value) => {
+          setBranch(value);
+          setSemester(null);
+        }}
+        disabled={!course}
+      >
+        {branches.map((b) => (
+          <Option key={b} value={b}>
+            {b}
+          </Option>
+        ))}
       </Select>
 
       {/* Semester */}
@@ -108,8 +142,9 @@ const AdminExamBulkControl = () => {
         style={{ width: "100%", marginBottom: 15 }}
         value={semester}
         onChange={setSemester}
+        disabled={!branch}
       >
-        {["Sem 1", "Sem 2", "Sem 3", "Sem 4", "Sem 5", "Sem 6"].map((s) => (
+        {semesters.map((s) => (
           <Option key={s} value={s}>
             {s}
           </Option>
