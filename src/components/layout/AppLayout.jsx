@@ -13,6 +13,11 @@ import {
   CheckCircleOutlined,
   HomeOutlined,
   TeamOutlined,
+  IdcardOutlined,
+   CalendarOutlined,
+   SolutionOutlined,
+   UserSwitchOutlined,
+     DownloadOutlined,
 } from "@ant-design/icons";
 import { Outlet, useNavigate } from "react-router-dom";
 import logo from "../../assets/images/logo.jpg";
@@ -87,11 +92,32 @@ export default function AppLayout({ theme, setTheme }) {
                 title="Admission"
               >
                 <Menu.Item
-                  key="applications"
+                  key="/student/new-application"
                   icon={<FileTextOutlined />}
-                  onClick={() => navigate("/student/applications")}
+                  onClick={() => navigate("/student/new-application")}
                 >
-                  Applications
+                  New Application
+                </Menu.Item>
+                <Menu.Item
+                  key="/student/applicationstatus"
+                  icon={<FileDoneOutlined />}
+                  onClick={() => navigate("/student/applicationstatus")}
+                >
+                  Application Status
+                </Menu.Item>
+                <Menu.Item
+                  key="/student/BranchAllotment"
+                  icon={<ApartmentOutlined />}
+                  onClick={() => navigate("/student/BranchAllotment")}
+                >
+                  Branch Allotment
+                </Menu.Item>
+                <Menu.Item
+                  key="/student/notification"
+                  icon={<BellOutlined />}
+                  onClick={() => navigate("/student/notification")}
+                >
+                  Notifications
                 </Menu.Item>
               </Menu.SubMenu>
 
@@ -108,12 +134,57 @@ export default function AppLayout({ theme, setTheme }) {
                 >
                   Hostel Payment
                 </Menu.Item>
+              </Menu.SubMenu>
+
+              {/* {--------- id card management -------} */}
+              <Menu.SubMenu
+                key="id-card-enrollment"
+                icon={<IdcardOutlined />}
+                title="ID Card Enrollment Management"
+              >
+                <Menu.Item
+                  key="/student/enrollment"
+                  icon={<FileTextOutlined />}
+                  onClick={() => navigate("/student/enrollment")}
+                >
+                  ID Card Application
+                </Menu.Item>
+              </Menu.SubMenu>
+
+              {/* ===== Pre-Examination ===== */}
+              <Menu.SubMenu
+                key="Pre-Examination"
+                icon={<IdcardOutlined />}
+                title="Pre-Examination"
+              >
                 <Menu.Item
                   key="examform"
                   icon={<TeamOutlined />}
                   onClick={() => navigate("/student/examform")}
                 >
                   Exam Form
+                </Menu.Item>
+              </Menu.SubMenu>
+
+              {/* {-----------Attendance Management---------- } */}
+              <Menu.SubMenu
+                key="attendance-management" icon={<CalendarOutlined />} title="Attendance Management"
+              >
+                <Menu.Item
+                  key="/student/studentattendance" icon={<SolutionOutlined />} onClick={() => navigate("/student/studentattendance")}
+                >
+                  Student Attendance
+                </Menu.Item>
+
+              </Menu.SubMenu>
+
+                <Menu.SubMenu
+                key="syllabus-management" icon={<FileTextOutlined />} title="Syllabus Management"
+              >
+                <Menu.Item
+                  key="/student/syllabusdownload" icon={<DownloadOutlined />} onClick={() => navigate("/student/syllabusdownload")}
+                >
+                  Download Syllabus
                 </Menu.Item>
               </Menu.SubMenu>
             </>
@@ -280,8 +351,54 @@ export default function AppLayout({ theme, setTheme }) {
                 >
                   Seating Dashboard
                 </Menu.Item>
-
               </Menu.SubMenu>
+
+              {/* =====  Id Card management ===== */}
+
+              <Menu.SubMenu
+                key="idcard-admin"
+                icon={<IdcardOutlined />}
+                title="ID Card Enrollment Management"
+              >
+                <Menu.Item
+                  key="/admin/id-card-verification"
+                  icon={<CheckCircleOutlined />}
+                  onClick={() => navigate("/admin/id-card-verification")}
+                >
+                  ID Card Verification
+                </Menu.Item>
+              </Menu.SubMenu>
+
+              {/* {---------- Attendance Management--------} */}
+                 <Menu.SubMenu
+                key="attendance-management" icon={<CalendarOutlined />} title="Attendance Management"
+              >
+                <Menu.Item
+                  key="/admin/facultyattendance" icon={<UserSwitchOutlined />} onClick={() => navigate("/admin/facultyattendance")}
+                >
+                  Faculty Attendance
+                </Menu.Item>
+              </Menu.SubMenu>
+
+                 {/* {---------- Syl Management--------} */}
+
+                  <Menu.SubMenu
+                key="syllabus-management" icon={<CalendarOutlined />} title="Syllabus Management"
+              >
+                <Menu.Item
+                  key="/admin/coursewisesyllabus" icon={<UserSwitchOutlined />} onClick={() => navigate("/admin/coursewisesyllabus")}
+                >
+                  Course Wise Syllabus
+                </Menu.Item>
+
+                <Menu.Item
+                  key="/admin/viewupdatesyllabus" icon={<UserSwitchOutlined />} onClick={() => navigate("/admin/viewupdatesyllabus")}
+                >
+                  View Update Syllabus
+                </Menu.Item>
+              </Menu.SubMenu>
+
+                    {/* {---------- Course Management--------} */}
 
               <Menu.Item
                 key="addsubject"

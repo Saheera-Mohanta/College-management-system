@@ -647,35 +647,34 @@ export default function NewApplication({ isLoggedIn = false }) {
 
                     <div className="row g-3">
                       {/* SESSION */}
-                     {/* SESSION */}
-<div className="col-md-6">
-  <label>Session Start Year</label>
-  <input
-    type="number"
-    className="form-control"
-    name="sessionStart"
-    value={formData.sessionStart || ""}
-    onChange={handleChange}
-    min={2020}
-    max={2030}
-    placeholder="e.g. 2026"
-  />
-</div>
+                      {/* SESSION */}
+                      <div className="col-md-6">
+                        <label>Session Start Year</label>
+                        <input
+                          type="number"
+                          className="form-control"
+                          name="sessionStart"
+                          value={formData.sessionStart || ""}
+                          onChange={handleChange}
+                          min={2020}
+                          max={2030}
+                          placeholder="e.g. 2026"
+                        />
+                      </div>
 
-<div className="col-md-6">
-  <label>Session End Year</label>
-  <input
-    type="number"
-    className="form-control"
-    name="sessionEnd"
-    value={formData.sessionEnd || ""}
-    onChange={handleChange}
-    min={2021}
-    max={2031}
-    placeholder="e.g. 2028"
-  />
-</div>
-
+                      <div className="col-md-6">
+                        <label>Session End Year</label>
+                        <input
+                          type="number"
+                          className="form-control"
+                          name="sessionEnd"
+                          value={formData.sessionEnd || ""}
+                          onChange={handleChange}
+                          min={2021}
+                          max={2031}
+                          placeholder="e.g. 2028"
+                        />
+                      </div>
 
                       {/* COURSE */}
                       <div className="col-md-6">

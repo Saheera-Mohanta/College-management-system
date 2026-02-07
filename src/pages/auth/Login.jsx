@@ -126,7 +126,12 @@ export default function Login() {
             >
               Go to Registration
             </Text>
+
+             <Button type="link" style={{ color: "#fff" }} onClick={() => navigate("/reset-password")}>
+              Forgot Password?
+            </Button>
           </Text>
+          
         </Form>
       </Card>
     </div>

@@ -5,7 +5,7 @@ import { useState, useEffect } from "react";
 import Home from "./pages/Home";
 import Login from "./pages/auth/Login";
 import Register from "./pages/auth/Register";
-import ForgotPassword from "./pages/auth/ForgotPassword";
+import ResetPassword from "./pages/auth/ResetPassword";
 
 import StudentDashboard from "./pages/dashboard/student/StudentDashboard";
 import AdminDashboard from "./pages/dashboard/admin/AdminDashboard";
@@ -13,7 +13,6 @@ import AdminDashboard from "./pages/dashboard/admin/AdminDashboard";
 import Applications from "./pages/administration/Applications";
 import DocumentVerification from "./pages/administration/DocumentVerification";
 import InterviewSchedule from "./pages/administration/InterviewSchedule";
-import BranchAllotment from "./pages/administration/BranchAllotment";
 import MeritListSeatAllocation from "./pages/administration/MeritListSeatAllocation"; 
 import BranchChange from "./pages/administration/BranchChange";
 import AdmissionConfirm from "./pages/administration/AdmissionConfirm";
@@ -39,6 +38,17 @@ import SeatingDashboard from "./pages/pre-examination/SeatingDashboard";
 import CentreAllocation from "./pages/pre-examination/CentreAllocation";
 import SeatingArrangement from "./pages/pre-examination/SeatingArrangement";
 import SeatingPreview from "./pages/pre-examination/SeatingPreview";
+import IDCardApplication from "./pages/idenrollmentmanagement/IDCardApplication";
+import IDCardVerification from "./pages/idenrollmentmanagement/IDCardVerification";
+import ApplicationStatus from "./pages/students/ApplicationStatus";
+import BranchAllotment from "./pages/students/BranchAllotment";
+import Notification from "./pages/students/Notifications";
+import FacultyAttendance from "./pages/attendancemanagement/FacultyAttendance";
+import StudentAttendance from "./pages/attendancemanagement/StudentAttendance";
+import CourseWiseSyllabus from "./pages/syllabusmanagement/CourseWiseSyllabus";
+import SyllabusDownload from "./pages/syllabusmanagement/SyllabusDownload";
+import ViewUpdateSyllabus from "./pages/syllabusmanagement/ViewUpdateSyllabus";
+
 
 /* LAYOUT & ROUTES */
 import AppLayout from "./components/layout/AppLayout";
@@ -68,17 +78,11 @@ function App() {
         <Route path="/" element={<Home theme={theme} setTheme={setTheme} />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
-        <Route path="/forgot-password" element={<ForgotPassword />} />
-
-        {/* ================= STUDENT FORM ================= */}
-        <Route
-          path="/student/new-application"
-          element={<NewApplication />}
-        />
+        <Route path="/reset-password" element={<ResetPassword />} />
+       
 
         {/* ================= DASHBOARD LAYOUT ================= */}
-        <Route
-          element={
+        <Route element={
             <ProtectedRoute role="admin,student">
               <AppLayout theme={theme} setTheme={setTheme} />
             </ProtectedRoute>
@@ -86,9 +90,15 @@ function App() {
         >
           {/* STUDENT */}
           <Route path="/dashboard" element={<StudentDashboard />} />
+           <Route path="/student/new-application" element={<NewApplication />} />
           <Route path="/student/hostel-payment" element={<StudentPaymentPage/>} />
           <Route path="/student/examform" element={<ExamForm/>} />
-        
+          <Route path="/student/enrollment" element={<IDCardApplication />} />
+          <Route path="/student/applicationstatus" element={<ApplicationStatus />} />
+          <Route path="/student/BranchAllotment" element={<BranchAllotment />} />
+          <Route path="/student/notification" element={<Notification />} />
+          <Route path="/student/studentattendance" element={<StudentAttendance />} />
+          <Route path="/student/syllabusdownload" element={<SyllabusDownload />} />
 
           {/* ADMIN */}
           <Route path="/admin/dashboard" element={<AdminDashboard />} />
@@ -96,7 +106,6 @@ function App() {
           <Route path="/admin/documentverification" element={<DocumentVerification />}/>
           <Route path="/admin/interviewschedule" element={<InterviewSchedule/>}/>
           <Route path="/admin/MeritListSeatAllocation" element={<MeritListSeatAllocation/>}/>
-          <Route path="/admin/branchallotment" element={<BranchAllotment />}/>
           <Route path="/admin/branchchange" element={<BranchChange />} />
           <Route path="/admin/admissionconfirm" element={<AdmissionConfirm />}/>
           <Route path="/admin/notifications" element={<Notifications />}/>
@@ -119,6 +128,11 @@ function App() {
           <Route path="/admin/centerallocation" element={< CentreAllocation/>}/>
           <Route path="/admin/seatingarrangement" element={< SeatingArrangement/>}/>
           <Route path="/admin/seatingpreview" element={< SeatingPreview/>}/>
+          <Route path="/admin/id-card-verification" element={<IDCardVerification />} />
+          <Route path="/admin/facultyattendance" element={< FacultyAttendance/>}/>   
+          <Route path="/admin/coursewisesyllabus" element={<CourseWiseSyllabus />} />
+          <Route path="/admin/viewupdatesyllabus" element={<ViewUpdateSyllabus />} />
+        
           
 
 

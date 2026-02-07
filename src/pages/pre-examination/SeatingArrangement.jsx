@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
+import { useNavigate } from "react-router-dom";
 
 const SeatingArrangement = () => {
+  const navigate = useNavigate();
   const [allocations, setAllocations] = useState([]);
   const [selectedCentre, setSelectedCentre] = useState("");
   const [rooms, setRooms] = useState(5);
@@ -31,15 +33,11 @@ const SeatingArrangement = () => {
       seating.push({
         studentId,
         centreName: selectedCentre,
-        roomNo:
-          "Room-" +
-          ((studentIndex % rooms) + 1),
+        roomNo: "Room-" + ((studentIndex % rooms) + 1),
         benchNo:
           "Bench-" +
           ((Math.floor(studentIndex / rooms) % benches) + 1),
-        seatNo:
-          "Seat-" +
-          ((studentIndex % seats) + 1),
+        seatNo: "Seat-" + ((studentIndex % seats) + 1),
       });
       studentIndex++;
     });
@@ -64,10 +62,25 @@ const SeatingArrangement = () => {
   return (
     <div className="container mt-4">
       <div className="card shadow">
-        <div className="card-header bg-warning fw-bold">
-          Seating Arrangement
-        </div>
+        {/* HEADER */}
 
+         <div
+            className="card-header d-flex justify-content-between align-items-center"
+            style={{
+              background: "linear-gradient(90deg, #1e6cff, #0d47a1)",
+              color: "#fff",
+            }}
+          >
+            <span className="fw-bold fs-5">Seating Arrangement</span>
+            <button
+              className="btn btn-light btn-sm"
+              onClick={() => navigate("/admin/seatingdashboard")}
+            >
+              ⬅ Back
+            </button>
+          </div>
+
+        {/* BODY */}
         <div className="card-body">
           <div className="row mb-3">
             <div className="col-md-4">
@@ -94,7 +107,7 @@ const SeatingArrangement = () => {
                 type="number"
                 className="form-control"
                 value={rooms}
-                onChange={(e) => setRooms(e.target.value)}
+                onChange={(e) => setRooms(Number(e.target.value))}
               />
             </div>
 
@@ -104,7 +117,7 @@ const SeatingArrangement = () => {
                 type="number"
                 className="form-control"
                 value={benches}
-                onChange={(e) => setBenches(e.target.value)}
+                onChange={(e) => setBenches(Number(e.target.value))}
               />
             </div>
 
@@ -114,7 +127,7 @@ const SeatingArrangement = () => {
                 type="number"
                 className="form-control"
                 value={seats}
-                onChange={(e) => setSeats(e.target.value)}
+                onChange={(e) => setSeats(Number(e.target.value))}
               />
             </div>
           </div>
