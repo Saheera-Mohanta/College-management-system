@@ -19,45 +19,60 @@ const SeatingArrangement = () => {
   const selectedData = allocations.find(
     (a) => a.centreName === selectedCentre
   );
+ // 🔢 Total students in selected centre
+const totalStudents = selectedData
+  ? selectedData.students.length
+  : 0;
 
-  const generateSeating = () => {
-    if (!selectedData) {
-      alert("Please select centre");
-      return;
-    }
+// 🪑 Total seats available
+const totalSeats = rooms * benches * seats;
 
-    let seating = [];
-    let studentIndex = 0;
+// ✅ Seat sufficient or not
+const isSeatEnough = totalSeats >= totalStudents;
 
-    selectedData.students.forEach((studentId) => {
-      seating.push({
-        studentId,
-        centreName: selectedCentre,
-        roomNo: "Room-" + ((studentIndex % rooms) + 1),
-        benchNo:
-          "Bench-" +
-          ((Math.floor(studentIndex / rooms) % benches) + 1),
-        seatNo: "Seat-" + ((studentIndex % seats) + 1),
-      });
-      studentIndex++;
-    });
+ const generateSeating = () => {
+  if (!selectedData) {
+    alert("Please select centre");
+    return;
+  }
 
-    const saved =
-      JSON.parse(localStorage.getItem("seatingArrangements")) || [];
+ const studentsPerRoom = benches * seats;
+   let seating = [];
 
-    saved.push({
-      centreName: selectedCentre,
-      seating,
-      createdAt: new Date().toISOString(),
-    });
+selectedData.students.forEach((studentId, studentIndex) => {
+  const roomIndex = Math.floor(studentIndex / studentsPerRoom);
+  const benchIndex = Math.floor(
+    (studentIndex % studentsPerRoom) / seats
+  );
+  const seatIndex = studentIndex % seats;
 
-    localStorage.setItem(
-      "seatingArrangements",
-      JSON.stringify(saved)
-    );
+  seating.push({
+    studentId,
+    centreName: selectedCentre,
+    roomNo: "Room-" + (roomIndex + 1),
+    benchNo: "Bench-" + (benchIndex + 1),
+    seatNo: "Seat-" + (seatIndex + 1),
+  });
+});
 
-    alert("Seating generated successfully!");
-  };
+
+  const saved =
+    JSON.parse(localStorage.getItem("seatingArrangements")) || [];
+
+  saved.push({
+    centreName: selectedCentre,
+    seating,
+    createdAt: new Date().toISOString(),
+  });
+
+  localStorage.setItem(
+    "seatingArrangements",
+    JSON.stringify(saved)
+  );
+
+  alert("✅ Seating generated correctly!");
+};
+
 
   return (
     <div className="container mt-4">
@@ -131,6 +146,36 @@ const SeatingArrangement = () => {
               />
             </div>
           </div>
+
+          {selectedCentre && (
+  <div className="alert alert-info mt-3">
+    <div className="row text-center">
+      <div className="col-md-4">
+        <h6>Total Students</h6>
+        <h5 className="fw-bold">{totalStudents}</h5>
+      </div>
+
+      <div className="col-md-4">
+        <h6>Total Seats</h6>
+        <h5 className="fw-bold">{totalSeats}</h5>
+      </div>
+
+      <div className="col-md-4">
+        <h6>Status</h6>
+        {isSeatEnough ? (
+          <span className="badge bg-success">
+            Seats Enough
+          </span>
+        ) : (
+          <span className="badge bg-danger">
+            Seats Not Enough
+          </span>
+        )}
+      </div>
+    </div>
+  </div>
+)}
+
 
           <button
             className="btn btn-success"

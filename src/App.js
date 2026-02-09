@@ -48,7 +48,12 @@ import StudentAttendance from "./pages/attendancemanagement/StudentAttendance";
 import CourseWiseSyllabus from "./pages/syllabusmanagement/CourseWiseSyllabus";
 import SyllabusDownload from "./pages/syllabusmanagement/SyllabusDownload";
 import ViewUpdateSyllabus from "./pages/syllabusmanagement/ViewUpdateSyllabus";
-
+import FeeReconciliationDashboard from "./pages/pre-examination/FeeReconciliationDashboard";
+import ExamFeeCollection from "./pages/pre-examination/ExamFeeCollection";
+import BankReconciliation from "./pages/pre-examination/BankReconciliation";
+import ReportsDashboard from "./pages/pre-examination/ReportsDashboard";
+import RegistrationReports from "./pages/pre-examination/RegistrationReports";
+import CentreReports from "./pages/pre-examination/CentreReports";
 
 /* LAYOUT & ROUTES */
 import AppLayout from "./components/layout/AppLayout";
@@ -132,6 +137,15 @@ function App() {
           <Route path="/admin/facultyattendance" element={< FacultyAttendance/>}/>   
           <Route path="/admin/coursewisesyllabus" element={<CourseWiseSyllabus />} />
           <Route path="/admin/viewupdatesyllabus" element={<ViewUpdateSyllabus />} />
+          <Route path="/admin/feereconciliation" element={<FeeReconciliationDashboard />} />
+          <Route path="/admin/examfeecollection" element={<ExamFeeCollection />} />
+          <Route path="/admin/bankreconciliation" element={<BankReconciliation />} />
+          <Route path="/admin/reportsdashboard" element={<ReportsDashboard />} />
+          <Route path="/admin/RegistrationReports" element={<RegistrationReports />} />
+          <Route path="/admin/CentreReports" element={<CentreReports />} />
+          
+
+
         
           
 

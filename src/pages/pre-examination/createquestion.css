@@ -189,3 +189,10 @@
     display: none !important;
   }
 }
+
+/* ----------report-card------- */
+
+.report-card:hover {
+  transform: translateY(-4px);
+  transition: 0.3s ease;
+}

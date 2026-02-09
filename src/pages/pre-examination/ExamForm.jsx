@@ -12,7 +12,7 @@ import {
   Divider,
   message,
   Modal,
-   Tag,
+  Tag,
 } from "antd";
 import { Upload } from "antd";
 import { InboxOutlined } from "@ant-design/icons";
@@ -30,64 +30,64 @@ const ExamForm = () => {
   const [paymentModalOpen, setPaymentModalOpen] = useState(false);
   const [latestExamFormIndex, setLatestExamFormIndex] = useState(null);
   const [photo, setPhoto] = useState(null);
+  const [paymentMode, setPaymentMode] = useState("");
+const [transactionId, setTransactionId] = useState("");
+
+
 
   /* ===== LOAD DATA ===== */
- const location = useLocation(); // inside the component
+  const location = useLocation(); // inside the component
 
-useEffect(() => {
-  const applications = JSON.parse(localStorage.getItem("applications")) || [];
-  const courses = JSON.parse(localStorage.getItem("courses")) || [];
-  const currentUser = JSON.parse(localStorage.getItem("currentUser"));
+  useEffect(() => {
+    const applications = JSON.parse(localStorage.getItem("applications")) || [];
+    const courses = JSON.parse(localStorage.getItem("courses")) || [];
+    const currentUser = JSON.parse(localStorage.getItem("currentUser"));
+    
 
-  if (!currentUser) return;
+    if (!currentUser) return;
 
-  const studentData = applications.find(
-    (a) => a.email === currentUser.email
-  );
+    const studentData = applications.find((a) => a.email === currentUser.email);
 
-  if (!studentData) {
-    message.error("Student record not found");
-    return;
-  }
+    if (!studentData) {
+      message.error("Student record not found");
+      return;
+    }
 
-  setStudent(studentData);
+    setStudent(studentData);
 
-  const matchedCourse = courses.find(
-    (c) =>
-      c.courseName === studentData.course &&
-      c.branch === studentData.branch
-  );
-
-  if (!matchedCourse) {
-    message.error("Subject master not configured for your course");
-    return;
-  }
-
-  setCourseData(matchedCourse);
-  setSemesters(Object.keys(matchedCourse.semesters));
-
-  // Auto-open payment modal if redirected
-  if (location.state?.openPaymentModal) {
-    const examForms = JSON.parse(localStorage.getItem("examForms")) || [];
-    const lastIndex = examForms.findIndex(
-      (f) => f.appId === studentData.appId
+    const matchedCourse = courses.find(
+      (c) =>
+        c.courseName === studentData.course && c.branch === studentData.branch,
     );
 
-    if (lastIndex !== -1) {
-      setLatestExamFormIndex(lastIndex);
-      setPaymentModalOpen(true);
+    if (!matchedCourse) {
+      message.error("Subject master not configured for your course");
+      return;
     }
-  }
-}, [location.state]);
 
+    setCourseData(matchedCourse);
+    setSemesters(Object.keys(matchedCourse.semesters));
+
+    // Auto-open payment modal if redirected
+    if (location.state?.openPaymentModal) {
+      const examForms = JSON.parse(localStorage.getItem("examForms")) || [];
+      const lastIndex = examForms.findIndex(
+        (f) => f.appId === studentData.appId,
+      );
+
+      if (lastIndex !== -1) {
+        setLatestExamFormIndex(lastIndex);
+        setPaymentModalOpen(true);
+      }
+    }
+  }, [location.state]);
 
   /* ===== SEM CHANGE ===== */
   const handleSemesterChange = (semester) => {
-  const semSubjects = courseData?.semesters?.[semester] || [];
-  setSubjects(semSubjects);
-  form.setFieldsValue({ subject: [] });
-};
-
+    const semSubjects = courseData?.semesters?.[semester] || [];
+    setSubjects(semSubjects);
+    form.setFieldsValue({ subject: [] });
+  };
 
   const handlePhotoUpload = (file) => {
     const reader = new FileReader();
@@ -111,7 +111,7 @@ useEffect(() => {
         const s = subjects.find((sub) => sub.code === code);
         return { code: s.code, name: s.name };
       }),
-        photo: photo || "", 
+      photo: photo || "",
       // 🔑 IMPORTANT STATUS
       status: "FORM_SUBMITTED",
       paymentStatus: "PENDING",
@@ -269,44 +269,47 @@ useEffect(() => {
             </Col>
 
             <Col span={12}>
-<Form.Item
-  label="Subjects"
-  name="subject"
-  rules={[{ required: true, message: "Select subject(s)" }]}
->
-  <Select
-    mode="multiple"
-    placeholder="Select Subjects"
-    optionLabelProp="label"
-  >
-    {subjects.map((sub) => (
-      <Option
-        key={sub.code}
-        value={sub.code}
-        label={`${sub.name} (${sub.subjectType})`}
-      >
-        <div style={{ display: "flex", justifyContent: "space-between" }}>
-          <span>
-            {sub.code} — {sub.name}
-          </span>
-          <Tag
-            color={
-              sub.subjectType === "Core"
-                ? "blue"
-                : sub.subjectType === "Elective"
-                ? "green"
-                : "orange"
-            }
-          >
-            {sub.subjectType}
-          </Tag>
-        </div>
-      </Option>
-    ))}
-  </Select>
-</Form.Item>
-
-
+              <Form.Item
+                label="Subjects"
+                name="subject"
+                rules={[{ required: true, message: "Select subject(s)" }]}
+              >
+                <Select
+                  mode="multiple"
+                  placeholder="Select Subjects"
+                  optionLabelProp="label"
+                >
+                  {subjects.map((sub) => (
+                    <Option
+                      key={sub.code}
+                      value={sub.code}
+                      label={`${sub.name} (${sub.subjectType})`}
+                    >
+                      <div
+                        style={{
+                          display: "flex",
+                          justifyContent: "space-between",
+                        }}
+                      >
+                        <span>
+                          {sub.code} — {sub.name}
+                        </span>
+                        <Tag
+                          color={
+                            sub.subjectType === "Core"
+                              ? "blue"
+                              : sub.subjectType === "Elective"
+                                ? "green"
+                                : "orange"
+                          }
+                        >
+                          {sub.subjectType}
+                        </Tag>
+                      </div>
+                    </Option>
+                  ))}
+                </Select>
+              </Form.Item>
             </Col>
           </Row>
         </Card>
@@ -337,64 +340,116 @@ useEffect(() => {
       </Form>
 
       {/* ===== PAYMENT MODAL ===== */}
-      <Modal
-        title="Examination Fee Payment"
-        open={paymentModalOpen}
-        footer={null}
-        closable={true} // ✅ cross button
-        onCancel={() => {
-          message.warning("Payment pending. Complete payment to proceed.");
-          setPaymentModalOpen(false);
-        }}
+     <Modal
+  title="Examination Fee Payment"
+  open={paymentModalOpen}
+  footer={null}
+  closable
+  onCancel={() => {
+    message.warning("Payment not completed");
+    setPaymentModalOpen(false);
+  }}
+>
+  <Form
+    layout="vertical"
+    onFinish={() => {
+      // 1️⃣ Create payment payload (backend ready)
+      const paymentPayload = {
+  appId: student.appId,
+  studentName: student.name || `${student.fullName} ${student.lastName}`,
+  course: student.course,
+  branch: student.branch,
+  semester: student.semester,
+
+  amount: 1500,
+  currency: "INR",
+
+  paymentMode,
+  transactionId,
+
+  paymentStatus: "PAID",        // PAID | FAILED | INITIATED
+  gatewayStatus: "SUCCESS",     // SUCCESS | FAILED | PENDING
+  paymentDate: new Date().toISOString(),
+
+  createdBy: "STUDENT",         // STUDENT | ADMIN
+};
+
+
+      // 2️⃣ Save payment (replace with API later)
+      const payments =
+        JSON.parse(localStorage.getItem("examFeePayments")) || [];
+      payments.push(paymentPayload);
+      localStorage.setItem("examFeePayments", JSON.stringify(payments));
+
+      // 3️⃣ Update exam form status ONLY (minimal update)
+      const examForms =
+        JSON.parse(localStorage.getItem("examForms")) || [];
+
+      const idx = examForms.findIndex(
+        (f) => f.appId === student.appId
+      );
+
+      if (idx !== -1) {
+        examForms[idx] = {
+          ...examForms[idx],
+          paymentStatus: "PAID",
+          status: "PAYMENT_SUCCESS",
+        };
+        localStorage.setItem("examForms", JSON.stringify(examForms));
+      }
+
+      message.success("Payment Successful 🎉");
+      setPaymentModalOpen(false);
+      setPaymentMode("");
+      setTransactionId("");
+    }}
+  >
+    {/* Student Info */}
+    <Form.Item label="Student Name">
+      <Input value={student.name || student.fullName} disabled />
+    </Form.Item>
+
+    <Form.Item label="Course">
+      <Input value={`${student.course} (${student.branch})`} disabled />
+    </Form.Item>
+
+    <Form.Item label="Examination Fee">
+      <Input value="₹ 1500" disabled />
+    </Form.Item>
+
+    {/* Payment Mode */}
+    <Form.Item
+      label="Payment Mode"
+      rules={[{ required: true, message: "Select payment mode" }]}
+    >
+      <Select
+        placeholder="Select Payment Mode"
+        onChange={(val) => setPaymentMode(val)}
       >
-        <Form
-          layout="vertical"
-          onFinish={() => {
-            const examForms =
-              JSON.parse(localStorage.getItem("examForms")) || [];
+        <Select.Option value="UPI">UPI</Select.Option>
+        <Select.Option value="CARD">Debit / Credit Card</Select.Option>
+        <Select.Option value="NET_BANKING">Net Banking</Select.Option>
+      </Select>
+    </Form.Item>
 
-            if (latestExamFormIndex !== null) {
-              examForms[latestExamFormIndex].paymentStatus = "PAID";
-              examForms[latestExamFormIndex].status = "PAYMENT_SUCCESS";
-              examForms[latestExamFormIndex].paymentDate =
-                new Date().toLocaleString();
+    {/* Transaction ID */}
+    <Form.Item
+      label="Transaction ID"
+      rules={[{ required: true, message: "Enter transaction ID" }]}
+    >
+      <Input
+        placeholder="Enter Transaction ID"
+        value={transactionId}
+        onChange={(e) => setTransactionId(e.target.value)}
+      />
+    </Form.Item>
 
-              localStorage.setItem("examForms", JSON.stringify(examForms));
-            }
+    <Button type="primary" htmlType="submit" block>
+      Pay Now
+    </Button>
+  </Form>
+    </Modal>
 
-            message.success("Payment Successful 🎉");
-            setPaymentModalOpen(false);
-            form.resetFields(["semester", "subject"]);
-          }}
-        >
-          <Form.Item label="Student Name">
-            <Input value={`${student.fullName} ${student.lastName}`} disabled />
-          </Form.Item>
-
-          <Form.Item label="Course">
-            <Input value={`${student.course} (${student.branch})`} disabled />
-          </Form.Item>
-
-          <Form.Item label="Examination Fee">
-            <Input value="₹ 1500" disabled />
-          </Form.Item>
-
-          <Form.Item
-            label="Payment Mode"
-            rules={[{ required: true, message: "Select payment mode" }]}
-          >
-            <Select placeholder="Select Payment Mode">
-              <Option value="UPI">UPI</Option>
-              <Option value="Card">Debit / Credit Card</Option>
-              <Option value="NetBanking">Net Banking</Option>
-            </Select>
-          </Form.Item>
-
-          <Button type="primary" htmlType="submit" block>
-            Pay Now
-          </Button>
-        </Form>
-      </Modal>
     </Card>
   );
 };

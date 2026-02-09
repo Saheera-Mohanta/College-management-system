@@ -17,6 +17,7 @@ const CentreAllocation = () => {
   const [branch, setBranch] = useState("");
   const [semester, setSemester] = useState("");
   const [exam, setExam] = useState("Mid Semester");
+    const [alreadyAllocated, setAlreadyAllocated] = useState(false);
 
   const navigate = useNavigate();
   const courses = JSON.parse(localStorage.getItem("courses")) || [];
@@ -29,19 +30,56 @@ const CentreAllocation = () => {
     setCentreName("");
   }, [course]);
 
-  useEffect(() => {
-    if (!course || !branch || !semester) return;
+useEffect(() => {
+  if (!course || !branch || !semester) return;
 
-    const forms = JSON.parse(localStorage.getItem("examForms")) || [];
-    const filtered = forms.filter(
-      (s) =>
-        s.course === course &&
-        s.branch === branch &&
-        s.semester === normalizeSemester(semester)
-    );
+  const apps = JSON.parse(localStorage.getItem("applications")) || [];
+  const examForms = JSON.parse(localStorage.getItem("examForms")) || [];
 
-    setStudents(filtered);
-  }, [course, branch, semester]);
+  const semesterKey = normalizeSemester(semester); // "1"
+
+  const eligibleAppIds = examForms
+    .filter(
+      (f) =>
+        f.course === course &&
+        f.branch === branch &&
+        String(f.semester) === semesterKey
+    )
+    .map((f) => f.appId);
+
+  const filtered = apps.filter(
+    (s) =>
+      s.course === course &&
+      s.branch === branch &&
+      eligibleAppIds.includes(s.appId)
+  );
+
+  setStudents(filtered);
+}, [course, branch, semester]);
+
+useEffect(() => {
+  if (!course || !branch || !semester) return;
+
+  const allocations =
+    JSON.parse(localStorage.getItem("centreAllocations")) || [];
+
+  const exists = allocations.find(
+    (a) =>
+      a.exam === exam &&
+      a.course === course &&
+      a.branch === branch &&
+      normalizeSemester(a.semester) === normalizeSemester(semester)
+  );
+
+  if (exists) {
+    setAlreadyAllocated(true);
+    setSelectedStudents(exists.students); // previously allocated students tick honge
+  } else {
+    setAlreadyAllocated(false);
+  }
+}, [course, branch, semester, exam]);
+
+
 
   const courseList = [...new Set(courses.map((c) => c.courseName))];
 
@@ -64,29 +102,35 @@ const CentreAllocation = () => {
     );
   };
 
-  const saveAllocation = () => {
-    if (!centreName || selectedStudents.length === 0) {
-      alert("Please select centre and students");
-      return;
-    }
+ const saveAllocation = () => {
+  if (alreadyAllocated) {
+    alert("Centre already allocated for this Course / Branch / Semester");
+    return;
+  }
 
-    const allocations =
-      JSON.parse(localStorage.getItem("centreAllocations")) || [];
+  if (!centreName || selectedStudents.length === 0) {
+    alert("Please select centre and students");
+    return;
+  }
 
-    allocations.push({
-      exam,
-      course,
-      branch,
-      semester,
-      centreName,
-      students: selectedStudents,
-      createdAt: new Date().toISOString(),
-    });
+  const allocations =
+    JSON.parse(localStorage.getItem("centreAllocations")) || [];
 
-    localStorage.setItem("centreAllocations", JSON.stringify(allocations));
-    alert("Centre allocated successfully!");
-    setSelectedStudents([]);
-  };
+  allocations.push({
+    exam,
+    course,
+    branch,
+    semester,
+    centreName,
+    students: selectedStudents,
+    createdAt: new Date().toISOString(),
+  });
+
+  localStorage.setItem("centreAllocations", JSON.stringify(allocations));
+  alert("Centre allocated successfully!");
+  setAlreadyAllocated(true);
+};
+
 
   return (
     <div
@@ -210,7 +254,7 @@ const CentreAllocation = () => {
                           />
                         </td>
                         <td>{s.appId}</td>
-                        <td>{s.name}</td>
+                        <td>{s.fullName}</td>
                         <td>{s.course}</td>
                         <td>{s.branch}</td>
                       </tr>
@@ -220,9 +264,14 @@ const CentreAllocation = () => {
               </table>
             </div>
 
-            <button className="btn btn-success mt-3" onClick={saveAllocation}>
-              Save Centre Allocation
-            </button>
+           <button
+  className="btn btn-success mt-3"
+  onClick={saveAllocation}
+  disabled={alreadyAllocated}
+>
+  {alreadyAllocated ? "Already Allocated" : "Save Centre Allocation"}
+</button>
+
           </div>
         </div>
       </div>

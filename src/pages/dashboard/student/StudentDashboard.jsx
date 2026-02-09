@@ -9,11 +9,12 @@ import {
   BarChartOutlined,
 } from "@ant-design/icons";
 
-
-
-const { Title, Text } = Typography
+const { Title, Text } = Typography;
 const normalize = (val = "") =>
-  val.toString().replace(/[-.\s]/g, "").toLowerCase();
+  val
+    .toString()
+    .replace(/[-.\s]/g, "")
+    .toLowerCase();
 
 export default function StudentDashboard() {
   const navigate = useNavigate();
@@ -24,9 +25,7 @@ export default function StudentDashboard() {
   const examControls = JSON.parse(localStorage.getItem("examControls")) || [];
   const examForms = JSON.parse(localStorage.getItem("examForms")) || [];
 
-  const student = applications.find(
-    (a) => a.email === currentUser?.email
-  );
+  const student = applications.find((a) => a.email === currentUser?.email);
 
   if (!student) {
     return (
@@ -39,21 +38,15 @@ export default function StudentDashboard() {
     );
   }
 
- const studentSemester = student.semester;
+  const studentSemester = student.semester;
 
-
-  const studentForm = examForms.find(
-    (f) => f.appId === student.appId
+  const studentForm = examForms.find((f) => f.appId === student.appId);
+  const examControl = examControls.find(
+    (e) =>
+      normalize(e.course) === normalize(student.course) &&
+      normalize(e.branch || "") === normalize(student.branch || "") &&
+      normalize(e.semester).includes(normalize(student.semester)),
   );
-const examControl = examControls.find(
-  (e) =>
-    normalize(e.course) === normalize(student.course) &&
-    normalize(e.branch || "") === normalize(student.branch || "") &&
-    normalize(e.semester).includes(normalize(student.semester))
-);
-
-
-
 
   const today = dayjs().startOf("day").valueOf();
 
@@ -67,22 +60,12 @@ const examControl = examControls.find(
     ? dayjs(examControl.examEndDate).endOf("day").valueOf()
     : null;
 
-  const examNotOpened =
-    examControl &&
-    !hasSubmittedForm &&
-    today < examStart;
+  const examNotOpened = examControl && !hasSubmittedForm && today < examStart;
 
-  const examClosed =
-    examControl &&
-    !hasSubmittedForm &&
-    today > examEnd;
+  const examClosed = examControl && !hasSubmittedForm && today > examEnd;
 
   const canFillExam =
-    examControl &&
-    !hasSubmittedForm &&
-    today >= examStart &&
-    today <= examEnd;
-
+    examControl && !hasSubmittedForm && today >= examStart && today <= examEnd;
 
   /* ===================== JSX ===================== */
   return (
@@ -218,23 +201,22 @@ const examControl = examControls.find(
               )}
 
               {/* Payment pending */}
-              {studentForm &&
-                studentForm.paymentStatus === "PENDING" && (
-                  <Alert
-                    type="warning"
-                    showIcon
-                    message="Exam form submitted, payment pending"
-                    description={
-                      <Link
-                        to="/student/examform"
-                        state={{ openPaymentModal: true }}
-                      >
-                        Complete Payment
-                      </Link>
-                    }
-                    style={{ marginTop: 16 }}
-                  />
-                )}
+              {studentForm && studentForm.paymentStatus === "PENDING" && (
+                <Alert
+                  type="warning"
+                  showIcon
+                  message="Exam form submitted, payment pending"
+                  description={
+                    <Link
+                      to="/student/examform"
+                      state={{ openPaymentModal: true }}
+                    >
+                      Complete Payment
+                    </Link>
+                  }
+                  style={{ marginTop: 16 }}
+                />
+              )}
 
               {/* Admit card approved */}
               {studentForm &&
@@ -247,9 +229,7 @@ const examControl = examControls.find(
                     message="📢 Admit Card Approved"
                     description={
                       <>
-                        <Text strong>
-                          Your admit card is ready.
-                        </Text>
+                        <Text strong>Your admit card is ready.</Text>
                         <br />
                         <Link to="/student/admit-card">
                           👉 Download Admit Card

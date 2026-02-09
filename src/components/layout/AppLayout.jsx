@@ -17,7 +17,8 @@ import {
    CalendarOutlined,
    SolutionOutlined,
    UserSwitchOutlined,
-     DownloadOutlined,
+   DownloadOutlined,
+   BarChartOutlined ,
 } from "@ant-design/icons";
 import { Outlet, useNavigate } from "react-router-dom";
 import logo from "../../assets/images/logo.jpg";
@@ -350,6 +351,18 @@ export default function AppLayout({ theme, setTheme }) {
                   onClick={() => navigate("/admin/seatingdashboard")}
                 >
                   Seating Dashboard
+                </Menu.Item>
+
+                  <Menu.Item
+                  key="/admin/feereconciliation" icon={<UserSwitchOutlined />} onClick={() => navigate("/admin/feereconciliation")}
+                >
+                  Fee Reconciliation
+                </Menu.Item>
+
+                 <Menu.Item
+                  key="/admin/reportsdashboard" icon={<BarChartOutlined  />} onClick={() => navigate("/admin/reportsdashboard")}
+                >
+                  Reports
                 </Menu.Item>
               </Menu.SubMenu>
 
