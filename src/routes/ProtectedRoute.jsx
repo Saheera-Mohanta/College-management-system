@@ -1,16 +1,18 @@
-// ProtectedRoute.jsx
-import React from "react";
 import { Navigate } from "react-router-dom";
 
-export default function ProtectedRoute({ children, role }) {
+const ProtectedRoute = ({ allowedRoles = [], children }) => {
   const isAuth = localStorage.getItem("auth") === "true";
   const userRole = localStorage.getItem("role");
 
-  const allowedRoles = role.split(","); // convert "admin,student" to ["admin","student"]
+  if (!isAuth) {
+    return <Navigate to="/" replace />;
+  }
 
-  if (!isAuth || !allowedRoles.includes(userRole)) {
-    return <Navigate to="/" />;
+  if (allowedRoles.length > 0 && !allowedRoles.includes(userRole)) {
+    return <Navigate to="/unauthorized" replace />;
   }
 
   return children;
-}
+};
+
+export default ProtectedRoute;

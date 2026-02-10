@@ -14,6 +14,7 @@ import Applications from "./pages/administration/Applications";
 import DocumentVerification from "./pages/administration/DocumentVerification";
 import InterviewSchedule from "./pages/administration/InterviewSchedule";
 import MeritListSeatAllocation from "./pages/administration/MeritListSeatAllocation"; 
+import StudentPayment from "./pages/administration/StudentPayment";
 import BranchChange from "./pages/administration/BranchChange";
 import AdmissionConfirm from "./pages/administration/AdmissionConfirm";
 import Notifications from "./pages/administration/Notifications";
@@ -54,6 +55,8 @@ import BankReconciliation from "./pages/pre-examination/BankReconciliation";
 import ReportsDashboard from "./pages/pre-examination/ReportsDashboard";
 import RegistrationReports from "./pages/pre-examination/RegistrationReports";
 import CentreReports from "./pages/pre-examination/CentreReports";
+import AnswerScriptReceipt from "./pages/postexamination/AnswerScriptReceipt";
+import TeacherDashboard from "./pages/dashboard/teacher/TeacherDashboard";
 
 /* LAYOUT & ROUTES */
 import AppLayout from "./components/layout/AppLayout";
@@ -88,14 +91,15 @@ function App() {
 
         {/* ================= DASHBOARD LAYOUT ================= */}
         <Route element={
-            <ProtectedRoute role="admin,student">
-              <AppLayout theme={theme} setTheme={setTheme} />
-            </ProtectedRoute>
-          }
-        >
+          <ProtectedRoute allowedRoles={["admin", "student", "teacher"]}>
+            <AppLayout theme={theme} setTheme={setTheme} />
+          </ProtectedRoute>
+          }>
+
           {/* STUDENT */}
           <Route path="/dashboard" element={<StudentDashboard />} />
-           <Route path="/student/new-application" element={<NewApplication />} />
+          <Route path="/student/new-application" element={<NewApplication />} />
+          <Route path="/student/studentpayment" element={<StudentPayment/>}/>
           <Route path="/student/hostel-payment" element={<StudentPaymentPage/>} />
           <Route path="/student/examform" element={<ExamForm/>} />
           <Route path="/student/enrollment" element={<IDCardApplication />} />
@@ -143,6 +147,13 @@ function App() {
           <Route path="/admin/reportsdashboard" element={<ReportsDashboard />} />
           <Route path="/admin/RegistrationReports" element={<RegistrationReports />} />
           <Route path="/admin/CentreReports" element={<CentreReports />} />
+          <Route path="/admin/answerscriptreceipt" element={<AnswerScriptReceipt />} />
+
+
+          {/* teacher */}
+          <Route path="/teacher/dashboard" element={<TeacherDashboard />} />
+
+
           
 
 

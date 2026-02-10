@@ -64,9 +64,14 @@ export default function Login() {
 
       message.success("Login successful!");
 
-      user.role === "admin"
-        ? navigate("/admin/dashboard")
-        : navigate("/dashboard");
+    if (user.role === "admin") {
+  navigate("/admin/dashboard");
+} else if (user.role === "teacher") {
+  navigate("/teacher/dashboard");
+} else {
+  navigate("/dashboard"); // student
+}
+
     }, 1000);
   };
 
@@ -87,6 +92,7 @@ export default function Login() {
             <Select placeholder="Select role">
               <Option value="student">Student</Option>
               <Option value="admin">Admin</Option>
+              <Option value="teacher">Teacher</Option>
             </Select>
           </Form.Item>
 

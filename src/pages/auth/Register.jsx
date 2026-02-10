@@ -74,6 +74,7 @@ export default function Register() {
             >
               <Option value="student">Student</Option>
               <Option value="admin">Admin</Option>
+              <Option value="teacher">Teacher</Option>
             </Select>
           </Form.Item>
 

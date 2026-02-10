@@ -113,6 +113,23 @@ const MeritList = () => {
     localStorage.setItem("applications", JSON.stringify(newAllApps));
   };
 
+  const enablePayment = (appId) => {
+  const updated = applications.map((app) =>
+    app.appId === appId
+      ? {
+          ...app,
+          paymentEnabled: true,
+          paymentStatus: "Pending",
+        }
+      : app
+  );
+
+  setApplications(updated);
+  updateLocalStorage(updated);
+  message.success("Payment enabled for student");
+};
+
+
   const columns = [
     { title: "App ID", dataIndex: "appId" },
     { title: "Name", dataIndex: "fullName" },
@@ -153,6 +170,35 @@ const MeritList = () => {
       ),
     },
     {
+  title: "Payment",
+  render: (_, record) => {
+    // agar payment ho chuka hai
+    if (record.paymentStatus === "Paid") {
+      return <Tag color="green">Paid</Tag>;
+    }
+
+    // agar payment enable ho chuka hai
+    if (record.paymentEnabled) {
+      return <Tag color="orange">Pending</Tag>;
+    }
+
+    // default → enable payment button
+    return (
+      <Button
+        type="primary"
+        size="small"
+        disabled={
+          record.seatStatus !== "Allocated" || !record.branchAllocated
+        }
+        onClick={() => enablePayment(record.appId)}
+      >
+        Enable Payment
+      </Button>
+    );
+  },
+},
+
+    {
       title: "Action",
       render: (_, record) => (
         <Space>
@@ -185,6 +231,7 @@ const MeritList = () => {
       ),
     },
   ];
+  
 
   return (
     <div style={{ minHeight: "100vh", padding: 24 }}>

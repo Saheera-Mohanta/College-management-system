@@ -14,11 +14,11 @@ import {
   HomeOutlined,
   TeamOutlined,
   IdcardOutlined,
-   CalendarOutlined,
-   SolutionOutlined,
-   UserSwitchOutlined,
-   DownloadOutlined,
-   BarChartOutlined ,
+  CalendarOutlined,
+  SolutionOutlined,
+  UserSwitchOutlined,
+  DownloadOutlined,
+  BarChartOutlined,
 } from "@ant-design/icons";
 import { Outlet, useNavigate } from "react-router-dom";
 import logo from "../../assets/images/logo.jpg";
@@ -76,9 +76,15 @@ export default function AppLayout({ theme, setTheme }) {
           {/* DASHBOARD */}
           <Menu.Item
             icon={<DashboardOutlined />}
-            onClick={() =>
-              navigate(role === "admin" ? "/admin/dashboard" : "/dashboard")
-            }
+            onClick={() => {
+              if (role === "admin") {
+                navigate("/admin/dashboard");
+              } else if (role === "teacher") {
+                navigate("/teacher/dashboard");
+              } else {
+                navigate("/dashboard"); // student
+              }
+            }}
           >
             Dashboard
           </Menu.Item>
@@ -99,6 +105,15 @@ export default function AppLayout({ theme, setTheme }) {
                 >
                   New Application
                 </Menu.Item>
+
+                <Menu.Item
+                  key="/student/studentpayment"
+                  icon={<FileTextOutlined />}
+                  onClick={() => navigate("/student/studentpayment")}
+                >
+                  Student Payment
+                </Menu.Item>
+
                 <Menu.Item
                   key="/student/applicationstatus"
                   icon={<FileDoneOutlined />}
@@ -169,21 +184,28 @@ export default function AppLayout({ theme, setTheme }) {
 
               {/* {-----------Attendance Management---------- } */}
               <Menu.SubMenu
-                key="attendance-management" icon={<CalendarOutlined />} title="Attendance Management"
+                key="attendance-management"
+                icon={<CalendarOutlined />}
+                title="Attendance Management"
               >
                 <Menu.Item
-                  key="/student/studentattendance" icon={<SolutionOutlined />} onClick={() => navigate("/student/studentattendance")}
+                  key="/student/studentattendance"
+                  icon={<SolutionOutlined />}
+                  onClick={() => navigate("/student/studentattendance")}
                 >
                   Student Attendance
                 </Menu.Item>
-
               </Menu.SubMenu>
 
-                <Menu.SubMenu
-                key="syllabus-management" icon={<FileTextOutlined />} title="Syllabus Management"
+              <Menu.SubMenu
+                key="syllabus-management"
+                icon={<FileTextOutlined />}
+                title="Syllabus Management"
               >
                 <Menu.Item
-                  key="/student/syllabusdownload" icon={<DownloadOutlined />} onClick={() => navigate("/student/syllabusdownload")}
+                  key="/student/syllabusdownload"
+                  icon={<DownloadOutlined />}
+                  onClick={() => navigate("/student/syllabusdownload")}
                 >
                   Download Syllabus
                 </Menu.Item>
@@ -353,16 +375,36 @@ export default function AppLayout({ theme, setTheme }) {
                   Seating Dashboard
                 </Menu.Item>
 
-                  <Menu.Item
-                  key="/admin/feereconciliation" icon={<UserSwitchOutlined />} onClick={() => navigate("/admin/feereconciliation")}
+                <Menu.Item
+                  key="/admin/feereconciliation"
+                  icon={<UserSwitchOutlined />}
+                  onClick={() => navigate("/admin/feereconciliation")}
                 >
                   Fee Reconciliation
                 </Menu.Item>
 
-                 <Menu.Item
-                  key="/admin/reportsdashboard" icon={<BarChartOutlined  />} onClick={() => navigate("/admin/reportsdashboard")}
+                <Menu.Item
+                  key="/admin/reportsdashboard"
+                  icon={<BarChartOutlined />}
+                  onClick={() => navigate("/admin/reportsdashboard")}
                 >
                   Reports
+                </Menu.Item>
+              </Menu.SubMenu>
+
+              {/* =====  Post-Examination===== */}
+
+              <Menu.SubMenu
+                key="idcard-admin"
+                icon={<IdcardOutlined />}
+                title=" Post-Examination"
+              >
+                <Menu.Item
+                  key="/admin/answerscriptreceipt"
+                  icon={<CheckCircleOutlined />}
+                  onClick={() => navigate("/admin/answerscriptreceipt")}
+                >
+                  answerscriptreceipt
                 </Menu.Item>
               </Menu.SubMenu>
 
@@ -383,35 +425,45 @@ export default function AppLayout({ theme, setTheme }) {
               </Menu.SubMenu>
 
               {/* {---------- Attendance Management--------} */}
-                 <Menu.SubMenu
-                key="attendance-management" icon={<CalendarOutlined />} title="Attendance Management"
+              <Menu.SubMenu
+                key="attendance-management"
+                icon={<CalendarOutlined />}
+                title="Attendance Management"
               >
                 <Menu.Item
-                  key="/admin/facultyattendance" icon={<UserSwitchOutlined />} onClick={() => navigate("/admin/facultyattendance")}
+                  key="/admin/facultyattendance"
+                  icon={<UserSwitchOutlined />}
+                  onClick={() => navigate("/admin/facultyattendance")}
                 >
                   Faculty Attendance
                 </Menu.Item>
               </Menu.SubMenu>
 
-                 {/* {---------- Syl Management--------} */}
+              {/* {---------- Syl Management--------} */}
 
-                  <Menu.SubMenu
-                key="syllabus-management" icon={<CalendarOutlined />} title="Syllabus Management"
+              <Menu.SubMenu
+                key="syllabus-management"
+                icon={<CalendarOutlined />}
+                title="Syllabus Management"
               >
                 <Menu.Item
-                  key="/admin/coursewisesyllabus" icon={<UserSwitchOutlined />} onClick={() => navigate("/admin/coursewisesyllabus")}
+                  key="/admin/coursewisesyllabus"
+                  icon={<UserSwitchOutlined />}
+                  onClick={() => navigate("/admin/coursewisesyllabus")}
                 >
                   Course Wise Syllabus
                 </Menu.Item>
 
                 <Menu.Item
-                  key="/admin/viewupdatesyllabus" icon={<UserSwitchOutlined />} onClick={() => navigate("/admin/viewupdatesyllabus")}
+                  key="/admin/viewupdatesyllabus"
+                  icon={<UserSwitchOutlined />}
+                  onClick={() => navigate("/admin/viewupdatesyllabus")}
                 >
                   View Update Syllabus
                 </Menu.Item>
               </Menu.SubMenu>
 
-                    {/* {---------- Course Management--------} */}
+              {/* {---------- Course Management--------} */}
 
               <Menu.Item
                 key="addsubject"
@@ -420,6 +472,28 @@ export default function AppLayout({ theme, setTheme }) {
               >
                 Add Subject
               </Menu.Item>
+            </>
+          )}
+
+          {/* ================= TEACHER MENU ================= */}
+          {role === "teacher" && (
+            <>
+              {/* ===== Pre-Examination (Limited) ===== */}
+              <Menu.SubMenu
+                key="teacher-pre-exam"
+                icon={<HomeOutlined />}
+                title="Post-Examination"
+              >
+                <Menu.Item
+                  key="/admin/answerscriptreceipt"
+                  icon={<CheckCircleOutlined />}
+                  onClick={() => navigate("/admin/answerscriptreceipt")}
+                >
+                  answerscriptreceipt
+                </Menu.Item>
+              </Menu.SubMenu>
+
+              {/* ===== Post-Examination ===== */}
             </>
           )}
 
