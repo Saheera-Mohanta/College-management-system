@@ -57,11 +57,13 @@ import RegistrationReports from "./pages/pre-examination/RegistrationReports";
 import CentreReports from "./pages/pre-examination/CentreReports";
 import AnswerScriptReceipt from "./pages/postexamination/AnswerScriptReceipt";
 import TeacherDashboard from "./pages/dashboard/teacher/TeacherDashboard";
+import ScriptCoding from "./pages/postexamination/ScriptCoding";
 
 /* LAYOUT & ROUTES */
 import AppLayout from "./components/layout/AppLayout";
 import ProtectedRoute from "./routes/ProtectedRoute";
 import ExamForm from "./pages/pre-examination/ExamForm"; // ✅ default
+
 
 
 
@@ -152,6 +154,9 @@ function App() {
 
           {/* teacher */}
           <Route path="/teacher/dashboard" element={<TeacherDashboard />} />
+          <Route path="/teacher/scriptcoding" element={<ScriptCoding/>} />
+         
+
 
 
           

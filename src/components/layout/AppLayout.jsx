@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import { Layout, Menu, Typography, Switch } from "antd";
 import {
   DashboardOutlined,
-  UserAddOutlined,
   ApartmentOutlined,
   BellOutlined,
   LogoutOutlined,
@@ -478,8 +477,25 @@ export default function AppLayout({ theme, setTheme }) {
           {/* ================= TEACHER MENU ================= */}
           {role === "teacher" && (
             <>
+            
               {/* ===== Pre-Examination (Limited) ===== */}
               <Menu.SubMenu
+                key="teacher-pre-exam"
+                icon={<HomeOutlined />}
+                title="Pre-Examination"
+              >
+                <Menu.Item
+                  key="/admin/question-paper-barcode"
+                  icon={<CheckCircleOutlined />}
+                  onClick={() => navigate("/admin/question-paper-barcode")}
+                >
+                 Question Paper
+                </Menu.Item>
+              </Menu.SubMenu>
+
+              {/* ===== Post-Examination ===== */}
+
+               <Menu.SubMenu
                 key="teacher-pre-exam"
                 icon={<HomeOutlined />}
                 title="Post-Examination"
@@ -491,9 +507,14 @@ export default function AppLayout({ theme, setTheme }) {
                 >
                   answerscriptreceipt
                 </Menu.Item>
+                  <Menu.Item
+                  key="/teacher/scriptcoding"
+                  icon={<CheckCircleOutlined />}
+                  onClick={() => navigate("/teacher/scriptcoding")}
+                >
+                  Script Coding
+                </Menu.Item>
               </Menu.SubMenu>
-
-              {/* ===== Post-Examination ===== */}
             </>
           )}
 

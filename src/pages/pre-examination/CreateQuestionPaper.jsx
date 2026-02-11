@@ -390,8 +390,8 @@ const addQuestion = () => {
 
             <div className="col-md-3">
             <button className="btn btn-primary w-100" onClick={addQuestion}>
-  {editQuestionIndex !== null ? "Update Question" : "Add Question"}
-</button>
+             {editQuestionIndex !== null ? "Update Question" : "Add Question"}
+             </button>
 
             </div>
           </div>
