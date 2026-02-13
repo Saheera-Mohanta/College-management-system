@@ -44,8 +44,7 @@ import IDCardVerification from "./pages/idenrollmentmanagement/IDCardVerificatio
 import ApplicationStatus from "./pages/students/ApplicationStatus";
 import BranchAllotment from "./pages/students/BranchAllotment";
 import Notification from "./pages/students/Notifications";
-import FacultyAttendance from "./pages/attendancemanagement/FacultyAttendance";
-import StudentAttendance from "./pages/attendancemanagement/StudentAttendance";
+
 import CourseWiseSyllabus from "./pages/syllabusmanagement/CourseWiseSyllabus";
 import SyllabusDownload from "./pages/syllabusmanagement/SyllabusDownload";
 import ViewUpdateSyllabus from "./pages/syllabusmanagement/ViewUpdateSyllabus";
@@ -56,6 +55,10 @@ import ReportsDashboard from "./pages/pre-examination/ReportsDashboard";
 import RegistrationReports from "./pages/pre-examination/RegistrationReports";
 import CentreReports from "./pages/pre-examination/CentreReports";
 import AnswerScriptReceipt from "./pages/postexamination/AnswerScriptReceipt";
+import StudentAttendance from "./pages/attendancemanagement/StudentAttendance";
+import FacultyAttendance from "./pages/attendancemanagement/FacultyAttendance";
+import AttendanceReport from "./pages/attendancemanagement/AttendanceReport";
+import Timetable from "./pages/attendancemanagement/Timetable";
 import TeacherDashboard from "./pages/dashboard/teacher/TeacherDashboard";
 import ScriptCoding from "./pages/postexamination/ScriptCoding";
 
@@ -108,7 +111,6 @@ function App() {
           <Route path="/student/applicationstatus" element={<ApplicationStatus />} />
           <Route path="/student/BranchAllotment" element={<BranchAllotment />} />
           <Route path="/student/notification" element={<Notification />} />
-          <Route path="/student/studentattendance" element={<StudentAttendance />} />
           <Route path="/student/syllabusdownload" element={<SyllabusDownload />} />
 
           {/* ADMIN */}
@@ -140,7 +142,7 @@ function App() {
           <Route path="/admin/seatingarrangement" element={< SeatingArrangement/>}/>
           <Route path="/admin/seatingpreview" element={< SeatingPreview/>}/>
           <Route path="/admin/id-card-verification" element={<IDCardVerification />} />
-          <Route path="/admin/facultyattendance" element={< FacultyAttendance/>}/>   
+          
           <Route path="/admin/coursewisesyllabus" element={<CourseWiseSyllabus />} />
           <Route path="/admin/viewupdatesyllabus" element={<ViewUpdateSyllabus />} />
           <Route path="/admin/feereconciliation" element={<FeeReconciliationDashboard />} />
@@ -165,6 +167,10 @@ function App() {
         
           
 
+          <Route path="/teacher/studentattendance" element={<StudentAttendance />} />
+          <Route path="/teacher/facultyattendance" element={< FacultyAttendance/>}/>   
+          <Route path="/teacher/attendance/report" element={<AttendanceReport />}/>
+          <Route path="/teacher/timetable" element={<Timetable />} />
 
 
         </Route>

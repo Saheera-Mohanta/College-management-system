@@ -5,10 +5,10 @@ import jsPDF from "jspdf";
 import "jspdf-autotable";
 
 /* 🔑 helper: normalize semester */
-const normalizeSemester = (sem) => {
-  if (!sem) return "";
-  return sem.replace("Sem-", "").trim(); // "Sem-1" → "1"
-};
+// const normalizeSemester = (sem) => {
+//   if (!sem) return "";
+//   return sem.replace("Sem-", "").trim(); // "Sem-1" → "1"
+// };
 
 
 const SeatingPreview = () => {

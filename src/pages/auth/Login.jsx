@@ -57,20 +57,24 @@ export default function Login() {
       // ✅ STORE LOGIN INFO
       localStorage.setItem(
         "currentUser",
-        JSON.stringify({ email: values.email, role: values.role })
+        JSON.stringify({
+          name: user.name,
+          email: user.email,
+          role: user.role,
+        })
       );
       localStorage.setItem("auth", "true");
       localStorage.setItem("role", user.role);
 
       message.success("Login successful!");
 
-    if (user.role === "admin") {
-  navigate("/admin/dashboard");
-} else if (user.role === "teacher") {
-  navigate("/teacher/dashboard");
-} else {
-  navigate("/dashboard"); // student
-}
+      if (user.role === "admin") {
+        navigate("/admin/dashboard");
+      } else if (user.role === "teacher") {
+        navigate("/teacher/dashboard");
+      } else {
+        navigate("/dashboard"); // student
+      }
 
     }, 1000);
   };
@@ -133,11 +137,11 @@ export default function Login() {
               Go to Registration
             </Text>
 
-             <Button type="link" style={{ color: "#fff" }} onClick={() => navigate("/reset-password")}>
+            <Button type="link" style={{ color: "#fff" }} onClick={() => navigate("/reset-password")}>
               Forgot Password?
             </Button>
           </Text>
-          
+
         </Form>
       </Card>
     </div>

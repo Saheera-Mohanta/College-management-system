@@ -218,13 +218,13 @@ const CandidateRegistration = () => {
 
   // Download receipt
   const downloadReceipt = () => {
-    const fillingDate = new Date().toLocaleDateString("en-GB");
+    // const fillingDate = new Date().toLocaleDateString("en-GB");
     if (!candidate || !enrollmentNo) {
       message.error("Enrollment not generated yet");
       return;
     }
 
-    const values = form.getFieldsValue();
+    // const values = form.getFieldsValue();
     const win = window.open("", "_blank");
 
     win.document.write(`<html>...your receipt HTML...</html>`); // keep your previous receipt code

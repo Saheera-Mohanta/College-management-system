@@ -17,16 +17,20 @@ export default function TeacherDashboard() {
   /* ===================== LOAD DATA ===================== */
   const currentUser = JSON.parse(localStorage.getItem("currentUser"));
 
-  if (!currentUser) {
+  // 🔐 role protection (MINIMUM ADD)
+  if (!currentUser || currentUser.role !== "teacher") {
     return (
       <Alert
         type="error"
-        message="User not logged in"
+        message="Unauthorized Access"
         showIcon
         style={{ margin: 40 }}
       />
     );
   }
+
+  // ✅ SAFE NAME (MINIMUM ADD)
+  const teacherName = currentUser.name || "Teacher";
 
   const today = dayjs().format("DD MMM YYYY");
 
@@ -42,8 +46,10 @@ export default function TeacherDashboard() {
         }}
       >
         <Title level={2} style={{ color: "#fff", marginBottom: 6 }}>
-          Welcome, Teacher
+          Welcome, {teacherName}
+
         </Title>
+
         <Text style={{ color: "#d6e4ff", fontSize: 16 }}>
           Teacher Dashboard – MBM University
         </Text>

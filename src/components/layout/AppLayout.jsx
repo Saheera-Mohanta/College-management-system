@@ -181,21 +181,6 @@ export default function AppLayout({ theme, setTheme }) {
                 </Menu.Item>
               </Menu.SubMenu>
 
-              {/* {-----------Attendance Management---------- } */}
-              <Menu.SubMenu
-                key="attendance-management"
-                icon={<CalendarOutlined />}
-                title="Attendance Management"
-              >
-                <Menu.Item
-                  key="/student/studentattendance"
-                  icon={<SolutionOutlined />}
-                  onClick={() => navigate("/student/studentattendance")}
-                >
-                  Student Attendance
-                </Menu.Item>
-              </Menu.SubMenu>
-
               <Menu.SubMenu
                 key="syllabus-management"
                 icon={<FileTextOutlined />}
@@ -272,13 +257,7 @@ export default function AppLayout({ theme, setTheme }) {
 
               {/* ===== HOSTEL MENU (SEPARATE) ===== */}
               <Menu.SubMenu key="hostel" icon={<HomeOutlined />} title="Hostel">
-                {/* <Menu.Item
-        key="hostel-students"
-        icon={<TeamOutlined />}
-        onClick={() => navigate("/admin/hostel-student-list")}
-      >
-        Hostel Student List
-      </Menu.Item> */}
+
                 <Menu.Item
                   key="hostel-management"
                   icon={<TeamOutlined />}
@@ -423,20 +402,7 @@ export default function AppLayout({ theme, setTheme }) {
                 </Menu.Item>
               </Menu.SubMenu>
 
-              {/* {---------- Attendance Management--------} */}
-              <Menu.SubMenu
-                key="attendance-management"
-                icon={<CalendarOutlined />}
-                title="Attendance Management"
-              >
-                <Menu.Item
-                  key="/admin/facultyattendance"
-                  icon={<UserSwitchOutlined />}
-                  onClick={() => navigate("/admin/facultyattendance")}
-                >
-                  Faculty Attendance
-                </Menu.Item>
-              </Menu.SubMenu>
+
 
               {/* {---------- Syl Management--------} */}
 
@@ -477,7 +443,40 @@ export default function AppLayout({ theme, setTheme }) {
           {/* ================= TEACHER MENU ================= */}
           {role === "teacher" && (
             <>
-            
+              {/* {---------- Attendance Management--------} */}
+              <Menu.SubMenu
+                key="attendance-management"
+                icon={<CalendarOutlined />}
+                title="Attendance Management"
+              >
+                <Menu.Item
+                  key="/teacher/studentattendance"
+                  icon={<SolutionOutlined />}
+                  onClick={() => navigate("/teacher/studentattendance")}
+                >
+                  Student Attendance
+                </Menu.Item>
+                <Menu.Item
+                  key="/teacher/facultyattendance"
+                  icon={<UserSwitchOutlined />}
+                  onClick={() => navigate("/teacher/facultyattendance")}
+                >
+                  Faculty Attendance
+                </Menu.Item>
+                <Menu.Item
+                  key="/teacher/attendance/report"
+                  icon={<FileDoneOutlined />}
+                  onClick={() => navigate("/teacher/attendance/report")}
+                >
+                  Attendance Report
+                </Menu.Item>
+                <Menu.Item key="/teacher/timetable"
+                  icon={<CalendarOutlined />}
+                  onClick={() => navigate("/teacher/timetable")}
+                >
+                  Timetable
+                </Menu.Item>
+              </Menu.SubMenu>
               {/* ===== Pre-Examination (Limited) ===== */}
               <Menu.SubMenu
                 key="teacher-pre-exam"
