@@ -10,7 +10,7 @@ const CentreQuestionPaperRequirement = () => {
   const [courses, setCourses] = useState([]);
   const [questionPapers, setQuestionPapers] = useState([]);
   const [savedRequirements, setSavedRequirements] = useState([]);
-  const [timetable, setTimetable] = useState([]);
+  // const [timetabl, setTimetable] = useState([]);
 
   const [selectedCourse, setSelectedCourse] = useState("");
   const [selectedBranch, setSelectedBranch] = useState("");
@@ -33,8 +33,8 @@ const CentreQuestionPaperRequirement = () => {
     const storedRequirements = JSON.parse(localStorage.getItem("questionPaperRequirements")) || [];
     setSavedRequirements(storedRequirements);
 
-    const storedTimetable = JSON.parse(localStorage.getItem("timetable")) || [];
-    setTimetable(storedTimetable);
+    // const storedTimetable = JSON.parse(localStorage.getItem("timetable")) || [];
+    // setTimetable(storedTimetable);
   }, []);
 
   // ---------------- FILTERS ----------------

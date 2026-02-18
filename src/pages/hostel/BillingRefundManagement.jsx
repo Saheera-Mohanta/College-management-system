@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { Table, Card, Button, Modal, Form, Input, Select, Tag, Typography, message } from "antd";
-import { DollarCircleOutlined, EditOutlined, FileTextOutlined } from "@ant-design/icons";
+import { Table, Card, Button, Modal, Form, Input, Tag, Typography, message } from "antd";
+import { DollarCircleOutlined } from "@ant-design/icons";
 
 const { Title } = Typography;
 
@@ -134,7 +134,7 @@ const BillingRefundManagement = () => {
   return (
     <Card>
       <Title level={3}>Billing & Refund Management</Title>
-      <Table columns={columns} dataSource={students} rowKey="id" />
+      <Table columns={columns} dataSource={students} rowKey="id"   scroll={{ x: 900 }} />
 
       <Modal
         title={`${actionType === "payment" ? "Add Payment" : "Add Refund"} - ${selectedStudent?.name}`}

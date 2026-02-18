@@ -61,11 +61,17 @@ import AttendanceReport from "./pages/attendancemanagement/AttendanceReport";
 import Timetable from "./pages/attendancemanagement/Timetable";
 import TeacherDashboard from "./pages/dashboard/teacher/TeacherDashboard";
 import ScriptCoding from "./pages/postexamination/ScriptCoding";
+import PostExamDashboard from"./pages/postexamination/PostExamDashboard";
+import BarcodeLabel from "./pages/postexamination/BarcodeLabel";
+import PacketPreparation from "./pages/postexamination/PacketPreparation";
+import StudentScriptMapping from "./pages/postexamination/StudentScriptMapping";
+
 
 /* LAYOUT & ROUTES */
 import AppLayout from "./components/layout/AppLayout";
 import ProtectedRoute from "./routes/ProtectedRoute";
 import ExamForm from "./pages/pre-examination/ExamForm"; // ✅ default
+
 
 
 
@@ -157,6 +163,10 @@ function App() {
           {/* teacher */}
           <Route path="/teacher/dashboard" element={<TeacherDashboard />} />
           <Route path="/teacher/scriptcoding" element={<ScriptCoding/>} />
+          <Route path="/teacher/postexamdashboard" element={<PostExamDashboard/>} />
+          <Route path="/teacher/studentscriptmapping" element={<StudentScriptMapping/>} />
+          <Route path="/teacher/barcodelabel" element={<BarcodeLabel/>} />
+           <Route path="/teacher/packetpreparation" element={<PacketPreparation/>} />
          
 
 

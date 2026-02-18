@@ -185,7 +185,8 @@ export default function Home({ theme, setTheme }) {
           <div className="erp-modal">
             {/* Modal Header */}
             <div className="erp-modal-header d-flex justify-content-between align-items-center">
-              <h5 className="mb-0 text-white"></h5>
+              <h5 className="mb-0 text-white">Admission Form</h5>
+
               <button className="btn btn-sm btn-danger" onClick={() => setShowForm(false)}>
                 ✕
               </button>

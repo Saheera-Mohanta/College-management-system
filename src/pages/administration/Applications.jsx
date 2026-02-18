@@ -148,7 +148,7 @@ const ApplicationList = () => {
   ];
 
   return (
-    <div
+  <div
       style={{
         minHeight: "100vh",
         backgroundImage: "url('/admin-bg.jpeg')",
@@ -156,6 +156,8 @@ const ApplicationList = () => {
         padding: 24,
       }}
     >
+
+
       <Card>
         <div
           style={{
@@ -179,18 +181,27 @@ const ApplicationList = () => {
         </div>
 
         {/* FILTER BAR */}
-        <Space style={{ marginBottom: 16 }}>
-          <Input
-            placeholder="Search Name / App ID"
-            value={searchText}
-            onChange={(e) => setSearchText(e.target.value)}
-            style={{ width: 200 }}
-          />
+        <Space
+  style={{
+    marginBottom: 16,
+    width: "100%",
+    flexWrap: "wrap",
+  }}
+>
+
+         <Input
+  placeholder="Search Name / App ID"
+  value={searchText}
+  onChange={(e) => setSearchText(e.target.value)}
+  style={{ width: "100%", maxWidth: 220 }}
+/>
+
+
           <Button onClick={() => setSearchText("")}>Clear</Button>
 
           <Select
             placeholder="Filter Status"
-            style={{ width: 150 }}
+            style={{ width: "100%", maxWidth: 160 }}
             value={statusFilter || "all"}
             onChange={(value) => setStatusFilter(value === "all" ? "" : value)}
           >
@@ -212,13 +223,14 @@ const ApplicationList = () => {
             <Option value="MBA">MBA</Option>
           </Select>
         </Space>
+<Table
+  columns={columns}
+  dataSource={filteredData}
+  rowKey="appId"
+  pagination={{ pageSize: 5 }}
+  scroll={{ x: 900 }}
+/>
 
-        <Table
-          columns={columns}
-          dataSource={filteredData}
-          rowKey="appId"
-          pagination={{ pageSize: 5 }}
-        />
       </Card>
 
       {/* VIEW MODAL */}

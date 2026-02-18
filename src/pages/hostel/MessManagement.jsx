@@ -290,6 +290,7 @@ const HostelMessAccountManagement = () => {
         dataSource={filteredData}
         bordered
         pagination={{ pageSize: 8 }}
+          scroll={{ x: 900 }}
       />
     </Card>
   );

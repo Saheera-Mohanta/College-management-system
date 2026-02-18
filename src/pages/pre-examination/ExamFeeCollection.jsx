@@ -63,7 +63,7 @@ const ExamFeeCollection = () => {
 
   const addPayment = (student) => {
     const amount = prompt("Enter Exam Fee Amount");
-    const showData = course && branch && semester;
+    // const showData = course && branch && semester;
 
     if (!amount) return;
 

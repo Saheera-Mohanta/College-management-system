@@ -13,7 +13,6 @@ import {
   Select,
   DatePicker,
 } from "antd";
-import dayjs from "dayjs";
 
 const { Title } = Typography;
 const { Option } = Select;
@@ -290,6 +289,7 @@ const MeritList = () => {
           dataSource={filteredApps}
           rowKey="appId"
           pagination={{ pageSize: 5 }}
+            scroll={{ x: 900 }}
         />
       </Card>
 

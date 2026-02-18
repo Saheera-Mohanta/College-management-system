@@ -1,10 +1,15 @@
 import React, { useEffect, useState } from "react";
 import { Card, Table, Button, Tag, Select, message } from "antd";
+import BarcodeLabel from "./BarcodeLabel";
+import jsPDF from "jspdf";
+import JsBarcode from "jsbarcode";
+import { useNavigate } from "react-router-dom";
 
 const { Option } = Select;
 
 const ScriptCoding = () => {
-  const role = localStorage.getItem("role"); // admin | teacher
+  const role = localStorage.getItem("role");
+  const navigate = useNavigate();
 
   const [courses, setCourses] = useState([]);
   const [branches, setBranches] = useState([]);
@@ -17,77 +22,260 @@ const ScriptCoding = () => {
   const [subject, setSubject] = useState("");
 
   const [rows, setRows] = useState([]);
-    
-  /* 🔽 Load courses from received answer scripts */
+  const [receiptInfo, setReceiptInfo] = useState(null);
+
+  const [scripts, setScripts] = useState([]);
+  const [codingLocked, setCodingLocked] = useState(false);
+
+
+  /* 🔽 Load courses ONLY from locked receipts */
   useEffect(() => {
-    const receiptData = JSON.parse(localStorage.getItem("answerScriptReceipt")) || {};
-    const keys = Object.keys(receiptData);
-    setCourses([...new Set(keys.map(k => k.split("|")[0]))]);
+    const receiptData =
+      JSON.parse(localStorage.getItem("answerScriptReceipt")) || {};
+
+    const keys = Object.keys(receiptData).filter((k) => receiptData[k].locked);
+
+    setCourses([...new Set(keys.map((k) => k.split("|")[0]))]);
   }, []);
 
-  /* 🔽 Cascading Filters */
+  /* 🔽 Branch filter */
   useEffect(() => {
-    const receiptData = JSON.parse(localStorage.getItem("answerScriptReceipt")) || {};
-    const filteredKeys = Object.keys(receiptData)
-      .filter(k => course ? k.startsWith(course + "|") : true);
-    setBranches([...new Set(filteredKeys.map(k => k.split("|")[1]))]);
+    if (!course) return;
+
+    const receiptData =
+      JSON.parse(localStorage.getItem("answerScriptReceipt")) || {};
+
+    const keys = Object.keys(receiptData).filter((k) =>
+      k.startsWith(course + "|"),
+    );
+
+    setBranches([...new Set(keys.map((k) => k.split("|")[1]))]);
   }, [course]);
 
+  /* 🔽 Semester filter */
   useEffect(() => {
-    const receiptData = JSON.parse(localStorage.getItem("answerScriptReceipt")) || {};
-    const filteredKeys = Object.keys(receiptData)
-      .filter(k => course && branch ? k.startsWith(`${course}|${branch}|`) : true);
-    setSemesters([...new Set(filteredKeys.map(k => k.split("|")[2]))]);
+    if (!course || !branch) return;
+
+    const receiptData =
+      JSON.parse(localStorage.getItem("answerScriptReceipt")) || {};
+
+    const keys = Object.keys(receiptData).filter((k) =>
+      k.startsWith(`${course}|${branch}|`),
+    );
+
+    setSemesters([...new Set(keys.map((k) => k.split("|")[2]))]);
   }, [course, branch]);
 
+  /* 🔽 Subject filter */
   useEffect(() => {
-    const receiptData = JSON.parse(localStorage.getItem("answerScriptReceipt")) || {};
-    const filteredKeys = Object.keys(receiptData)
-      .filter(k => course && branch && semester ? k.startsWith(`${course}|${branch}|${semester}|`) : true);
-    setSubjects([...new Set(filteredKeys.map(k => k.split("|")[3]))]);
+    if (!course || !branch || !semester) return;
+
+    const receiptData =
+      JSON.parse(localStorage.getItem("answerScriptReceipt")) || {};
+
+    const keys = Object.keys(receiptData).filter((k) =>
+      k.startsWith(`${course}|${branch}|${semester}|`),
+    );
+
+    setSubjects([...new Set(keys.map((k) => k.split("|")[3]))]);
   }, [course, branch, semester]);
 
-  /* 🔽 Load rows for selected exam */
+  /* 🔽 Load receipt + validate + generate scripts */
   useEffect(() => {
     if (!course || !branch || !semester || !subject) return;
-    const key = `${course}|${branch}|${semester}|${subject}`;
-    const receiptData = JSON.parse(localStorage.getItem("answerScriptReceipt")) || {};
-    if (!receiptData[key]) return;
 
-    const data = receiptData[key].rows || [];
-    setRows(data.map((r, i) => ({
+    const key = `${course}|${branch}|${semester}|${subject}`;
+
+    const receiptData =
+      JSON.parse(localStorage.getItem("answerScriptReceipt")) || {};
+    const codingData =
+      JSON.parse(localStorage.getItem("answerScriptCoding")) || {};
+
+    if (codingData[key]?.locked) {
+      message.info("Coding already completed & locked for this subject.");
+
+      setScripts(codingData[key].scripts);
+    
+
+      setRows(
+        codingData[key].scripts.reduce((acc, s) => {
+          const found = acc.find((a) => a.centre === s.centre);
+          if (found) found.coded++;
+          else
+            acc.push({
+              key: acc.length,
+              centre: s.centre,
+              received: null,
+              coded: 1,
+              status: "Coded",
+            });
+          return acc;
+        }, []),
+      );
+
+      return;
+    }
+
+    /* 🔓 CASE 2: Fresh coding allowed */
+    const receipt = receiptData[key];
+    if (!receipt) return;
+
+    setReceiptInfo(receipt);
+
+    if (!receipt.readyForCoding) {
+      message.error("Receipt has mismatch. Coding not allowed.");
+      setRows([]);
+      setScripts([]);
+      return;
+    }
+
+    const summaryRows = receipt.rows.map((r, i) => ({
       key: i,
       centre: r.centre,
-      received: r.received,
+      received: r.received || 0,
       coded: 0,
       status: "Pending",
-    })));
+    }));
+
+    setRows(summaryRows);
+
+    let counter = 1;
+    const generatedScripts = [];
+
+    receipt.rows.forEach((r) => {
+      for (let i = 0; i < r.received; i++) {
+        generatedScripts.push({
+          scriptCode: `AS-${String(counter).padStart(4, "0")}`,
+          centre: r.centre,
+          received: 1,
+          status: "PENDING",
+        });
+        counter++;
+      }
+    });
+
+    setScripts(generatedScripts);
+    setCodingLocked(false);
   }, [course, branch, semester, subject]);
 
-  /* 🔹 Code scripts */
+  /* 🔹 Code centre-wise */
   const handleCode = (key) => {
-    setRows(prev => prev.map(r => r.key === key ? { ...r, coded: r.received, status: "Coded" } : r));
+    setRows((prev) =>
+      prev.map((r) =>
+        r.key === key ? { ...r, coded: r.received, status: "Coded" } : r,
+      ),
+    );
   };
 
   /* 🔹 Prepare packet */
   const handlePreparePacket = () => {
-    const updatedRows = rows.map(r => ({
-      ...r,
-      status: r.status === "Coded" ? "Packed" : r.status
-    }));
-    setRows(updatedRows);
-    message.success("Packets prepared for evaluation!");
+    setRows((prev) =>
+      prev.map((r) => (r.status === "Coded" ? { ...r, status: "Packed" } : r)),
+    );
+    message.success("Packets prepared. Ready for examiner dispatch.");
   };
 
+  /* 🔹 Scan barcode */
+  const handleScan = (code) => {
+    setScripts((prev) =>
+      prev.map((s) => (s.scriptCode === code ? { ...s, status: "CODED" } : s)),
+    );
+  };
+
+  /* 🔹 Lock coding */
+  const handleLockCoding = () => {
+    const key = `${course}|${branch}|${semester}|${subject}`;
+    const data = JSON.parse(localStorage.getItem("answerScriptCoding")) || {};
+
+    data[key] = {
+      locked: true,
+      scripts,
+    };
+
+    localStorage.setItem("answerScriptCoding", JSON.stringify(data));
+
+    setCodingLocked(true);
+    message.success("Coding locked. Ready for packet preparation.");
+  };
+
+  const handleDownloadBarcodes = () => {
+    const pdf = new jsPDF("p", "mm", "a4");
+
+    const pageWidth = 210;
+    const pageHeight = 297;
+
+    const marginX = 10;
+    const marginY = 15;
+
+    const numCols = 6;
+    const colGap = 5;
+    const rowGap = 15;
+
+    const barcodeWidth =
+      (pageWidth - 2 * marginX - colGap * (numCols - 1)) / numCols;
+    const barcodeHeight = 22;
+
+    let x = marginX;
+    let y = marginY;
+    let col = 0;
+
+    scripts.forEach((s, index) => {
+      // create barcode canvas
+      const canvas = document.createElement("canvas");
+      JsBarcode(canvas, s.scriptCode, {
+        format: "CODE128",
+        width: 1.2, // reduce width for 6 columns
+        height: barcodeHeight,
+        displayValue: false,
+      });
+
+      const imgData = canvas.toDataURL("image/png");
+
+      pdf.setLineDash([1, 1]);
+      pdf.rect(x - 2, y - 5, barcodeWidth + 4, 40);
+
+      pdf.addImage(imgData, "PNG", x, y, barcodeWidth, barcodeHeight);
+
+      pdf.setFontSize(8);
+      pdf.text(s.scriptCode, x + barcodeWidth / 2, y + 26, { align: "center" });
+      pdf.text("Answer Script", x + barcodeWidth / 2, y + 33, {
+        align: "center",
+      });
+
+      col++;
+      x += barcodeWidth + colGap;
+
+      if (col === numCols) {
+        col = 0;
+        x = marginX;
+        y += 40 + rowGap;
+      }
+
+      if (y + 50 > pageHeight) {
+        pdf.addPage();
+        x = marginX;
+        y = marginY;
+        col = 0;
+      }
+    });
+
+    pdf.save(`${subject}_AnswerScript_Barcodes.pdf`);
+  };
   const columns = [
     { title: "Exam Centre", dataIndex: "centre" },
     { title: "Received", dataIndex: "received" },
     { title: "Coded", dataIndex: "coded" },
-    { title: "Status", dataIndex: "status", render: (_, r) => (
-      r.status === "Packed" ? <Tag color="blue">{r.status}</Tag> :
-      r.status === "Coded" ? <Tag color="green">{r.status}</Tag> :
-      <Tag color="orange">{r.status}</Tag>
-    )},
+    {
+      title: "Status",
+      render: (_, r) =>
+        r.status === "Packed" ? (
+          <Tag color="blue">Packed</Tag>
+        ) : r.status === "Coded" ? (
+          <Tag color="green">Coded</Tag>
+        ) : (
+          <Tag color="orange">Pending</Tag>
+        ),
+    },
     {
       title: "Action",
       render: (_, r) => (
@@ -97,46 +285,223 @@ const ScriptCoding = () => {
         >
           Code Scripts
         </Button>
-      )
-    }
+      ),
+    },
   ];
 
   return (
-    <Card>
-      <h3>Script Coding & Packet Preparation</h3>
+    <div
+      style={{
+        minHeight: "100vh",
+        overflowY: "auto",
+        padding: "8px",
+      }}
+    >
+      <Card>
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            marginBottom: 12,
+            flexWrap: "wrap",
+          }}
+        >
+          <h3 style={{ margin: 0 }}>
+            Answer Script Coding & Packet Preparation
+          </h3>
 
-      {/* Filters */}
-      <div className="row g-2 mb-3">
-        <div className="col-md-3">
-          <Select placeholder="Select Course" style={{ width: "100%" }} value={course} onChange={val => { setCourse(val); setBranch(""); setSemester(""); setSubject(""); setRows([]); }}>
-            {courses.map(c => <Option key={c} value={c}>{c}</Option>)}
-          </Select>
+          <Button onClick={() => navigate(-1)} type="default">
+            ← Back
+          </Button>
         </div>
-        <div className="col-md-3">
-          <Select placeholder="Select Branch" style={{ width: "100%" }} value={branch} disabled={!course} onChange={val => { setBranch(val); setSemester(""); setSubject(""); setRows([]); }}>
-            {branches.map(b => <Option key={b} value={b}>{b}</Option>)}
-          </Select>
-        </div>
-        <div className="col-md-2">
-          <Select placeholder="Semester" style={{ width: "100%" }} value={semester} disabled={!branch} onChange={val => { setSemester(val); setSubject(""); setRows([]); }}>
-            {semesters.map(s => <Option key={s} value={s}>{s}</Option>)}
-          </Select>
-        </div>
-        <div className="col-md-4">
-          <Select placeholder="Subject" style={{ width: "100%" }} value={subject} disabled={!semester} onChange={val => setSubject(val)}>
-            {subjects.map(s => <Option key={s} value={s}>{s}</Option>)}
-          </Select>
-        </div>
-      </div>
 
-      <Table columns={columns} dataSource={rows} bordered pagination={false} />
+        {/* Filters */}
+        <div className="row g-2 mb-3">
+          <div className="col-md-3">
+            <Select
+              placeholder="Course"
+              style={{ width: "100%" }}
+              value={course}
+              onChange={(v) => {
+                setCourse(v);
+                setBranch("");
+                setSemester("");
+                setSubject("");
+                setRows([]);
+                setScripts([]);
+              }}
+            >
+              {courses.map((c) => (
+                <Option key={c} value={c}>
+                  {c}
+                </Option>
+              ))}
+            </Select>
+          </div>
 
-      <div style={{ marginTop: 16 }}>
-        <Button type="primary" disabled={role !== "teacher"} onClick={handlePreparePacket}>
-          Prepare Packets
-        </Button>
-      </div>
-    </Card>
+          <div className="col-md-3">
+            <Select
+              placeholder="Branch"
+              style={{ width: "100%" }}
+              value={branch}
+              disabled={!course}
+              onChange={(v) => {
+                setBranch(v);
+                setSemester("");
+                setSubject("");
+                setRows([]);
+                setScripts([]);
+              }}
+            >
+              {branches.map((b) => (
+                <Option key={b} value={b}>
+                  {b}
+                </Option>
+              ))}
+            </Select>
+          </div>
+
+          <div className="col-md-2">
+            <Select
+              placeholder="Semester"
+              style={{ width: "100%" }}
+              value={semester}
+              disabled={!branch}
+              onChange={(v) => {
+                setSemester(v);
+                setSubject("");
+                setRows([]);
+                setScripts([]);
+              }}
+            >
+              {semesters.map((s) => (
+                <Option key={s} value={s}>
+                  {s}
+                </Option>
+              ))}
+            </Select>
+          </div>
+
+          <div className="col-md-4">
+            <Select
+              placeholder="Subject"
+              style={{ width: "100%" }}
+              value={subject}
+              disabled={!semester}
+              onChange={(v) => setSubject(v)}
+            >
+              {subjects.map((s) => (
+                <Option key={s} value={s}>
+                  {s}
+                </Option>
+              ))}
+            </Select>
+          </div>
+        </div>
+
+        {receiptInfo && (
+          <Tag color={receiptInfo.readyForCoding ? "green" : "red"}>
+            Receipt Status: {receiptInfo.receiptStatus}
+          </Tag>
+        )}
+
+        <Table
+          columns={columns}
+          dataSource={rows}
+          bordered
+          pagination={false}
+          scroll={{ x: "max-content" }}
+          style={{ marginTop: 12 }}
+        />
+
+        <Card
+          style={{ marginTop: 16 }}
+          title="Individual Answer Scripts (Barcode)"
+        >
+          <Table
+            dataSource={scripts}
+            rowKey="scriptCode"
+            pagination={{ pageSize: 10 }}
+            scroll={{ x: "max-content" }}
+            columns={[
+              { title: "Script Code", dataIndex: "scriptCode" },
+              { title: "Centre", dataIndex: "centre" },
+              //  { title: "Received", dataIndex: "received" },
+
+              {
+                title: "Barcode Label",
+                render: (_, r) => (
+                  <div id={`barcode-${r.scriptCode}`}>
+                    <BarcodeLabel code={r.scriptCode} />
+                  </div>
+                ),
+              },
+
+              {
+                title: "Status",
+                render: (_, r) =>
+                  r.status === "CODED" ? (
+                    <Tag color="green">Coded</Tag>
+                  ) : (
+                    <Tag color="orange">Pending</Tag>
+                  ),
+              },
+
+              {
+                title: "Action",
+                render: (_, r) => (
+                  <Button
+                    disabled={codingLocked || r.status === "CODED"}
+                    onClick={() => handleScan(r.scriptCode)}
+                  >
+                    Scan Barcode
+                  </Button>
+                ),
+              },
+            ]}
+          />
+        </Card>
+
+        <div
+          style={{
+            marginTop: 16,
+            display: "flex",
+            flexWrap: "wrap", // allows buttons to wrap on small screens
+            gap: 8, // spacing between buttons
+          }}
+        >
+          <Button
+            type="primary"
+            disabled={
+              role !== "teacher" || rows.some((r) => r.status !== "Coded")
+            }
+            onClick={handlePreparePacket}
+            style={{ flex: "1 1 auto", minWidth: 150 }}
+          >
+            Prepare Packets
+          </Button>
+
+          <Button
+            type="primary"
+            disabled={codingLocked || scripts.some((s) => s.status !== "CODED")}
+            onClick={handleLockCoding}
+            style={{ flex: "1 1 auto", minWidth: 150 }}
+          >
+            Lock Coding & Ready for Packet
+          </Button>
+
+          <Button
+            type="primary"
+            disabled={!scripts.length}
+            onClick={handleDownloadBarcodes}
+            style={{ flex: "1 1 auto", minWidth: 150 }}
+          >
+            Download & Print Barcodes
+          </Button>
+        </div>
+      </Card>
+    </div>
   );
 };
 

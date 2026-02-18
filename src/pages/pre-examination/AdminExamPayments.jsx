@@ -131,6 +131,7 @@ import logo from "../../assets/images/logo.jpg";
           dataSource={examForms}
           rowKey="appId"
           pagination={{ pageSize: 5 }}
+            scroll={{ x: 900 }}
         />
       </Card>
 

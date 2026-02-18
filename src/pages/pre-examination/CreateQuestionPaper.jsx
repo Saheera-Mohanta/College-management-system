@@ -4,6 +4,8 @@ import { useReactToPrint } from "react-to-print";
 import { message } from "antd";
 import "./createquestion.css";
 import { useNavigate } from "react-router-dom";
+import dayjs from "dayjs";
+import { DatePicker } from "antd";
 
 const QuestionPaperCreator = () => {
   const navigate = useNavigate();
@@ -16,12 +18,12 @@ const QuestionPaperCreator = () => {
 
   // -------------------- STATES --------------------
   const [courses, setCourses] = useState([]);
-  const [branches, setBranches] = useState([]);
   const [semesters, setSemesters] = useState([]);
   const [subjects, setSubjects] = useState([]);
 
   const [paper, setPaper] = useState({
     session: "",
+    admissionYear: "",
     exam: "",
     course: "",
     branch: "",
@@ -34,6 +36,15 @@ const QuestionPaperCreator = () => {
     note: "",
     questions: [],
   });
+
+  // ⭐ ADD: course duration (years)
+  const courseDurationMap = {
+    "B.Tech": 4,
+    BCA: 3,
+    MCA: 2,
+    "B.Sc": 3,
+    "M.Sc": 2,
+  };
 
   const [question, setQuestion] = useState({
     text: "",
@@ -57,6 +68,7 @@ const QuestionPaperCreator = () => {
     setCourses(storedCourses);
     const data = localStorage.getItem("questionPapers");
     if (data) setSavedPapers(JSON.parse(data));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // -------------------- HANDLERS --------------------
@@ -64,17 +76,27 @@ const QuestionPaperCreator = () => {
     const courseData = storedCourses.find((c) => c.courseName === courseName);
     if (!courseData) return;
 
-    setPaper({
-      ...paper,
+    setPaper((prev) => ({
+      ...prev,
       course: courseName,
       branch: courseData.branch,
       semester: "",
       subject: "",
-    });
+      session: generateSession(prev.admissionYear, courseName),
+    }));
 
-    setBranches([courseData.branch]);
     setSemesters(Object.keys(courseData.semesters));
     setSubjects([]);
+  };
+
+  // ⭐ ADD: generate session automatically
+  const generateSession = (admissionYear, courseName) => {
+    if (!admissionYear || !courseName) return "";
+
+    const duration = courseDurationMap[courseName];
+    if (!duration) return "";
+
+    return `${admissionYear}-${admissionYear + duration}`;
   };
 
   const handleSemesterChange = (value) => {
@@ -94,34 +116,33 @@ const QuestionPaperCreator = () => {
     }
   };
 
-const addQuestion = () => {
-  if (!question.text || !question.marks) {
-    message.warning("Question & marks required");
-    return;
-  }
+  const addQuestion = () => {
+    if (!question.text || !question.marks) {
+      message.warning("Question & marks required");
+      return;
+    }
 
-  const updatedQuestions = [...paper.questions];
+    const updatedQuestions = [...paper.questions];
 
-  if (editQuestionIndex !== null) {
-    // UPDATE QUESTION
-    updatedQuestions[editQuestionIndex] = question;
-    setEditQuestionIndex(null);
-    message.success("Question updated");
-  } else {
-    // ADD QUESTION
-    updatedQuestions.push(question);
-  }
+    if (editQuestionIndex !== null) {
+      // UPDATE QUESTION
+      updatedQuestions[editQuestionIndex] = question;
+      setEditQuestionIndex(null);
+      message.success("Question updated");
+    } else {
+      // ADD QUESTION
+      updatedQuestions.push(question);
+    }
 
-  setPaper({ ...paper, questions: updatedQuestions });
+    setPaper({ ...paper, questions: updatedQuestions });
 
-  setQuestion({
-    text: "",
-    type: "Descriptive",
-    marks: "",
-    options: ["", "", "", ""],
-  });
-};
-
+    setQuestion({
+      text: "",
+      type: "Descriptive",
+      marks: "",
+      options: ["", "", "", ""],
+    });
+  };
 
   // -------------------- HANDLERS --------------------
 
@@ -151,6 +172,7 @@ const addQuestion = () => {
 
     setPaper({
       session: "",
+      admissionYear: "",
       exam: "",
       course: "",
       branch: "",
@@ -178,38 +200,34 @@ const addQuestion = () => {
   return (
     <div className="container my-4">
       {/* Header */}
-   <div className="d-flex justify-content-between align-items-center mb-4">
-  <h2
-    style={{
-      fontSize: "30px",
-      fontWeight: "700",
-      margin: "0",
-      color: "#f1f2f5",
-      letterSpacing: "0.5px",
-    }}
-  >
-    Question Paper Management
-  </h2>
+      <div className="d-flex justify-content-between align-items-center mb-4">
+        <h2
+          style={{
+            fontSize: "30px",
+            fontWeight: "700",
+            margin: "0",
+            color: "#f1f2f5",
+            letterSpacing: "0.5px",
+          }}
+        >
+          Question Paper Management
+        </h2>
 
-  <div className="d-flex gap-2">
-    {/* BACK BUTTON — ALWAYS VISIBLE */}
-    <button
-      className="btn btn-secondary"
-      onClick={() => navigate(-1)}
-    >
-      ← Back
-    </button>
+        <div className="d-flex gap-2">
+          {/* BACK BUTTON — ALWAYS VISIBLE */}
+          <button className="btn btn-secondary" onClick={() => navigate(-1)}>
+            ← Back
+          </button>
 
-    {/* VIEW BUTTON — OPTIONAL */}
-    <button
-      className="btn btn-primary"
-      onClick={() => setShowModal(true)}
-    >
-      View Question Papers
-    </button>
-  </div>
-</div>
-
+          {/* VIEW BUTTON — OPTIONAL */}
+          <button
+            className="btn btn-primary"
+            onClick={() => setShowModal(true)}
+          >
+            View Question Papers
+          </button>
+        </div>
+      </div>
 
       {/* Admin Warning */}
       {currentUser.role !== "admin" && (
@@ -224,18 +242,28 @@ const addQuestion = () => {
           <h4>Create / Edit Paper</h4>
 
           <div className="row g-3">
-            <div className="col-md-3">
-              <input
-                className="form-control"
-                placeholder="Session (2024–25)"
-                value={paper.session}
-                onChange={(e) =>
-                  setPaper({ ...paper, session: e.target.value })
+            <div className="col-md-3 col-sm-6">
+              <DatePicker
+                picker="year"
+                style={{ width: "100%" }}
+                placeholder="Admission Year"
+                value={
+                  paper.admissionYear
+                    ? dayjs(String(paper.admissionYear), "YYYY")
+                    : null
                 }
+                onChange={(d) => {
+                  const year = d ? d.year() : "";
+                  setPaper((prev) => ({
+                    ...prev,
+                    admissionYear: year,
+                    session: generateSession(year, prev.course),
+                  }));
+                }}
               />
             </div>
 
-            <div className="col-md-3">
+            <div className="col-md-3 col-sm-6">
               <select
                 className="form-select"
                 value={paper.exam}
@@ -248,7 +276,7 @@ const addQuestion = () => {
               </select>
             </div>
 
-            <div className="col-md-3">
+            <div className="col-md-3 col-sm-6">
               <input
                 className="form-control"
                 placeholder="Time (Three Hours)"
@@ -257,7 +285,7 @@ const addQuestion = () => {
               />
             </div>
 
-            <div className="col-md-3">
+            <div className="col-md-3 col-sm-6">
               <input
                 type="number"
                 className="form-control"
@@ -269,7 +297,7 @@ const addQuestion = () => {
               />
             </div>
 
-            <div className="col-md-3">
+            <div className="col-md-3 col-sm-6">
               <select
                 className="form-select"
                 value={paper.course}
@@ -284,13 +312,13 @@ const addQuestion = () => {
               </select>
             </div>
 
-            <div className="col-md-3">
+            <div className="col-md-3 col-sm-6">
               <select className="form-select" disabled>
                 <option>{paper.branch || "Branch"}</option>
               </select>
             </div>
 
-            <div className="col-md-3">
+            <div className="col-md-3 col-sm-6">
               <select
                 className="form-select"
                 value={paper.semester}
@@ -305,7 +333,7 @@ const addQuestion = () => {
               </select>
             </div>
 
-            <div className="col-md-3">
+            <div className="col-md-3 col-sm-6">
               <select
                 className="form-select"
                 value={paper.subject}
@@ -389,10 +417,11 @@ const addQuestion = () => {
             </div>
 
             <div className="col-md-3">
-            <button className="btn btn-primary w-100" onClick={addQuestion}>
-             {editQuestionIndex !== null ? "Update Question" : "Add Question"}
-             </button>
-
+              <button className="btn btn-primary w-100" onClick={addQuestion}>
+                {editQuestionIndex !== null
+                  ? "Update Question"
+                  : "Add Question"}
+              </button>
             </div>
           </div>
 

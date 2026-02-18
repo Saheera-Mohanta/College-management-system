@@ -6,8 +6,8 @@ import "jspdf-autotable";
 import "bootstrap/dist/css/bootstrap.min.css";
 
 /* helper */
-const normalizeSemester = (sem) =>
-  sem ? sem.replace("Sem-", "").trim() : "";
+// const normalizeSemester = (sem) =>
+//   sem ? sem.replace("Sem-", "").trim() : "";
 
 const RegistrationReports = () => {
   const navigate = useNavigate();

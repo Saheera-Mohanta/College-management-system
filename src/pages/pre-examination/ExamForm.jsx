@@ -28,7 +28,6 @@ const ExamForm = () => {
   const [semesters, setSemesters] = useState([]);
   const [subjects, setSubjects] = useState([]);
   const [paymentModalOpen, setPaymentModalOpen] = useState(false);
-  const [latestExamFormIndex, setLatestExamFormIndex] = useState(null);
   const [photo, setPhoto] = useState(null);
   const [paymentMode, setPaymentMode] = useState("");
 const [transactionId, setTransactionId] = useState("");
@@ -76,7 +75,6 @@ const [transactionId, setTransactionId] = useState("");
       );
 
       if (lastIndex !== -1) {
-        setLatestExamFormIndex(lastIndex);
         setPaymentModalOpen(true);
       }
     }
@@ -121,7 +119,6 @@ const [transactionId, setTransactionId] = useState("");
 
     localStorage.setItem("examForms", JSON.stringify(examForms));
 
-    setLatestExamFormIndex(examForms.length - 1); // 🔑 track last form
     setPaymentModalOpen(true); // 🔥 OPEN PAYMENT POPUP
 
     message.success("Exam Form Submitted. Please complete payment.");

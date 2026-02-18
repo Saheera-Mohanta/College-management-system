@@ -16,7 +16,7 @@ const CentreAllocation = () => {
   const [course, setCourse] = useState("");
   const [branch, setBranch] = useState("");
   const [semester, setSemester] = useState("");
-  const [exam, setExam] = useState("Mid Semester");
+  const [exam] = useState("Mid Semester");
     const [alreadyAllocated, setAlreadyAllocated] = useState(false);
 
   const navigate = useNavigate();

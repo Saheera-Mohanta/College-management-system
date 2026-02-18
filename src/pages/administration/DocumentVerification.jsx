@@ -207,7 +207,7 @@ const DocumentVerification = () => {
       >
         <Title level={3}>Document Verification</Title>
         <Divider />
-        <Table columns={columns} dataSource={dataSource} pagination={{ pageSize: 5 }} bordered />
+        <Table columns={columns} dataSource={dataSource} pagination={{ pageSize: 5 }} bordered   scroll={{ x: 900 }} />
       </Card>
 
       {/* Preview Modal */}

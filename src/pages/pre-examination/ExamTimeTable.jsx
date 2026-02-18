@@ -250,6 +250,7 @@ const ExamTimetable = () => {
         columns={columns}
         dataSource={tableData}
         rowKey={(r, i) => i}
+          scroll={{ x: 900 }}
       />
     </Card>
   );

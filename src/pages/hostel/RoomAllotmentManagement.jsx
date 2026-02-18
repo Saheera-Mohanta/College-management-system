@@ -12,7 +12,7 @@ import {
 } from "antd";
 import { ArrowLeftOutlined } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
-import dayjs from "dayjs";
+
 
 const { Title } = Typography;
 const { Option } = Select;
@@ -302,6 +302,7 @@ const RoomAllotmentManagement = () => {
         columns={columns}
         dataSource={students}
         bordered
+          scroll={{ x: 900 }}
       />
     </Card>
   );

@@ -27,9 +27,9 @@ const CourseSemesterSubjectMaster = () => {
   const [updateModalOpen, setUpdateModalOpen] = useState(false);
   const [selectedRecord, setSelectedRecord] = useState(null);
   const [selectedSubjects, setSelectedSubjects] = useState({});
-  const [flowCourse, setFlowCourse] = useState(null);
-  const [flowBranch, setFlowBranch] = useState(null);
-  const [flowSemester, setFlowSemester] = useState(null);
+  // const [flowCourse, setFlowCourse] = useState(null);
+  // const [flowBranch, setFlowBranch] = useState(null);
+  // const [flowSemester, setFlowSemester] = useState(null);
 
 
 
@@ -89,8 +89,8 @@ const CourseSemesterSubjectMaster = () => {
     message.success("✅ Course added successfully");
 
     // 🔗 CONNECT FLOW
-    setFlowCourse(v.courseName);
-    setFlowBranch(v.branch);
+    // setFlowCourse(v.courseName);
+    // setFlowBranch(v.branch);
 
     // 🔁 MOVE TO NEXT TAB
     setAddType("semester");
@@ -116,7 +116,7 @@ const CourseSemesterSubjectMaster = () => {
     message.success("✅ Semester added successfully");
 
     // 🔗 CONNECT FLOW
-    setFlowSemester(v.semester);
+    // setFlowSemester(v.semester);
 
     // 🔁 MOVE TO NEXT TAB
     setAddType("subject");
@@ -169,9 +169,9 @@ const CourseSemesterSubjectMaster = () => {
     setAddModalOpen(false);
     setAddType("course");
 
-    setFlowCourse(null);
-    setFlowBranch(null);
-    setFlowSemester(null);
+    // setFlowCourse(null);
+    // setFlowBranch(null);
+    // setFlowSemester(null);
   }
 };
 

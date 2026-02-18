@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Layout, Menu, Typography, Switch } from "antd";
+import { Layout, Menu, Typography, Switch, Grid } from "antd";
 import {
   DashboardOutlined,
   ApartmentOutlined,
@@ -18,39 +18,54 @@ import {
   UserSwitchOutlined,
   DownloadOutlined,
   BarChartOutlined,
+  BookOutlined,
 } from "@ant-design/icons";
 import { Outlet, useNavigate } from "react-router-dom";
 import logo from "../../assets/images/logo.jpg";
-import { BookOutlined } from "@ant-design/icons";
 
 const { Header, Sider, Content } = Layout;
 const { Title } = Typography;
+const { useBreakpoint } = Grid;
 
 export default function AppLayout({ theme, setTheme }) {
-  const [collapsed, setCollapsed] = useState(false);
-  const role = localStorage.getItem("role"); // admin / student
+  const screens = useBreakpoint();
+  const isMobile = !screens.md;
+
+  const [collapsed, setCollapsed] = useState(isMobile);
+  const role = localStorage.getItem("role");
   const navigate = useNavigate();
 
-  const logout = () => {
-    localStorage.removeItem("auth");
-    localStorage.removeItem("role");
-    navigate("/");
-  };
+ const logout = () => {
+  localStorage.removeItem("role");
+  // remove other keys if needed
+  navigate("/");
+};
+
+
   const isDark = theme === "dark";
 
   return (
-    <Layout style={{ minHeight: "100vh" }}>
+    <Layout style={{ height: "100vh", overflow: "hidden" }}>
+
       {/* ================= SIDEBAR ================= */}
       <Sider
         collapsible
         collapsed={collapsed}
         onCollapse={setCollapsed}
+        breakpoint="md"
+        collapsedWidth={isMobile ? 0 : 80}
         theme={isDark ? "dark" : "light"}
+        style={{
+          position: isMobile ? "fixed" : "relative",
+          height: "100vh",
+          zIndex: 1000,
+          background: isDark ? "#001529" : "#001529",
+        }}
       >
         {/* LOGO */}
         <div
           style={{
-            height: 90,
+            height: 80,
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -60,38 +75,37 @@ export default function AppLayout({ theme, setTheme }) {
             src={logo}
             alt="MBM University"
             style={{
-              width: collapsed ? 48 : 64,
-              height: collapsed ? 48 : 64,
+              width: collapsed ? 42 : 60,
+              height: collapsed ? 42 : 60,
               borderRadius: "50%",
               objectFit: "cover",
               transition: "all 0.3s",
-              border: "2px solid var(--border-color)",
             }}
           />
         </div>
 
         {/* MENU */}
-        <Menu mode="inline" theme={isDark ? "dark" : "light"}>
+        <Menu
+          mode="inline"
+          theme={isDark ? "dark" : "light"}
+          style={{ height: "calc(100vh - 80px)", overflowY: "auto", background: "transparent", }}
+        >
           {/* DASHBOARD */}
           <Menu.Item
             icon={<DashboardOutlined />}
             onClick={() => {
-              if (role === "admin") {
-                navigate("/admin/dashboard");
-              } else if (role === "teacher") {
-                navigate("/teacher/dashboard");
-              } else {
-                navigate("/dashboard"); // student
-              }
+              if (role === "admin") navigate("/admin/dashboard");
+              else if (role === "teacher") navigate("/teacher/dashboard");
+              else navigate("/dashboard");
+              if (isMobile) setCollapsed(true);
             }}
           >
             Dashboard
           </Menu.Item>
 
-          {/* ================= STUDENT MENU ================= */}
+          {/* ================= STUDENT ================= */}
           {role === "student" && (
             <>
-              {/* Admission Menu */}
               <Menu.SubMenu
                 key="admission"
                 icon={<CrownOutlined />}
@@ -197,7 +211,7 @@ export default function AppLayout({ theme, setTheme }) {
             </>
           )}
 
-          {/* ================= ADMIN MENU ================= */}
+          {/* ================= ADMIN ================= */}
           {role === "admin" && (
             <>
               {/* ===== ADMISSION MENU ===== */}
@@ -257,7 +271,6 @@ export default function AppLayout({ theme, setTheme }) {
 
               {/* ===== HOSTEL MENU (SEPARATE) ===== */}
               <Menu.SubMenu key="hostel" icon={<HomeOutlined />} title="Hostel">
-
                 <Menu.Item
                   key="hostel-management"
                   icon={<TeamOutlined />}
@@ -402,8 +415,6 @@ export default function AppLayout({ theme, setTheme }) {
                 </Menu.Item>
               </Menu.SubMenu>
 
-
-
               {/* {---------- Syl Management--------} */}
 
               <Menu.SubMenu
@@ -440,7 +451,7 @@ export default function AppLayout({ theme, setTheme }) {
             </>
           )}
 
-          {/* ================= TEACHER MENU ================= */}
+          {/* ================= TEACHER ================= */}
           {role === "teacher" && (
             <>
               {/* {---------- Attendance Management--------} */}
@@ -470,13 +481,15 @@ export default function AppLayout({ theme, setTheme }) {
                 >
                   Attendance Report
                 </Menu.Item>
-                <Menu.Item key="/teacher/timetable"
+                <Menu.Item
+                  key="/teacher/timetable"
                   icon={<CalendarOutlined />}
                   onClick={() => navigate("/teacher/timetable")}
                 >
                   Timetable
                 </Menu.Item>
               </Menu.SubMenu>
+
               {/* ===== Pre-Examination (Limited) ===== */}
               <Menu.SubMenu
                 key="teacher-pre-exam"
@@ -488,30 +501,23 @@ export default function AppLayout({ theme, setTheme }) {
                   icon={<CheckCircleOutlined />}
                   onClick={() => navigate("/admin/question-paper-barcode")}
                 >
-                 Question Paper
+                  Question Paper
                 </Menu.Item>
               </Menu.SubMenu>
 
               {/* ===== Post-Examination ===== */}
 
-               <Menu.SubMenu
-                key="teacher-pre-exam"
+              <Menu.SubMenu
+                key="teacher-post-exam"
                 icon={<HomeOutlined />}
                 title="Post-Examination"
               >
                 <Menu.Item
-                  key="/admin/answerscriptreceipt"
+                  key="/teacher/postexamdashboard"
                   icon={<CheckCircleOutlined />}
-                  onClick={() => navigate("/admin/answerscriptreceipt")}
+                  onClick={() => navigate("/teacher/postexamdashboard")}
                 >
-                  answerscriptreceipt
-                </Menu.Item>
-                  <Menu.Item
-                  key="/teacher/scriptcoding"
-                  icon={<CheckCircleOutlined />}
-                  onClick={() => navigate("/teacher/scriptcoding")}
-                >
-                  Script Coding
+                  Post Exam Dashboard
                 </Menu.Item>
               </Menu.SubMenu>
             </>
@@ -524,54 +530,42 @@ export default function AppLayout({ theme, setTheme }) {
         </Menu>
       </Sider>
 
-      {/* ================= MAIN AREA ================= */}
-      <Layout>
-        {/* HEADER */}
-
+      {/* ================= MAIN ================= */}
+      <Layout style={{ marginLeft: isMobile && !collapsed ? 0 : undefined }}>
         <Header
           style={{
+            position: "sticky",
+            top: 0,
+            zIndex: 999,
             background: isDark ? "#001529" : "#fff",
             display: "flex",
-            alignItems: "center",
             justifyContent: "space-between",
-            padding: "0 24px",
-            color: isDark ? "#fff" : "#001529",
+            alignItems: "center",
+            padding: "0 16px",
           }}
         >
-          {/* LEFT TITLE */}
           <Title
-            level={4}
-            style={{
-              margin: 0,
-              color: isDark ? "#fff" : "#001529",
-            }}
+            level={isMobile ? 5 : 4}
+            style={{ margin: 0, color: isDark ? "#fff" : "#001529" }}
           >
             MBM University
           </Title>
 
-          {/* RIGHT SIDE */}
-          <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-            {/* USER ROLE */}
-            <div>👤 {role}</div>
-
-            {/* THEME SWITCH */}
-            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <span style={{ color: isDark ? "#fff" : "#001529" }}>
-                {isDark ? "Dark" : "Light"}
-              </span>
-              <Switch
-                checked={isDark}
-                onChange={() => setTheme(isDark ? "light" : "dark")}
-              />
-            </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+            {!isMobile && <div>👤 {role}</div>}
+            <Switch
+              checked={isDark}
+              onChange={() => setTheme(isDark ? "light" : "dark")}
+            />
           </div>
         </Header>
-        {/* CONTENT */}
+
         <Content
           style={{
-            padding: 24,
+            padding: isMobile ? 12 : 24,
             background: isDark ? "#0b2231" : "#fff",
             minHeight: "calc(100vh - 64px)",
+             overflowY: "auto",
           }}
         >
           <Outlet />

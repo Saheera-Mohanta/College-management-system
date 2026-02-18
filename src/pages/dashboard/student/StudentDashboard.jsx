@@ -62,8 +62,6 @@ export default function StudentDashboard() {
 
   const examNotOpened = examControl && !hasSubmittedForm && today < examStart;
 
-  const examClosed = examControl && !hasSubmittedForm && today > examEnd;
-
   const canFillExam =
     examControl && !hasSubmittedForm && today >= examStart && today <= examEnd;
 
