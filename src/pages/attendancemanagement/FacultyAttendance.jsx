@@ -1,14 +1,11 @@
 import React, { useEffect, useState } from "react";
-import { Card, Button, Row, Col, Select, message, Tag } from "antd";
-
-const { Option } = Select;
+import { Card, Button, Row, Col, message, Tag } from "antd";
 
 /* ================= TIME RULES ================= */
-const CHECK_IN_LIMIT = "09:10";
-const CHECK_OUT_TIME = "16:00";
+const CHECK_IN_LIMIT = "09:10"; // after this → Late
+const CHECK_OUT_TIME = "16:00"; // before this → Half Day
 
 export default function FacultyAttendance() {
-  const [facultyList, setFacultyList] = useState([]);
   const [selectedFaculty, setSelectedFaculty] = useState(null);
   const [todayRecord, setTodayRecord] = useState(null);
 
@@ -18,38 +15,34 @@ export default function FacultyAttendance() {
   const getCurrentTime24 = () =>
     new Date().toTimeString().slice(0, 5); // HH:mm
 
-  /* ================= LOAD FACULTY ================= */
+  /* ================= LOAD LOGGED-IN FACULTY ================= */
   useEffect(() => {
-    const users = JSON.parse(localStorage.getItem("users")) || [];
+    const currentUser = JSON.parse(localStorage.getItem("currentUser"));
 
-    const teachers = Array.isArray(users)
-      ? users.filter((u) => u.role === "teacher")
-      : Object.values(users).filter((u) => u.role === "teacher");
+    if (!currentUser || currentUser.role !== "teacher") {
+      message.error("Unauthorized access");
+      return;
+    }
 
-    setFacultyList(teachers);
-  }, []);
-
-  /* ================= FACULTY CHANGE ================= */
-  const handleFacultyChange = (email) => {
-    const faculty = facultyList.find((f) => f.email === email);
-    setSelectedFaculty(faculty);
+    setSelectedFaculty(currentUser);
 
     const attendance =
       JSON.parse(localStorage.getItem("FACULTY_ATTENDANCE")) || [];
 
     const record = attendance.find(
-      (a) => a.email === email && a.date === today
+      (a) => a.email === currentUser.email && a.date === today
     );
 
     setTodayRecord(record || null);
-  };
+    if (record?.checkIn && !record?.checkOut) {
+      localStorage.setItem("TEACHER_ACTIVE_TODAY", "true");
+    }
+
+  }, [today]);
 
   /* ================= CHECK IN ================= */
   const handleCheckIn = () => {
-    if (!selectedFaculty) {
-      message.error("Please select faculty");
-      return;
-    }
+    if (!selectedFaculty) return;
 
     if (todayRecord?.checkIn) {
       message.warning("Already checked in");
@@ -79,6 +72,7 @@ export default function FacultyAttendance() {
       "FACULTY_ATTENDANCE",
       JSON.stringify(attendance)
     );
+    localStorage.setItem("TEACHER_ACTIVE_TODAY", "true");
 
     setTodayRecord(record);
 
@@ -123,6 +117,7 @@ export default function FacultyAttendance() {
       "FACULTY_ATTENDANCE",
       JSON.stringify(updated)
     );
+    localStorage.removeItem("TEACHER_ACTIVE_TODAY");
 
     setTodayRecord({
       ...todayRecord,
@@ -137,11 +132,8 @@ export default function FacultyAttendance() {
     );
   };
 
-  /* ================= STATUS CALC ================= */
+  /* ================= STATUS TAG ================= */
   const getStatusTag = () => {
-    if (!selectedFaculty)
-      return <Tag>—</Tag>;
-
     if (!todayRecord)
       return <Tag color="red">Absent</Tag>;
 
@@ -162,66 +154,56 @@ export default function FacultyAttendance() {
       title="Faculty Attendance"
       style={{ maxWidth: 600, margin: "40px auto" }}
     >
-      <Row gutter={[16, 16]}>
-        <Col span={24}>
-          <strong>Select Faculty</strong>
-          <Select
-            style={{ width: "100%", marginTop: 8 }}
-            placeholder="Select Teacher"
-            onChange={handleFacultyChange}
-          >
-            {facultyList.map((f) => (
-              <Option key={f.email} value={f.email}>
-                {f.name}
-              </Option>
-            ))}
-          </Select>
-        </Col>
+      {!selectedFaculty ? (
+        <Tag color="red">Unauthorized</Tag>
+      ) : (
+        <Row gutter={[16, 16]}>
+          <Col span={24}>
+            <strong>Faculty Name:</strong>{" "}
+            <Tag color="blue">{selectedFaculty.name}</Tag>
+          </Col>
 
-        {selectedFaculty && (
-          <>
-            <Col span={24}>
-              <strong>Date:</strong> {today}
-            </Col>
+          <Col span={24}>
+            <strong>Date:</strong> {today}
+          </Col>
 
-            <Col span={24}>
-              <strong>Status:</strong> {getStatusTag()}
-            </Col>
+          <Col span={24}>
+            <strong>Status:</strong> {getStatusTag()}
+          </Col>
 
-            <Col span={24}>
-              <strong>Check In:</strong>{" "}
-              {todayRecord?.checkIn || "--"}
-            </Col>
+          <Col span={24}>
+            <strong>Check In:</strong>{" "}
+            {todayRecord?.checkIn || "--"}
+          </Col>
 
-            <Col span={24}>
-              <strong>Check Out:</strong>{" "}
-              {todayRecord?.checkOut || "--"}
-            </Col>
+          <Col span={24}>
+            <strong>Check Out:</strong>{" "}
+            {todayRecord?.checkOut || "--"}
+          </Col>
 
-            <Col span={12}>
-              <Button
-                type="primary"
-                block
-                disabled={!!todayRecord?.checkIn}
-                onClick={handleCheckIn}
-              >
-                Check In
-              </Button>
-            </Col>
+          <Col span={12}>
+            <Button
+              type="primary"
+              block
+              disabled={!!todayRecord?.checkIn}
+              onClick={handleCheckIn}
+            >
+              Check In
+            </Button>
+          </Col>
 
-            <Col span={12}>
-              <Button
-                danger
-                block
-                disabled={!todayRecord?.checkIn || !!todayRecord?.checkOut}
-                onClick={handleCheckOut}
-              >
-                Check Out
-              </Button>
-            </Col>
-          </>
-        )}
-      </Row>
+          <Col span={12}>
+            <Button
+              danger
+              block
+              disabled={!todayRecord?.checkIn || !!todayRecord?.checkOut}
+              onClick={handleCheckOut}
+            >
+              Check Out
+            </Button>
+          </Col>
+        </Row>
+      )}
     </Card>
   );
 }

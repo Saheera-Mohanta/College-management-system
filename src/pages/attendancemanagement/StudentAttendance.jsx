@@ -13,11 +13,33 @@ import {
   Avatar,
 } from "antd";
 import { UserOutlined } from "@ant-design/icons";
-
+import dayjs from "dayjs";
 const { Option } = Select;
+
+// ⏱️ Attendance allowed till class end + 5 minutes
+const isAttendanceAllowed = (timeSlot) => {
+  if (!timeSlot) return false;
+
+  // Example: "10:00 AM - 11:00 AM"
+  const endTimeStr = timeSlot.split("-")[1]?.trim();
+  if (!endTimeStr) return false;
+
+  const now = new Date();
+
+  const endTime = new Date(
+    now.toDateString() + " " + endTimeStr
+  );
+
+  // Add 5 minutes grace time
+  endTime.setMinutes(endTime.getMinutes() + 5);
+
+  return now <= endTime;
+};
+
 
 export default function AttendanceDetail() {
   const [form] = Form.useForm();
+
 
   // ===================== STATE =====================
   const [applications, setApplications] = useState([]);
@@ -33,6 +55,8 @@ export default function AttendanceDetail() {
   const [attendanceModalOpen, setAttendanceModalOpen] = useState(false);
   const [assignedSubjectName, setAssignedSubjectName] = useState("");
   const [loggedInFaculty, setLoggedInFaculty] = useState("");
+  const [availableTimings, setAvailableTimings] = useState([]);
+
 
   // ===================== LOAD FROM LOCALSTORAGE =====================
   useEffect(() => {
@@ -48,19 +72,13 @@ export default function AttendanceDetail() {
 
   // ===================== LOGGED-IN TEACHER =====================
   useEffect(() => {
-    const users = JSON.parse(localStorage.getItem("users")) || [];
-    const loggedInEmail = localStorage.getItem("loggedInUserEmail");
+    const currentUser = JSON.parse(localStorage.getItem("currentUser"));
 
-    if (!loggedInEmail) return;
-
-    const teacher = Array.isArray(users)
-      ? users.find((u) => u.email === loggedInEmail && u.role === "teacher")
-      : users[loggedInEmail]; // fallback if object-based
-
-    if (teacher?.name) {
-      setLoggedInFaculty(teacher.name);
+    if (currentUser?.role === "teacher") {
+      setLoggedInFaculty(currentUser.name);
     }
   }, []);
+
 
   // ===================== COURSE CHANGE =====================
   const handleCourseChange = (course) => {
@@ -111,12 +129,77 @@ export default function AttendanceDetail() {
     }
   };
 
+  const handleSubjectChange = (subjectCode) => {
+    form.resetFields(["timing"]);
+    setAvailableTimings([]);
+
+    const values = form.getFieldsValue();
+    const timetableData = JSON.parse(localStorage.getItem("TIMETABLE")) || [];
+
+    const selectedDate = form.getFieldValue("date");
+    const dayOfClass = selectedDate
+      ? dayjs(selectedDate).format("dddd")
+      : dayjs().format("dddd");
+
+    const matchedTimings = timetableData.filter(
+      (t) =>
+        String(t.course) === String(values.course) &&
+        String(t.branch) === String(values.branch) &&
+        String(t.semester) === String(values.semester) &&
+        String(t.subjectCode) === String(subjectCode) &&
+        t.teacherName?.toLowerCase() === loggedInFaculty?.toLowerCase() &&
+        t.day === dayOfClass
+    );
+
+
+    const timings = [...new Set(matchedTimings.map((t) => t.timeSlot))];
+    setAvailableTimings(timings);
+
+    if (!timings.length) {
+      message.warning("No class timing assigned in timetable");
+    }
+  };
+
+
+
   // ===================== FORM SUBMIT (ATTENDANCE) =====================
   const handleSubmit = (values) => {
-    const { course, branch, semester, subject, sessionStart } = values;
+    const isTeacherActive =
+      localStorage.getItem("TEACHER_ACTIVE_TODAY") === "true";
+
+    if (!isTeacherActive) {
+      message.error("Teacher must check in before taking attendance");
+      return;
+    }
+    const { course, branch, semester, subject, sessionStart, timing, date } = values;
+    // ⛔ Time slot expired check
+    if (!isAttendanceAllowed(timing)) {
+      message.error(
+        "Attendance time is over. You can mark attendance only till 5 minutes after class end."
+      );
+      return;
+    }
     const timetableData = JSON.parse(localStorage.getItem("TIMETABLE")) || [];
     if (!sessionStart) {
       message.error("Please select session year");
+      return;
+    }
+    const existingAttendance =
+      JSON.parse(localStorage.getItem("STUDENT_ATTENDANCE")) || [];
+
+    const selectedDate = date.format("YYYY-MM-DD");
+
+    const alreadyTaken = existingAttendance.find(
+      (a) =>
+        String(a.subjectCode) === String(subject) &&
+        String(a.timing) === String(timing) &&
+        String(a.date) === String(selectedDate)
+    );
+
+    if (alreadyTaken) {
+      message.warning(
+        "Attendance already taken for this subject, time slot and date"
+      );
       return;
     }
 
@@ -126,15 +209,19 @@ export default function AttendanceDetail() {
         String(t.course) === String(course) &&
         String(t.branch) === String(branch) &&
         String(t.semester) === String(semester) &&
-        String(t.subjectCode) === String(subject)
+        String(t.subjectCode) === String(subject) &&
+        String(t.timeSlot) === String(timing) &&
+        String(t.teacherName) === String(loggedInFaculty)
+
     );
 
+    if (!timetableMatch) {
+      message.error("No timetable found for selected timing");
+      return;
+    }
     if (timetableMatch) {
       setAssignedSubjectName(timetableMatch.subjectName);
-    } else {
-      setAssignedSubjectName("Not Assigned");
     }
-
     const filteredStudents = applications.filter(
       (a) =>
         String(a.course) === String(course) &&
@@ -155,7 +242,7 @@ export default function AttendanceDetail() {
 
     setAttendance(initialAttendance);
     setAttendanceStudents(filteredStudents);
-    setAttendanceModalOpen(true); // 👈 OPEN POPUP
+    setAttendanceModalOpen(true);
   };
 
   // ===================== ATTENDANCE CHANGE =====================
@@ -168,6 +255,13 @@ export default function AttendanceDetail() {
 
   // ===================== SUBMIT ATTENDANCE =====================
   const handleSubmitAttendance = () => {
+    const isTeacherActive =
+      localStorage.getItem("TEACHER_ACTIVE_TODAY") === "true";
+
+    if (!isTeacherActive) {
+      message.error("Teacher must be checked in to submit attendance");
+      return;
+    }
     const values = form.getFieldsValue();
 
     // ✅ Save loggedInFaculty directly
@@ -178,9 +272,11 @@ export default function AttendanceDetail() {
       semester: values.semester,
       subjectCode: values.subject,
       subjectName: assignedSubjectName,
+      timing: values.timing,
       faculty: loggedInFaculty || "Faculty",
       students: attendanceStudents.map((s) => ({
         appId: s.appId,
+        studentName: s.fullName || s.name || "",
         status: attendance[s.appId] || "Present",
       })),
     };
@@ -314,7 +410,10 @@ export default function AttendanceDetail() {
                 label="Subject"
                 rules={[{ required: true }]}
               >
-                <Select placeholder="Select Subject">
+                <Select
+                  placeholder="Select Subject"
+                  onChange={handleSubjectChange}
+                >
                   {filteredSubjects.map((sub) => (
                     <Option key={sub.code} value={sub.code}>
                       {sub.name}
@@ -323,13 +422,36 @@ export default function AttendanceDetail() {
                 </Select>
               </Form.Item>
             </Col>
-          </Row>
 
-          <div style={{ textAlign: "center", marginTop: 20 }}>
-            <Button type="primary" size="large" htmlType="submit">
-              Load Students
-            </Button>
-          </div>
+            <Col span={12}>
+              <Form.Item
+                name="timing"
+                label="Class Timing"
+                rules={[{ required: true, message: "Select class timing" }]}
+              >
+                <Select placeholder="Select Timing">
+                  {availableTimings.map((time) => (
+                    <Option key={time} value={time}>
+                      {time}
+                    </Option>
+                  ))}
+                </Select>
+              </Form.Item>
+            </Col>
+
+            <Col xs={12}>
+              <Form.Item label=" ">
+                <Button
+                  type="primary"
+                  htmlType="submit"
+                  block
+                  style={{ height: 40 }}
+                >
+                  Load Students
+                </Button>
+              </Form.Item>
+            </Col>
+          </Row>
         </Form>
       </Card>
 
@@ -341,16 +463,22 @@ export default function AttendanceDetail() {
         footer={null}
         title={<span style={{ color: "#cf1322" }}>Attendance Sheet</span>}
       >
-        <Row justify="space-between" align="middle" style={{ marginBottom: 16 }}>
-          <Col>
+        {/* HEADER INFO */}
+        <Row style={{ marginBottom: 8 }}>
+          <Col span={24}>
             <strong>Faculty Name:</strong> {loggedInFaculty || "Faculty"} &nbsp;&nbsp;
             <strong>Subject:</strong> {assignedSubjectName} &nbsp;&nbsp;
+            <strong>Class Timing:</strong> {form.getFieldValue("timing")} &nbsp;&nbsp;
             <strong>Session Year:</strong>{" "}
             {form.getFieldValue("sessionStart")?.format("YYYY")} &nbsp;&nbsp;
-            <strong>Date:</strong> {form.getFieldValue("date")?.format("YYYY-MM-DD")}
+            <strong>Date:</strong>{" "}
+            {form.getFieldValue("date")?.format("YYYY-MM-DD")}
           </Col>
+        </Row>
 
-          <Col>
+        {/* ACTION BUTTONS */}
+        <Row style={{ marginBottom: 16 }}>
+          <Col span={24} style={{ textAlign: "right" }}>
             <Button
               type="primary"
               size="small"
@@ -405,15 +533,35 @@ export default function AttendanceDetail() {
                     }}
                   />
 
-                  <div
-                    style={{
-                      fontSize: 11,
-                      color: status === "Present" ? "#389e0d" : "#cf1322",
-                      fontWeight: 500,
-                    }}
-                  >
-                    {student.appId}
+                  <div style={{ marginTop: 4 }}>
+                    {/* Student Name */}
+                    <div
+                      style={{
+                        fontSize: 12,
+                        fontWeight: 600,
+                        color: "#262626",
+                        lineHeight: "14px",
+                        whiteSpace: "nowrap",
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                      }}
+                      title={student.fullName}
+                    >
+                      {student.fullName}
+                    </div>
+
+                    {/* Applicant ID */}
+                    <div
+                      style={{
+                        fontSize: 11,
+                        color: status === "Present" ? "#389e0d" : "#cf1322",
+                        fontWeight: 500,
+                      }}
+                    >
+                      {student.appId}
+                    </div>
                   </div>
+
                 </div>
               </Col>
             );

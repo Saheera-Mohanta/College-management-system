@@ -19,6 +19,8 @@ import {
   DownloadOutlined,
   BarChartOutlined,
   BookOutlined,
+  AuditOutlined,
+  CalculatorOutlined,
 } from "@ant-design/icons";
 import { Outlet, useNavigate } from "react-router-dom";
 import logo from "../../assets/images/logo.jpg";
@@ -35,11 +37,11 @@ export default function AppLayout({ theme, setTheme }) {
   const role = localStorage.getItem("role");
   const navigate = useNavigate();
 
- const logout = () => {
-  localStorage.removeItem("role");
-  // remove other keys if needed
-  navigate("/");
-};
+  const logout = () => {
+    localStorage.removeItem("role");
+    // remove other keys if needed
+    navigate("/");
+  };
 
 
   const isDark = theme === "dark";
@@ -162,6 +164,21 @@ export default function AppLayout({ theme, setTheme }) {
                   onClick={() => navigate("/student/hostel-payment")}
                 >
                   Hostel Payment
+                </Menu.Item>
+              </Menu.SubMenu>
+
+              {/* {--------- attendance management -------} */}
+              <Menu.SubMenu
+                key="attendance-management"
+                icon={<CalendarOutlined />}
+                title="Attendance Management"
+              >
+                <Menu.Item
+                  key="/attendance/records"
+                  icon={<FileDoneOutlined />}
+                  onClick={() => navigate("/attendance/records")}
+                >
+                  Attendance Records
                 </Menu.Item>
               </Menu.SubMenu>
 
@@ -502,6 +519,7 @@ export default function AppLayout({ theme, setTheme }) {
                   onClick={() => navigate("/admin/question-paper-barcode")}
                 >
                   Question Paper
+                  Question Paper
                 </Menu.Item>
               </Menu.SubMenu>
 
@@ -518,6 +536,21 @@ export default function AppLayout({ theme, setTheme }) {
                   onClick={() => navigate("/teacher/postexamdashboard")}
                 >
                   Post Exam Dashboard
+                </Menu.Item>
+              </Menu.SubMenu>
+              
+              {/* ===== Result Processing ===== */} 
+              <Menu.SubMenu
+                key="teacher-result-processing"
+                icon={< AuditOutlined/>}
+                title="Result Processing"
+              >
+                <Menu.Item
+                  key="/teacher/result-processing"
+                  icon={<CalculatorOutlined />}
+                  onClick={() => navigate("/teacher/result-processing")}
+                >
+                  Result Processing
                 </Menu.Item>
               </Menu.SubMenu>
             </>
@@ -565,7 +598,7 @@ export default function AppLayout({ theme, setTheme }) {
             padding: isMobile ? 12 : 24,
             background: isDark ? "#0b2231" : "#fff",
             minHeight: "calc(100vh - 64px)",
-             overflowY: "auto",
+            overflowY: "auto",
           }}
         >
           <Outlet />

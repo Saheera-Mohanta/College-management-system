@@ -13,15 +13,16 @@ import AdminDashboard from "./pages/dashboard/admin/AdminDashboard";
 import Applications from "./pages/administration/Applications";
 import DocumentVerification from "./pages/administration/DocumentVerification";
 import InterviewSchedule from "./pages/administration/InterviewSchedule";
-import MeritListSeatAllocation from "./pages/administration/MeritListSeatAllocation"; 
+import MeritListSeatAllocation from "./pages/administration/MeritListSeatAllocation";
 import StudentPayment from "./pages/administration/StudentPayment";
 import BranchChange from "./pages/administration/BranchChange";
 import AdmissionConfirm from "./pages/administration/AdmissionConfirm";
 import Notifications from "./pages/administration/Notifications";
 import NewApplication from "./pages/students/NewApplication";
 import HostelStudentList from "./pages/hostel/HostelStudentList"
-import HostelRoomManagement  from "./pages/hostel/HostelRoomManagement";
+import HostelRoomManagement from "./pages/hostel/HostelRoomManagement";
 import RoomAllotmentManagement from "./pages/hostel/RoomAllotmentManagement";
+import AttendanceRecords from "./pages/attendancemanagement/AttendanceRecords";
 import StudentPaymentPage from "./pages/hostel/StudentPaymentPage";
 import MessManagement from "./pages/hostel/MessManagement";
 import BillingRefundManagement from "./pages/hostel/BillingRefundManagement";
@@ -61,10 +62,11 @@ import AttendanceReport from "./pages/attendancemanagement/AttendanceReport";
 import Timetable from "./pages/attendancemanagement/Timetable";
 import TeacherDashboard from "./pages/dashboard/teacher/TeacherDashboard";
 import ScriptCoding from "./pages/postexamination/ScriptCoding";
-import PostExamDashboard from"./pages/postexamination/PostExamDashboard";
+import PostExamDashboard from "./pages/postexamination/PostExamDashboard";
 import BarcodeLabel from "./pages/postexamination/BarcodeLabel";
 import PacketPreparation from "./pages/postexamination/PacketPreparation";
 import StudentScriptMapping from "./pages/postexamination/StudentScriptMapping";
+import ResultProcessing from "./pages/resultprocessing/ResultProcessing";
 
 
 /* LAYOUT & ROUTES */
@@ -98,21 +100,22 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/reset-password" element={<ResetPassword />} />
-       
+
 
         {/* ================= DASHBOARD LAYOUT ================= */}
         <Route element={
           <ProtectedRoute allowedRoles={["admin", "student", "teacher"]}>
             <AppLayout theme={theme} setTheme={setTheme} />
           </ProtectedRoute>
-          }>
+        }>
 
           {/* STUDENT */}
           <Route path="/dashboard" element={<StudentDashboard />} />
           <Route path="/student/new-application" element={<NewApplication />} />
-          <Route path="/student/studentpayment" element={<StudentPayment/>}/>
-          <Route path="/student/hostel-payment" element={<StudentPaymentPage/>} />
-          <Route path="/student/examform" element={<ExamForm/>} />
+          <Route path="/student/studentpayment" element={<StudentPayment />} />
+          <Route path="/student/hostel-payment" element={<StudentPaymentPage />} />
+          <Route path="/attendance/records" element={<AttendanceRecords />} />
+          <Route path="/student/examform" element={<ExamForm />} />
           <Route path="/student/enrollment" element={<IDCardApplication />} />
           <Route path="/student/applicationstatus" element={<ApplicationStatus />} />
           <Route path="/student/BranchAllotment" element={<BranchAllotment />} />
@@ -122,33 +125,33 @@ function App() {
           {/* ADMIN */}
           <Route path="/admin/dashboard" element={<AdminDashboard />} />
           <Route path="/admin/applications" element={<Applications />} />
-          <Route path="/admin/documentverification" element={<DocumentVerification />}/>
-          <Route path="/admin/interviewschedule" element={<InterviewSchedule/>}/>
-          <Route path="/admin/MeritListSeatAllocation" element={<MeritListSeatAllocation/>}/>
+          <Route path="/admin/documentverification" element={<DocumentVerification />} />
+          <Route path="/admin/interviewschedule" element={<InterviewSchedule />} />
+          <Route path="/admin/MeritListSeatAllocation" element={<MeritListSeatAllocation />} />
           <Route path="/admin/branchchange" element={<BranchChange />} />
-          <Route path="/admin/admissionconfirm" element={<AdmissionConfirm />}/>
-          <Route path="/admin/notifications" element={<Notifications />}/>
+          <Route path="/admin/admissionconfirm" element={<AdmissionConfirm />} />
+          <Route path="/admin/notifications" element={<Notifications />} />
           <Route path="/admin/hostel-student-list" element={<HostelStudentList />} />
           <Route path="/admin/hostel-management" element={<HostelRoomManagement />} />
           <Route path="/admin/room-allotment" element={<RoomAllotmentManagement />} />
-          <Route path="/student/mess-management" element={<MessManagement/>} />
-          <Route path="/student/billing-refund" element={<BillingRefundManagement/>} />
-          <Route path="/student/duepayment" element={<OverduePaymentNotification/>} />
-          <Route path="/admin/studentreg" element={<StudentRegistration/>} />
-          <Route path="/admin/examformapproval" element={<ExamFormApproval/>} />
-          <Route path="/admin/addsubject" element={<AddSubject/>} />
+          <Route path="/student/mess-management" element={<MessManagement />} />
+          <Route path="/student/billing-refund" element={<BillingRefundManagement />} />
+          <Route path="/student/duepayment" element={<OverduePaymentNotification />} />
+          <Route path="/admin/studentreg" element={<StudentRegistration />} />
+          <Route path="/admin/examformapproval" element={<ExamFormApproval />} />
+          <Route path="/admin/addsubject" element={<AddSubject />} />
           <Route path="/admin/exampayments" element={<AdminExamPayments />} />
           <Route path="/admin/examtimetable" element={<ExamTimeTable />} />
           <Route path="/admin/question-paper" element={<QuestionPaperDashboard />} />
           <Route path="/admin/questioncreate" element={<CreateQuestionPaper />} />
           <Route path="/admin/question-paper-barcode" element={<BarcodeScriptMapping />} />
           <Route path="/admin/CentreQuestionPaper" element={<CentreQuestionPaperRequirement />} />
-          <Route path="/admin/seatingdashboard" element={< SeatingDashboard/>}/>
-          <Route path="/admin/centerallocation" element={< CentreAllocation/>}/>
-          <Route path="/admin/seatingarrangement" element={< SeatingArrangement/>}/>
-          <Route path="/admin/seatingpreview" element={< SeatingPreview/>}/>
+          <Route path="/admin/seatingdashboard" element={< SeatingDashboard />} />
+          <Route path="/admin/centerallocation" element={< CentreAllocation />} />
+          <Route path="/admin/seatingarrangement" element={< SeatingArrangement />} />
+          <Route path="/admin/seatingpreview" element={< SeatingPreview />} />
           <Route path="/admin/id-card-verification" element={<IDCardVerification />} />
-          
+
           <Route path="/admin/coursewisesyllabus" element={<CourseWiseSyllabus />} />
           <Route path="/admin/viewupdatesyllabus" element={<ViewUpdateSyllabus />} />
           <Route path="/admin/feereconciliation" element={<FeeReconciliationDashboard />} />
@@ -162,24 +165,25 @@ function App() {
 
           {/* teacher */}
           <Route path="/teacher/dashboard" element={<TeacherDashboard />} />
-          <Route path="/teacher/scriptcoding" element={<ScriptCoding/>} />
-          <Route path="/teacher/postexamdashboard" element={<PostExamDashboard/>} />
-          <Route path="/teacher/studentscriptmapping" element={<StudentScriptMapping/>} />
-          <Route path="/teacher/barcodelabel" element={<BarcodeLabel/>} />
-           <Route path="/teacher/packetpreparation" element={<PacketPreparation/>} />
-         
+          <Route path="/teacher/scriptcoding" element={<ScriptCoding />} />
+          <Route path="/teacher/postexamdashboard" element={<PostExamDashboard />} />
+          <Route path="/teacher/studentscriptmapping" element={<StudentScriptMapping />} />
+          <Route path="/teacher/barcodelabel" element={<BarcodeLabel />} />
+          <Route path="/teacher/packetpreparation" element={<PacketPreparation />} />
+          <Route path="/teacher/result-processing" element={<ResultProcessing />}/>
 
 
 
-          
 
 
-        
-          
+
+
+
+
 
           <Route path="/teacher/studentattendance" element={<StudentAttendance />} />
-          <Route path="/teacher/facultyattendance" element={< FacultyAttendance/>}/>   
-          <Route path="/teacher/attendance/report" element={<AttendanceReport />}/>
+          <Route path="/teacher/facultyattendance" element={< FacultyAttendance />} />
+          <Route path="/teacher/attendance/report" element={<AttendanceReport />} />
           <Route path="/teacher/timetable" element={<Timetable />} />
 
 

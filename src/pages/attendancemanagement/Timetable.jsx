@@ -16,11 +16,8 @@ import dayjs from "dayjs";
 const { Option } = Select;
 
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const STORAGE_KEYS = {TIME_SLOTS: "TIME_SLOTS", TIMETABLE: "TIMETABLE"};
 
-const STORAGE_KEYS = {
-  TIME_SLOTS: "TIME_SLOTS",
-  TIMETABLE: "TIMETABLE",
-};
 
 export default function AdminTimetable() {
   /* ================= UPDATE TIME SLOT ================= */
