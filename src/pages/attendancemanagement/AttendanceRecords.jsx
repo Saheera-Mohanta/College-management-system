@@ -41,6 +41,7 @@ export default function StudentAttendanceSheet() {
   // ===== Load Logged-in Student =====
   useEffect(() => {
     const currentUser = JSON.parse(localStorage.getItem("currentUser"));
+    console.log("Logged Student:", currentUser);
     if (!currentUser || currentUser.role !== "student") {
       message.error("Unauthorized access");
       return;

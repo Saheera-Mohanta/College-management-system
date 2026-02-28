@@ -177,7 +177,7 @@ const InterviewSchedule = () => {
           columns={columns}
           dataSource={applications}
           rowKey="appId"
-          pagination={{ pageSize: 5 }}
+          pagination={{ pageSize: 10}}
             scroll={{ x: 900 }}
         />
       </Card>

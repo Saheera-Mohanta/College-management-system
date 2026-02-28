@@ -16,7 +16,7 @@ import dayjs from "dayjs";
 const { Option } = Select;
 
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-const STORAGE_KEYS = {TIME_SLOTS: "TIME_SLOTS", TIMETABLE: "TIMETABLE"};
+const STORAGE_KEYS = { TIME_SLOTS: "TIME_SLOTS", TIMETABLE: "TIMETABLE" };
 
 
 export default function AdminTimetable() {
@@ -287,10 +287,18 @@ export default function AdminTimetable() {
   });
 
   return (
-    <Card title="Admin – Timetable Management">
+    <Card
+      title="Admin – Timetable Management"
+      style={{
+        width: "100%",
+        maxWidth: 1400,
+        margin: "20px auto",
+        padding: "0 10px",
+      }}
+    >
       {/* TIME SLOT */}
-      <Row gutter={16}>
-        <Col span={6}>
+      <Row gutter={[16, 16]}>
+        <Col xs={24} sm={12} md={6}>
           <TimePicker.RangePicker
             use12Hours
             format="hh:mm A"
@@ -300,19 +308,19 @@ export default function AdminTimetable() {
           />
         </Col>
 
-        <Col span={4}>
+        <Col xs={24} sm={12} md={4}>
           <Button type="dashed" block onClick={addTimeSlot}>
             Add Time Slot
           </Button>
         </Col>
 
-        <Col span={4}>
+        <Col xs={24} sm={12} md={4}>
           <Button type="primary" block onClick={updateTimeSlot}>
             Update Time Slot
           </Button>
         </Col>
 
-        <Col span={4}>
+        <Col xs={24} sm={12} md={4}>
           <Button danger block onClick={deleteTimeSlot}>
             Delete Time Slot
           </Button>
@@ -321,31 +329,31 @@ export default function AdminTimetable() {
       <Divider />
 
       {/* SELECTION */}
-      <Row gutter={16}>
-        <Col span={4}>
+      <Row gutter={[16, 16]}>
+        <Col xs={24} sm={12} md={4}>
           <Select value={course} onChange={setCourse} placeholder="Course" style={{ width: "100%" }}>
             {courses.map(c => <Option key={c} value={c}>{c}</Option>)}
           </Select>
         </Col>
 
-        <Col span={4}>
+        <Col xs={24} sm={12} md={4}>
           <Select value={branch} onChange={setBranch} placeholder="Branch" style={{ width: "100%" }}>
             {branches.map(b => <Option key={b} value={b}>{b}</Option>)}
           </Select>
         </Col>
 
-        <Col span={4}>
+        <Col xs={24} sm={12} md={4}>
           <Select value={semester} onChange={setSemester} placeholder="Semester" style={{ width: "100%" }}>
             {semesters.map(s => <Option key={s} value={s}>Sem {s}</Option>)}
           </Select>
         </Col>
 
-        <Col span={4}>
+        <Col xs={24} sm={12} md={4}>
           <Select value={day} onChange={setDay} placeholder="Day" style={{ width: "100%" }}>
             {DAYS.map(d => <Option key={d} value={d}>{d}</Option>)}
           </Select>
         </Col>
-        <Col span={4}>
+        <Col xs={24} sm={12} md={4}>
           <Select value={teacher} onChange={setTeacher} placeholder="Teacher" style={{ width: "100%" }}>
             {teachers.map(t => (<Option key={t.email} value={t.name}>{t.name}</Option>
             ))}
@@ -353,8 +361,9 @@ export default function AdminTimetable() {
         </Col>
       </Row>
 
-      <Row gutter={16} style={{ marginTop: 16 }}>
-        <Col span={6}>
+      <Row gutter={[16, 16]} style={{ marginTop: 16 }} align="middle">
+
+        <Col xs={24} sm={12} md={7}>
           <Select
             placeholder="Subject"
             value={subject?.code}
@@ -374,14 +383,12 @@ export default function AdminTimetable() {
           </Select>
         </Col>
 
-        <Col span={6}>
+        <Col xs={24} sm={12} md={7}>
           <Select
             placeholder="Time Slot"
             value={selectedSlot}
             onChange={slot => {
               setSelectedSlot(slot);
-
-              // sync selected slot with time picker
               const [start, end] = slot.split(" - ");
               setSlotRange([
                 dayjs(start, "hh:mm A"),
@@ -390,18 +397,23 @@ export default function AdminTimetable() {
             }}
             style={{ width: "100%" }}
           >
-
             {timeSlots.map(slot => (
               <Option key={slot} value={slot}>{slot}</Option>
             ))}
           </Select>
         </Col>
 
-        <Col span={4}>
-          <Button type="primary" block onClick={addPeriod}>
+        <Col xs={24} sm={24} md={4}>
+          <Button
+            type="primary"
+            block
+            onClick={addPeriod}
+            style={{ height: "40px" }}
+          >
             Add & Update Period
           </Button>
         </Col>
+
       </Row>
 
       <Divider />
@@ -415,9 +427,9 @@ export default function AdminTimetable() {
           <Table
             bordered
             pagination={false}
-            style={{ marginTop: 16 }}
             columns={columns}
             dataSource={dataSource}
+            scroll={{ x: "max-content" }}
           />
         </>
       )}

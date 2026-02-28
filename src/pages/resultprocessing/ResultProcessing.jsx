@@ -1,277 +1,403 @@
-import React, { useState } from "react";
-import {
-  Form,
-  Input,
-  InputNumber,
-  Button,
-  Table,
-  Card,
-  Row,
-  Col,
-  Divider,
-  Typography,
-  Select,
-} from "antd";
+import React, { useEffect, useMemo, useState } from "react";
+import { Card, Row, Col, Select, Typography, List, Button, message } from "antd";
+import { useNavigate } from "react-router-dom";
 
-const { Title, Text } = Typography;
+const { Title } = Typography;
 const { Option } = Select;
 
-const getOrdinal = (num) => {
-  const suffixes = ["th", "st", "nd", "rd"];
-  const value = num % 100;
-  return (
-    num +
-    (suffixes[(value - 20) % 10] ||
-      suffixes[value] ||
-      suffixes[0])
-  );
-};
+const ResultProcessing = () => {
+  const [coursesData, setCoursesData] = useState([]);
+  const [examPayments, setExamPayments] = useState([]);
 
-const Marksheet = () => {
-  const [studentInfo, setStudentInfo] = useState(null);
-  const [marks, setMarks] = useState([]);
-  const [issueDate, setIssueDate] = useState("");
-  const [resultNo, setResultNo] = useState("");
+  const [course, setCourse] = useState(null);
+  const [branch, setBranch] = useState(null);
+  const [semester, setSemester] = useState(null);
 
-  const subjects = [
-    { code: "MTH101", name: "Mathematics", theoryFM: 80, practicalFM: 20 },
-    { code: "PHY101", name: "Physics", theoryFM: 70, practicalFM: 30 },
-    { code: "CHE101", name: "Chemistry", theoryFM: 70, practicalFM: 30 },
-    { code: "BIO101", name: "Biology", theoryFM: 70, practicalFM: 30 },
-    { code: "SSC101", name: "Social Science", theoryFM: 80, practicalFM: 20 },
-  ];
+  // ✅ ADDED (already correct)
+  const navigate = useNavigate();
 
-  const columns = [
-    { title: "Subject Code", dataIndex: "code", align: "center" },
-    { title: "Name of the Subject", dataIndex: "subject" },
-    { title: "Theory", dataIndex: "theory", align: "center" },
-    { title: "Practical", dataIndex: "practical", align: "center" },
-    { title: "Full Marks", dataIndex: "fullMarks", align: "center" },
-    { title: "Total", dataIndex: "total", align: "center" },
-    { title: "Grade", dataIndex: "grade", align: "center" },
-  ];
+  /* ✅ FETCH FROM localStorage */
+  useEffect(() => {
+    const courses = localStorage.getItem("courses");
+    const payments = localStorage.getItem("examFeePayments");
 
-  const calculateGrade = (percentage) => {
-    if (percentage >= 90) return "A+";
-    if (percentage >= 80) return "A";
-    if (percentage >= 70) return "B";
-    if (percentage >= 60) return "C";
-    if (percentage >= 50) return "D";
-    return "F";
-  };
+    if (courses) setCoursesData(JSON.parse(courses));
+    if (payments) setExamPayments(JSON.parse(payments));
+  }, []);
 
-  const onFinish = (values) => {
-    const today = new Date();
-    setIssueDate(today.toLocaleDateString("en-GB"));
+  /* ✅ COURSE LIST */
+  const courseOptions = useMemo(() => {
+    return [...new Set(coursesData.map(c => c.courseName))];
+  }, [coursesData]);
 
-    const year = today.getFullYear();
-    const msNo = Math.floor(100000 + Math.random() * 900000);
+  /* ✅ BRANCH LIST */
+  const branchOptions = useMemo(() => {
+    return coursesData
+      .filter(c => c.courseName === course)
+      .map(c => c.branch);
+  }, [coursesData, course]);
 
-    setResultNo(
-      `MBM/${values.course}/MARK/SEM-${values.semester}/${year}/${msNo}`
+  /* ✅ SELECTED COURSE + BRANCH RECORD */
+  const selectedRecord = useMemo(() => {
+    return coursesData.find(
+      c => c.courseName === course && c.branch === branch
+    );
+  }, [coursesData, course, branch]);
+
+  /* ✅ SEMESTER LIST */
+  const semesterOptions = useMemo(() => {
+    if (!selectedRecord?.semesters) return [];
+    return Object.keys(selectedRecord.semesters).sort(
+      (a, b) => Number(a) - Number(b)
+    );
+  }, [selectedRecord]);
+
+  /* ✅ STUDENT LIST */
+  const studentList = useMemo(() => {
+    if (!course || !branch || !semester) return [];
+
+    return examPayments.filter(
+      p =>
+        p.course === course &&
+        p.branch === branch &&
+        p.paymentStatus === "PAID" &&
+        p.semester === `Sem-${semester}`
+    );
+  }, [examPayments, course, branch, semester]);
+
+  /* ✅ VIEW BUTTON LOGIC (ADDED ONLY THIS PART) */
+  const handleView = (student) => {
+    // 🔹 Student basic info
+    const studentInfo = {
+      name: student.studentName,
+      registrationNumber: student.registrationNumber || "NA",
+      course,
+      branch,
+      semester,
+    };
+
+    // 🔹 Get subjects from coursesData (localStorage)
+    const courseRecord = coursesData.find(
+      c => c.courseName === course && c.branch === branch
     );
 
-    setStudentInfo(values);
+    const semesterSubjects =
+      courseRecord?.semesters?.[semester] || [];
 
-    const data = subjects.map((sub) => {
-      const theory = values[`${sub.code}_theory`] || 0;
-      const practical = values[`${sub.code}_practical`] || 0;
-      const total = theory + practical;
-      const fullMarks = sub.theoryFM + sub.practicalFM;
-      const percentage = (total / fullMarks) * 100;
+    // 🔹 Convert subjects → marksheet format
+    const marks = semesterSubjects.map(sub => ({
+      code: sub.code,
+      subject: sub.name,
+      subjectType: sub.subjectType,
+      fullMarks: sub.subjectType === "Practical" ? 50 : 100,
+      grade: "—", // later calculated
+    }));
 
-      return {
-        code: sub.code,
-        subject: sub.name,
-        theory,
-        practical,
-        fullMarks,
-        total,
-        grade: calculateGrade(percentage),
-      };
+    navigate("/teacher/marksheet", {
+      state: { studentInfo, marks },
     });
-
-    setMarks(data);
   };
 
-  const grandTotal = marks.reduce((sum, m) => sum + m.total, 0);
-  const totalFullMarks = marks.reduce((sum, m) => sum + m.fullMarks, 0);
-  const percentage = totalFullMarks
-    ? (grandTotal / totalFullMarks) * 100
-    : 0;
+  const handleDownload = (student) => {
+    // 🔹 Student basic info
+    const studentInfo = {
+      name: student.studentName,
+      registrationNumber: student.registrationNumber || "NA",
+      course,
+      branch,
+      semester,
+    };
+
+
+    // 🔹 Get subjects from coursesData (localStorage)
+    const courseRecord = coursesData.find(
+      c => c.courseName === course && c.branch === branch
+    );
+
+    const semesterSubjects =
+      courseRecord?.semesters?.[semester] || [];
+
+    // 🔹 Convert subjects → marksheet format
+    const marks = semesterSubjects.map(sub => ({
+      code: sub.code,
+      subject: sub.name,
+      subjectType: sub.subjectType,
+      fullMarks: sub.subjectType === "Practical" ? 50 : 100,
+      grade: "—",
+    }));
+
+    // 🔹 Navigate to SAME MarkSheet page
+    navigate("/teacher/marksheet", {
+      state: { studentInfo, marks },
+    });
+  };
+
+  const handlePublishResult = () => {
+    if (!studentList.length) {
+      message.warning("No students available to publish.");
+      return;
+    }
+
+    const existingResults =
+      JSON.parse(localStorage.getItem("publishedResults")) || [];
+
+    // 🔎 Check if already published for same course + branch + semester
+    const alreadyPublished = existingResults.some(
+      (result) =>
+        result.course === course &&
+        result.branch === branch &&
+        result.semester === semester
+    );
+
+    if (alreadyPublished) {
+      message.warning("Result already published for this course.");
+      return;
+    }
+
+    // ✅ Create new publish records
+    const newPublishedResults = studentList.map((student) => ({
+      studentName: student.studentName,
+      registrationNumber: student.registrationNumber || "NA",
+      course,
+      branch,
+      semester,
+      publishedAt: new Date().toISOString(),
+      resultStatus: "PUBLISHED",
+    }));
+
+    const updatedResults = [...existingResults, ...newPublishedResults];
+
+    localStorage.setItem(
+      "publishedResults",
+      JSON.stringify(updatedResults)
+    );
+
+    message.success("Result Published Successfully!");
+  };
 
   return (
-    <div style={{ maxWidth: 1000, margin: "auto", padding: 30 }}>
-      {/* FORM */}
-      <Card style={{ marginBottom: 40 }}>
-        <Title level={3} align="center">
-          Enter Student & Marks Details
+    <Card
+      style={{
+        borderRadius: 16,
+        boxShadow: "0 8px 30px rgba(0,0,0,0.08)",
+        overflow: "hidden",
+        padding: 0,
+      }}
+      bodyStyle={{ padding: 0 }}
+    >
+      {/* 🔵 Header */}
+      <div
+        style={{
+          background: "linear-gradient(135deg, #212529, #343a40)",
+          padding: "25px 30px",
+          color: "white",
+        }}
+      >
+        <Title
+          level={3}
+          style={{
+            color: "white",
+            margin: 0,
+            wordBreak: "break-word",
+          }}
+        >
+          Result Processing Panel
         </Title>
+        <div style={{ opacity: 0.9 }}>
+          Manage and generate semester results easily
+        </div>
+      </div>
 
-        <Form layout="vertical" onFinish={onFinish}>
-          <Row gutter={16}>
-            <Col span={12}>
-              <Form.Item
-                name="registrationNumber"
-                label="Registration Number"
-                rules={[{ required: true }]}
+      <div style={{ padding: 25 }}>
+        {/* 🔷 Filter Section */}
+        <Card
+          style={{
+            borderRadius: 14,
+            background: "#f8f9fa",
+            border: "1px solid #e9ecef",
+            marginBottom: 25,
+          }}
+        >
+          <Row gutter={[20, 20]}>
+            <Col xs={24} sm={24} md={8}>
+              <div style={{ fontWeight: 600, marginBottom: 6, color: "#444" }}>
+                🎓 Select Course
+              </div>
+              <Select
+                size="large"
+                placeholder="Choose Course"
+                style={{ width: "100%" }}
+                value={course}
+                onChange={(v) => {
+                  setCourse(v);
+                  setBranch(null);
+                  setSemester(null);
+                }}
               >
-                <Input />
-              </Form.Item>
+                {courseOptions.map(c => (
+                  <Option key={c} value={c}>
+                    {c}
+                  </Option>
+                ))}
+              </Select>
             </Col>
-            <Col span={12}>
-              <Form.Item
-                name="name"
-                label="Student Name"
-                rules={[{ required: true }]}
+
+            <Col xs={24} sm={24} md={8}>
+              <div style={{ fontWeight: 600, marginBottom: 6, color: "#444" }}>
+                🏫 Select Branch
+              </div>
+              <Select
+                size="large"
+                placeholder="Choose Branch"
+                style={{ width: "100%" }}
+                value={branch}
+                disabled={!course}
+                onChange={(v) => {
+                  setBranch(v);
+                  setSemester(null);
+                }}
               >
-                <Input />
-              </Form.Item>
+                {branchOptions.map(b => (
+                  <Option key={b} value={b}>
+                    {b}
+                  </Option>
+                ))}
+              </Select>
+            </Col>
+
+            <Col xs={24} sm={24} md={8}>
+              <div style={{ fontWeight: 600, marginBottom: 6, color: "#444" }}>
+                📚 Select Semester
+              </div>
+              <Select
+                size="large"
+                placeholder="Choose Semester"
+                style={{ width: "100%" }}
+                value={semester}
+                disabled={!branch}
+                onChange={setSemester}
+              >
+                {semesterOptions.map(sem => (
+                  <Option key={sem} value={sem}>
+                    Semester {sem}
+                  </Option>
+                ))}
+              </Select>
             </Col>
           </Row>
-
-          <Row gutter={16}>
-            <Col span={8}>
-              <Form.Item name="course" label="Course" rules={[{ required: true }]}>
-                <Select>
-                  <Option value="BSc">B.Sc</Option>
-                  <Option value="BA">B.A</Option>
-                  <Option value="BCom">B.Com</Option>
-                  <Option value="BTech">B.Tech</Option>
-                </Select>
-              </Form.Item>
-            </Col>
-            <Col span={8}>
-              <Form.Item name="branch" label="Branch" rules={[{ required: true }]}>
-                <Select>
-                  <Option value="Computer Science">Computer Science</Option>
-                  <Option value="Physics">Physics</Option>
-                  <Option value="Commerce">Commerce</Option>
-                </Select>
-              </Form.Item>
-            </Col>
-            <Col span={8}>
-              <Form.Item
-                name="semester"
-                label="Semester"
-                rules={[{ required: true }]}
-              >
-                <Select>
-                  {[1, 2, 3, 4, 5, 6, 7, 8].map((s) => (
-                    <Option key={s} value={s}>
-                      Semester {s}
-                    </Option>
-                  ))}
-                </Select>
-              </Form.Item>
-            </Col>
-          </Row>
-
-          <Divider>Marks Entry</Divider>
-
-          {subjects.map((s) => (
-            <Row gutter={16} key={s.code}>
-              <Col span={12}>
-                <Form.Item
-                  label={`${s.name} (Theory)`}
-                  name={`${s.code}_theory`}
-                >
-                  <InputNumber
-                    min={0}
-                    max={s.theoryFM}
-                    style={{ width: "100%" }}
-                  />
-                </Form.Item>
-              </Col>
-              <Col span={12}>
-                <Form.Item
-                  label={`${s.name} (Practical)`}
-                  name={`${s.code}_practical`}
-                >
-                  <InputNumber
-                    min={0}
-                    max={s.practicalFM}
-                    style={{ width: "100%" }}
-                  />
-                </Form.Item>
-              </Col>
-            </Row>
-          ))}
-
-          <Button type="primary" htmlType="submit" block>
-            Generate Result
-          </Button>
-        </Form>
-      </Card>
-
-      {/* MARKSHEET */}
-      {studentInfo && (
-        <Card bordered>
-          <div style={{ border: "3px solid black", padding: 6 }}>
-            <div style={{ border: "1.5px solid black", padding: 20 }}>
-              <Row>
-                <Col span={12}>
-                  <Text strong>Issue Date:</Text> {issueDate}
-                </Col>
-                <Col span={12} style={{ textAlign: "right" }}>
-                  <Text strong>No:</Text> {resultNo}
-                </Col>
-              </Row>
-
-              <Row justify="center" align="middle" style={{ marginTop: 20 }}>
-                <img
-                  src="/mbm-logo.png"
-                  alt="MBM University Logo"
-                  style={{ width: 60, marginRight: 12 }}
-                />
-                <Title level={2} style={{ margin: 0 }}>
-                  Mugneeram Bangur Memorial University, Jodhpur
-                </Title>
-              </Row>
-
-              <Text align="center" style={{ display: "block", fontWeight: "bold" }}>
-                MARKS STATEMENT
-              </Text>
-
-              <Text
-                align="center"
-                style={{ display: "block", fontWeight: "bold" }}
-              >
-                {studentInfo.course} {getOrdinal(studentInfo.semester)} Semester
-                Examination – {new Date().getFullYear()}
-              </Text>
-
-              <Divider />
-
-              <Table
-                dataSource={marks}
-                columns={columns}
-                pagination={false}
-                rowKey="code"
-                bordered
-              />
-
-              <Divider />
-
-              {/* ✅ RIGHT SIDE SUMMARY (ADDED LOGIC ONLY) */}
-              <Row>
-                <Col span={24} style={{ textAlign: "right" }}>
-                  <Text strong>Grand Total:</Text> {grandTotal}
-                  <br />
-                  <Text strong>Percentage:</Text> {percentage.toFixed(2)}%
-                  <br />
-                  <Text strong>Result:</Text>{" "}
-                  <span style={{ color: percentage >= 33 ? "green" : "red" }}>
-                    {percentage >= 33 ? "PASS" : "FAIL"}
-                  </span>
-                </Col>
-              </Row>
-            </div>
-          </div>
         </Card>
-      )}
-    </div>
+
+        {/* 🔷 Student Section */}
+        {semester && (
+          <Card
+            title={
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                  gap: 10,
+                }}
+              >
+                <span style={{ fontWeight: 600 }}>
+                  👨‍🎓 Eligible Students (Fee Paid)
+                </span>
+
+                <Button
+                  type="primary"
+                  size="middle"
+                  style={{
+                    borderRadius: 6,
+                    background: "#212529",
+                    border: "none",
+                  }}
+                  onClick={handlePublishResult}
+                >
+                  Publish Result
+                </Button>
+              </div>
+            }
+            style={{
+              borderRadius: 14,
+              background: "#ffffff",
+              border: "1px solid #e9ecef",
+            }}
+          >
+            {studentList.length === 0 ? (
+              <div style={{ textAlign: "center", padding: 40 }}>
+                <div style={{ fontSize: 18, color: "#aaa" }}>
+                  No students found for selected filters
+                </div>
+              </div>
+            ) : (
+              <List
+                itemLayout="horizontal"
+                dataSource={studentList}
+                renderItem={(item, index) => (
+                  <List.Item
+                    style={{
+                      borderRadius: 10,
+                      marginBottom: 10,
+                      padding: "12px 18px",
+                      background: "#f8f9fa",
+                      border: "1px solid #e9ecef",
+                    }}
+                    actions={[
+                      <div
+                        style={{
+                          display: "flex",
+                          gap: 8,
+                          flexWrap: "wrap",
+                        }}
+                      >
+                        <Button
+                          type="primary"
+                          size="small"
+                          style={{
+                            borderRadius: 6,
+                            background: "#343a40",
+                            border: "none",
+                          }}
+                          onClick={() => handleView(item)}
+                        >
+                          View
+                        </Button>
+
+                        <Button
+                          size="small"
+                          style={{ borderRadius: 6 }}
+                          onClick={() => handleDownload(item)}
+                        >
+                          Download
+                        </Button>
+                      </div>,
+                    ]}
+                  >
+                    <div style={{ wordBreak: "break-word" }}>
+                      <div
+                        style={{
+                          fontWeight: 600,
+                          fontSize: 15,
+                          color: "#333",
+                        }}
+                      >
+                        {index + 1}. {item.studentName}
+                      </div>
+                      <div style={{ fontSize: 12, color: "#777" }}>
+                        Registration No:{" "}
+                        {item.registrationNumber || "N/A"}
+                      </div>
+                    </div>
+                  </List.Item>
+                )}
+              />
+            )}
+          </Card>
+        )}
+      </div>
+    </Card>
   );
 };
 
-export default Marksheet;
+export default ResultProcessing;

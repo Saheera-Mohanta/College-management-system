@@ -122,8 +122,20 @@ export default function IdCardManagement() {
   };
 
   return (
-    <div style={{ padding: 24, display: "flex", justifyContent: "center" }}>
-      <Card title="Student ID Card Application" style={{ width: 500 }}>
+    <div
+        style={{
+        padding: 16,
+        display: "flex",
+        justifyContent: "center",
+      }}
+    >
+      <Card
+        title="Student ID Card Application"
+        style={{
+          width: "100%",
+          maxWidth: 500,
+        }}
+      >
         <Tabs defaultActiveKey="1">
           <TabPane tab="Apply for ID Card" key="1">
             <Form layout="vertical" form={form} onFinish={submitIdApplication}>

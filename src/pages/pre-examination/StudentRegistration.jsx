@@ -244,7 +244,13 @@ const CandidateRegistration = () => {
   return (
     <Card
       bordered={false}
-      style={{ maxWidth: 900, margin: "auto", borderRadius: 12 }}
+      style={{
+        width: "100%",
+        maxWidth: 900,
+        margin: "auto",
+        borderRadius: 12,
+        padding: "0 8px",
+      }}
       title={
         <Row justify="space-between" align="middle">
           <Col>
@@ -268,6 +274,7 @@ const CandidateRegistration = () => {
         onChange={setActiveTab}
         centered
         size="large"
+        tabPosition={window.innerWidth < 768 ? "top" : "top"}
       >
 
         {/* TAB 1: Candidate Registration */}
@@ -276,8 +283,8 @@ const CandidateRegistration = () => {
           tab={tabHeader(<FormOutlined />, "Candidate Registration", candidate ? "green" : "blue")}
         >
           <Divider orientation="left">Fetch Application</Divider>
-          <Row gutter={16}>
-            <Col span={16}>
+          <Row gutter={[16, 16]}>
+            <Col xs={24} sm={24} md={16}>
               <Input
                 placeholder="Enter Applicant ID (eg: APP2024001)"
                 value={searchId}
@@ -285,7 +292,7 @@ const CandidateRegistration = () => {
                 onPressEnter={() => fetchApplication(searchId)}
               />
             </Col>
-            <Col span={8}>
+            <Col xs={24} sm={24} md={8}>
               <Button
                 type="primary"
                 icon={<SearchOutlined />}
@@ -299,8 +306,8 @@ const CandidateRegistration = () => {
           <Divider orientation="left">Candidate Details</Divider>
           <Form form={form} layout="vertical" onFinish={onRegister}>
             {/* FULL FORM START */}
-            <Row gutter={16}>
-              <Col span={12}>
+            <Row gutter={[16, 16]}>
+              <Col xs={24} sm={24} md={12}>
                 <Form.Item label="Registration Type" name="type" rules={[{ required: true }]}>
                   <Select disabled>
                     <Select.Option value="Fresh">Fresh</Select.Option>
@@ -308,20 +315,20 @@ const CandidateRegistration = () => {
                   </Select>
                 </Form.Item>
               </Col>
-              <Col span={12}>
+              <Col xs={24} sm={24} md={12}>
                 <Form.Item label="Full Name" name="fullName" rules={[{ required: true }]}>
                   <Input disabled />
                 </Form.Item>
               </Col>
             </Row>
 
-            <Row gutter={16}>
-              <Col span={12}>
+            <Row gutter={[16, 16]}>
+              <Col xs={24} sm={24} md={12}>
                 <Form.Item label="Email" name="email" rules={[{ required: true }]}>
                   <Input disabled />
                 </Form.Item>
               </Col>
-              <Col span={12}>
+              <Col xs={24} sm={24} md={12}>
                 <Form.Item label="Mobile Number" name="mobile" rules={[{ required: true }]}>
                   <Input disabled />
                 </Form.Item>
@@ -329,38 +336,38 @@ const CandidateRegistration = () => {
             </Row>
 
             <Divider orientation="left">Academic & Course Details</Divider>
-            <Row gutter={16}>
-              <Col span={12}>
+            <Row gutter={[16, 16]}>
+              <Col xs={24} sm={24} md={12}>
                 <Form.Item label="Gender" name="gender"><Input disabled /></Form.Item>
               </Col>
-              <Col span={12}>
+              <Col xs={24} sm={24} md={12}>
                 <Form.Item label="Date of Birth" name="dob"><Input disabled /></Form.Item>
               </Col>
             </Row>
 
-            <Row gutter={16}>
-              <Col span={12}>
+            <Row gutter={[16, 16]}>
+              <Col xs={24} sm={24} md={12}>
                 <Form.Item label="Qualification" name="qualification"><Input disabled /></Form.Item>
               </Col>
-              <Col span={12}>
+              <Col xs={24} sm={24} md={12}>
                 <Form.Item label="Board / University" name="board"><Input disabled /></Form.Item>
               </Col>
             </Row>
 
-            <Row gutter={16}>
-              <Col span={12}>
+            <Row gutter={[16, 16]}>
+              <Col xs={24} sm={24} md={12}>
                 <Form.Item label="Year of Passing" name="year"><Input disabled /></Form.Item>
               </Col>
-              <Col span={12}>
+              <Col xs={24} sm={24} md={12}>
                 <Form.Item label="Marks / CGPA" name="marks"><Input disabled /></Form.Item>
               </Col>
             </Row>
 
-            <Row gutter={16}>
-              <Col span={12}>
+            <Row gutter={[16, 16]}>
+              <Col xs={24} sm={24} md={12}>
                 <Form.Item label="Course" name="course"><Input disabled /></Form.Item>
               </Col>
-              <Col span={12}>
+              <Col xs={24} sm={24} md={12}>
                 <Form.Item label="Branch" name="branch"><Input disabled /></Form.Item>
               </Col>
             </Row>
@@ -368,8 +375,8 @@ const CandidateRegistration = () => {
             <Form.Item label="Quota" name="quota"><Input disabled /></Form.Item>
 
             <Divider orientation="left">Semester & Subjects</Divider>
-            <Row gutter={16}>
-              <Col span={12}>
+            <Row gutter={[16, 16]}>
+              <Col xs={24} sm={24} md={12}>
                 <Form.Item label="Semester" name="semester" rules={[{ required: true, message: "Please select semester" }]}>
                   <Select placeholder="Select Semester" onChange={handleSemesterChange}>
                     {Object.keys(courseSemesterSubjects[form.getFieldValue("course")] || {}).map((sem) => (
@@ -378,7 +385,7 @@ const CandidateRegistration = () => {
                   </Select>
                 </Form.Item>
               </Col>
-              <Col span={12}>
+              <Col xs={24} sm={24} md={12}>
                 <Form.Item label="Core Subjects" name="subjects" rules={[{ required: true, message: "Please select subjects" }]}>
                   <Select mode="multiple" placeholder="Select Subjects" disabled={!semester}>
                     {subjects.map((sub) => <Select.Option key={sub} value={sub}>{sub}</Select.Option>)}
@@ -387,15 +394,15 @@ const CandidateRegistration = () => {
               </Col>
             </Row>
 
-            <Row gutter={16}>
-              <Col span={12}>
+            <Row gutter={[16, 16]}>
+              <Col xs={24} sm={24} md={12}>
                 <Form.Item label="Elective Papers" name="electives" rules={[{ required: true, message: "Select elective papers" }]}>
                   <Select mode="multiple" placeholder="Select Electives" disabled={!semester}>
                     {electives.map((el) => <Select.Option key={el} value={el}>{el}</Select.Option>)}
                   </Select>
                 </Form.Item>
               </Col>
-              <Col span={12}>
+              <Col xs={24} sm={24} md={12}>
                 <Form.Item label="Practical Papers" name="practicals" rules={[{ required: practicals.length > 0 }]}>
                   <Select mode="multiple" placeholder="Select Practicals" disabled={!semester || practicals.length === 0}>
                     {practicals.map((pr) => <Select.Option key={pr} value={pr}>{pr}</Select.Option>)}
@@ -419,7 +426,7 @@ const CandidateRegistration = () => {
             subTitle={`${candidate?.fullName} (${candidate?.appId})`}
             extra={
               enrollmentNo ? <Tag color="green" style={{ fontSize: 18 }}>{enrollmentNo}</Tag>
-              : <Button type="primary" onClick={generateEnrollment}>Generate Enrollment</Button>
+                : <Button type="primary" onClick={generateEnrollment}>Generate Enrollment</Button>
             }
           />
         </Tabs.TabPane>

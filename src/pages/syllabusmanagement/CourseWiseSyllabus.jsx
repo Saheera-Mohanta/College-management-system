@@ -110,17 +110,23 @@ export default function CourseWiseSyllabus() {
     setUploading(false);
     message.success("Syllabus uploaded successfully");
     form.resetFields();
-    setFileList([]);  
+    setFileList([]);
   };
 
   return (
     <Card
       title={<Title level={4}>Branch & Course-wise Syllabus Upload</Title>}
-      style={{ maxWidth: 800, margin: "20px auto", borderRadius: 10 }}
+      style={{
+        width: "100%",
+        maxWidth: 800,
+        margin: "20px auto",
+        borderRadius: 10,
+        padding: "0 10px",
+      }}
     >
       <Form form={form} layout="vertical" onFinish={handleSubmit}>
-        <Row gutter={16}>
-          <Col xs={24} sm={12}>
+        <Row gutter={[16, 16]}>
+          <Col xs={24} sm={24} md={12}>
             <Form.Item
               label="Branch"
               name="branch"
@@ -136,7 +142,7 @@ export default function CourseWiseSyllabus() {
             </Form.Item>
           </Col>
 
-          <Col xs={24} sm={12}>
+          <Col xs={24} sm={24} md={12}>
             <Form.Item
               label="Semester"
               name="semester"

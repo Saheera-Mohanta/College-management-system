@@ -156,11 +156,19 @@ export default function IdCardApproval() {
 
   return (
     <>
-      <Card title="ID Card Approval">
+      <Card
+        title="ID Card Approval"
+        style={{
+          width: "100%",
+          maxWidth: 1100,
+          margin: "0 auto",
+        }}
+      >
         <Table
           columns={columns}
           dataSource={applications}
           rowKey="appId"
+          scroll={{ x: 800 }}
         />
       </Card>
 
@@ -168,7 +176,7 @@ export default function IdCardApproval() {
       <Modal
         open={!!previewData}
         onCancel={() => setPreviewData(null)}
-        width={850}
+        width={window.innerWidth < 768 ? "95%" : 850}
         footer={[
           <Button
             key="download"
@@ -200,7 +208,8 @@ export default function IdCardApproval() {
             {/* ================= FRONT SIDE ================= */}
             <div
               style={{
-                width: 380,
+                width: "100%",
+                maxWidth: 380,
                 borderRadius: 15,
                 overflow: "hidden",
                 boxShadow: "0 8px 25px rgba(0,0,0,0.2)",
@@ -280,7 +289,8 @@ export default function IdCardApproval() {
             {/* ================= BACK SIDE ================= */}
             <div
               style={{
-                width: 380,
+                width: "100%",
+                maxWidth: 380,
                 borderRadius: 15,
                 overflow: "hidden",
                 boxShadow: "0 8px 25px rgba(0,0,0,0.2)",

@@ -119,11 +119,17 @@ export default function AdminSyllabusManager() {
     return (
         <Card
             title={<Title level={4}>Admin: View & Update Syllabus</Title>}
-            style={{ maxWidth: 900, margin: "20px auto", borderRadius: 10 }}
+            style={{
+                width: "100%",
+                maxWidth: 900,
+                margin: "20px auto",
+                borderRadius: 10,
+                padding: "0 10px",
+            }}
         >
             {/* Filters */}
-            <Row gutter={16} style={{ marginBottom: 20 }}>
-                <Col xs={24} sm={8}>
+            <Row gutter={[16, 16]} style={{ marginBottom: 20 }}>
+                <Col xs={24} sm={24} md={8}>
                     <Select
                         placeholder="Select Branch"
                         style={{ width: "100%" }}
@@ -134,7 +140,7 @@ export default function AdminSyllabusManager() {
                         {branches.map((b) => <Option key={b.id} value={b.id}>{b.name}</Option>)}
                     </Select>
                 </Col>
-                <Col xs={24} sm={8}>
+                <Col xs={24} sm={24} md={8}>
                     <Select
                         placeholder="Select Semester"
                         style={{ width: "100%" }}
@@ -146,7 +152,7 @@ export default function AdminSyllabusManager() {
                         {branch && semesters[branch].map((sem) => <Option key={sem} value={sem}>{sem}</Option>)}
                     </Select>
                 </Col>
-                <Col xs={24} sm={8}>
+                <Col xs={24} sm={24} md={8}>
                     <Select
                         placeholder="Select Course"
                         style={{ width: "100%" }}
@@ -165,25 +171,52 @@ export default function AdminSyllabusManager() {
                 <Empty description="No syllabus available" />
             ) : (
                 <List
-                    itemLayout="horizontal"
+                    itemLayout="vertical"
                     dataSource={filteredSyllabus}
                     renderItem={(item) => (
-                        <List.Item
-                            actions={[
-                                <Button type="link" onClick={() => handleView(item)}>View</Button>,
-                                <Button type="primary" onClick={() => setCurrentItem(item)}>Update</Button>,
-                                <Switch
-                                    checked={item.publish}
-                                    onChange={() => togglePublish(item)}
-                                    checkedChildren="Published"
-                                    unCheckedChildren="Unpublished"
-                                />
-                            ]}
-                        >
-                            <List.Item.Meta
-                                title={item.courseLabel}
-                                description={`${item.branch} | ${item.semester}`}
-                            />
+                        <List.Item>
+                            <Row
+                                style={{ width: "100%", alignItems: "center" }}
+                                gutter={[16, 16]}
+                            >
+                                {/* LEFT SIDE */}
+                                <Col xs={24} md={14}>
+                                    <div style={{ fontWeight: 600 }}>
+                                        {item.courseLabel}
+                                    </div>
+                                    <div style={{ color: "#888" }}>
+                                        {item.branch} | {item.semester}
+                                    </div>
+                                </Col>
+
+                                {/* RIGHT SIDE */}
+                                <Col
+                                    xs={24}
+                                    md={10}
+                                    style={{
+                                        display: "flex",
+                                        alignItems: "center",
+                                        justifyContent: "flex-end",
+                                        gap: "10px",
+                                        flexWrap: "wrap"
+                                    }}
+                                >
+                                    <Button type="link" onClick={() => handleView(item)}>
+                                        View
+                                    </Button>
+
+                                    <Button type="primary" onClick={() => setCurrentItem(item)}>
+                                        Update
+                                    </Button>
+
+                                    <Switch
+                                        checked={item.publish}
+                                        onChange={() => togglePublish(item)}
+                                        checkedChildren="Published"
+                                        unCheckedChildren="Unpublished"
+                                    />
+                                </Col>
+                            </Row>
                         </List.Item>
                     )}
                 />
@@ -193,19 +226,22 @@ export default function AdminSyllabusManager() {
             {/* Modal for Updating File */}
             <Modal
                 title={`Update Syllabus - ${currentItem?.courseLabel}`}
-                visible={!!currentItem}
+                open={!!currentItem}
+                centered
+                width={520}
+                style={{ top: 20 }}
+                bodyStyle={{ padding: "20px 16px" }}
                 onCancel={() => {
                     setCurrentItem(null);
                     setFileList([]);
                 }}
-                footer={null} // Remove default OK/Cancel
+                footer={null}
+            >  <Upload
+                beforeUpload={() => false} // prevent auto upload
+                onChange={handleFileChange}
+                fileList={fileList}
+                maxCount={1}
             >
-                <Upload
-                    beforeUpload={() => false} // prevent auto upload
-                    onChange={handleFileChange}
-                    fileList={fileList}
-                    maxCount={1}
-                >
                     <Button icon={<UploadOutlined />}>Select New File</Button>
                 </Upload>
 

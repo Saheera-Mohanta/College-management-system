@@ -30,170 +30,206 @@ const StudentPayment = () => {
   }, [navigate]);
 
   const generateRollNo = (app) => {
-    const year = new Date().getFullYear();
-    return `${app.course}-${year}-${app.email.slice(0, 4).toUpperCase()}`;
+    const year = new Date().getFullYear().toString().slice(-2);
+    const uniCode = "MBM";
+
+    // ✅ Course Code (first 2 letters only, cleaned)
+    const courseCode = app.course
+      ? app.course.replace(/[^a-zA-Z]/g, "").substring(0, 2).toUpperCase()
+      : "CR";
+
+    // ✅ Branch Code (take first letter of first 2 words)
+    const branchCode = app.branch
+      ? app.branch.trim().includes(" ")
+        ? app.branch
+          .trim()
+          .split(" ")
+          .map(word => word[0])
+          .join("")
+          .substring(0, 2)
+          .toUpperCase()
+        : app.branch.replace(/[^a-zA-Z]/g, "").substring(0, 2).toUpperCase()
+      : "BR";
+
+    const prefix = `${uniCode}${year}${courseCode}${branchCode}`;
+
+    const apps = JSON.parse(localStorage.getItem("applications")) || [];
+
+    // ✅ Get same group students
+    const sameGroup = apps.filter(
+      (a) => a.rollNo && a.rollNo.startsWith(prefix)
+    );
+
+    // ✅ Extract last number safely
+    const lastNumber = sameGroup
+      .map(a => parseInt(a.rollNo.slice(-4)))
+      .sort((a, b) => b - a)[0] || 0;
+
+    const nextNumber = (lastNumber + 1).toString().padStart(4, "0");
+
+    return `${prefix}${nextNumber}`;
   };
 
   const handlePayment = () => {
-  if (!txnId) {
-    message.error("Enter Transaction ID");
-    return;
-  }
+    if (!txnId) {
+      message.error("Enter Transaction ID");
+      return;
+    }
 
-  const apps = JSON.parse(localStorage.getItem("applications")) || [];
+    const apps = JSON.parse(localStorage.getItem("applications")) || [];
 
-  const updatedApps = apps.map((a) =>
-    a.email === student.email
-      ? {
+    const updatedApps = apps.map((a) =>
+      a.email === student.email
+        ? {
           ...a,
           paymentStatus: "Paid",
           transactionId: txnId,
           rollNo: generateRollNo(a),
           paidAt: new Date().toISOString(), // 🔹 payment time
         }
-      : a
-  );
+        : a
+    );
 
-  // ✅ Save updated student data
-  localStorage.setItem("applications", JSON.stringify(updatedApps));
+    // ✅ Save updated student data
+    localStorage.setItem("applications", JSON.stringify(updatedApps));
 
-  // ===============================
-  // ✅ SAVE PAYMENT LOG SEPARATELY
-  // ===============================
-  const paymentLogs = JSON.parse(localStorage.getItem("paymentLogs")) || [];
+    // ===============================
+    // ✅ SAVE PAYMENT LOG SEPARATELY
+    // ===============================
+    const paymentLogs = JSON.parse(localStorage.getItem("paymentLogs")) || [];
 
-  const newPayment = {
-    email: student.email,
-    name: student.fullName,
-    course: student.course,
-    amount: 25000,
-    transactionId: txnId,
-    status: "Paid",
-    paidAt: new Date().toLocaleString(),
-    adminConfirmed: false, // 🔹 admin later confirm karega
+    const newPayment = {
+      email: student.email,
+      name: student.fullName,
+      course: student.course,
+      amount: 25000,
+      transactionId: txnId,
+      status: "Paid",
+      paidAt: new Date().toLocaleString(),
+      adminConfirmed: false, // 🔹 admin later confirm karega
+    };
+
+    paymentLogs.push(newPayment);
+    localStorage.setItem("paymentLogs", JSON.stringify(paymentLogs));
+
+    // 🔹 Update UI
+    setStudent(updatedApps.find((a) => a.email === student.email));
+    message.success("Payment Successful 🎉 Waiting for admin confirmation");
   };
 
-  paymentLogs.push(newPayment);
-  localStorage.setItem("paymentLogs", JSON.stringify(paymentLogs));
+  const downloadAcknowledgement = () => {
+    if (!student) {
+      message.error("Student data not available");
+      return;
+    }
 
-  // 🔹 Update UI
-  setStudent(updatedApps.find((a) => a.email === student.email));
-  message.success("Payment Successful 🎉 Waiting for admin confirmation");
-};
+    const doc = new jsPDF("p", "mm", "a4");
 
-const downloadAcknowledgement = () => {
-  if (!student) {
-    message.error("Student data not available");
-    return;
-  }
+    // 🏫 UNIVERSITY HEADER
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(18);
+    doc.text("M.B.M. UNIVERSITY", 105, 20, { align: "center" });
 
-  const doc = new jsPDF("p", "mm", "a4");
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(11);
+    doc.text(
+      "Mugneeram Bangur Memorial University\nAir Force Area, Ratanada, Jodhpur - 342011, Rajasthan, India\nPhone: +91-94142-84352 | Email: admissions@mbm.ac.in",
+      105,
+      28,
+      { align: "center" }
+    );
 
-  // 🏫 UNIVERSITY HEADER
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(18);
-  doc.text("M.B.M. UNIVERSITY", 105, 20, { align: "center" });
+    doc.setLineWidth(0.8);
+    doc.line(15, 45, 195, 45);
 
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(11);
-  doc.text(
-    "Mugneeram Bangur Memorial University\nAir Force Area, Ratanada, Jodhpur - 342011, Rajasthan, India\nPhone: +91-94142-84352 | Email: admissions@mbm.ac.in",
-    105,
-    28,
-    { align: "center" }
-  );
+    // 📄 TITLE
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(14);
+    doc.text("ADMISSION FEE PAYMENT ACKNOWLEDGEMENT SLIP", 105, 55, {
+      align: "center",
+    });
 
-  doc.setLineWidth(0.8);
-  doc.line(15, 45, 195, 45);
+    doc.setLineWidth(0.5);
+    doc.line(40, 58, 170, 58);
 
-  // 📄 TITLE
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(14);
-  doc.text("ADMISSION FEE PAYMENT ACKNOWLEDGEMENT SLIP", 105, 55, {
-    align: "center",
-  });
+    // 👤 STUDENT DETAILS
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(12);
 
-  doc.setLineWidth(0.5);
-  doc.line(40, 58, 170, 58);
+    let y = 70;
+    const labelX = 30;
+    const valueX = 95;
 
-  // 👤 STUDENT DETAILS
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(12);
+    doc.text("Student Full Name :", labelX, y);
+    doc.text(student.fullName, valueX, y);
 
-  let y = 70;
-  const labelX = 30;
-  const valueX = 95;
+    y += 10;
+    doc.text("Father’s Name :", labelX, y);
+    doc.text(student.fatherName || "—", valueX, y);
 
-  doc.text("Student Full Name :", labelX, y);
-  doc.text(student.fullName, valueX, y);
+    y += 10;
+    doc.text("Course :", labelX, y);
+    doc.text(student.course, valueX, y);
 
-  y += 10;
-  doc.text("Father’s Name :", labelX, y);
-  doc.text(student.fatherName || "—", valueX, y);
+    y += 10;
+    doc.text("Branch :", labelX, y);
+    doc.text(student.branch || "—", valueX, y);
 
-  y += 10;
-  doc.text("Course :", labelX, y);
-  doc.text(student.course, valueX, y);
+    y += 10;
+    doc.text("Roll No :", labelX, y);
+    doc.text(student.rollNo, valueX, y);
 
-  y += 10;
-  doc.text("Branch :", labelX, y);
-  doc.text(student.branch || "—", valueX, y);
+    y += 10;
+    doc.text("Session :", labelX, y);
+    doc.text(`${student.sessionStart} - ${student.sessionEnd}`, valueX, y);
 
-  y += 10;
-  doc.text("Roll No :", labelX, y);
-  doc.text(student.rollNo, valueX, y);
+    // 💰 PAYMENT SECTION
+    y += 15;
+    doc.setFont("helvetica", "bold");
+    doc.text("Payment Details", labelX, y);
+    doc.setLineWidth(0.3);
+    doc.line(labelX, y + 2, 170, y + 2);
 
-  y += 10;
-  doc.text("Session :", labelX, y);
-  doc.text(`${student.sessionStart} - ${student.sessionEnd}`, valueX, y);
+    doc.setFont("helvetica", "normal");
+    y += 12;
 
-  // 💰 PAYMENT SECTION
-  y += 15;
-  doc.setFont("helvetica", "bold");
-  doc.text("Payment Details", labelX, y);
-  doc.setLineWidth(0.3);
-  doc.line(labelX, y + 2, 170, y + 2);
+    doc.text("Transaction ID :", labelX, y);
+    doc.text(student.transactionId, valueX, y);
 
-  doc.setFont("helvetica", "normal");
-  y += 12;
+    y += 10;
+    doc.text("Amount Paid :", labelX, y);
+    doc.text("₹ 25,000 /-", valueX, y);
 
-  doc.text("Transaction ID :", labelX, y);
-  doc.text(student.transactionId, valueX, y);
+    y += 10;
+    doc.text("Payment Date :", labelX, y);
+    doc.text(new Date(student.paidAt).toLocaleString(), valueX, y);
 
-  y += 10;
-  doc.text("Amount Paid :", labelX, y);
-  doc.text("₹ 25,000 /-", valueX, y);
+    y += 10;
+    doc.text("Status :", labelX, y);
+    doc.text("PAID (Pending Admin Confirmation)", valueX, y);
 
-  y += 10;
-  doc.text("Payment Date :", labelX, y);
-  doc.text(new Date(student.paidAt).toLocaleString(), valueX, y);
+    // 📌 FOOTER NOTE
+    y += 20;
+    doc.setFontSize(11);
+    doc.text(
+      "This is a system generated acknowledgement slip.\nFinal admission confirmation will be done by the university administration.",
+      105,
+      y,
+      { align: "center" }
+    );
 
-  y += 10;
-  doc.text("Status :", labelX, y);
-  doc.text("PAID (Pending Admin Confirmation)", valueX, y);
+    // ✍️ SIGNATURE LINES
+    y += 28;
+    doc.line(30, y, 80, y);
+    doc.line(120, y, 170, y);
 
-  // 📌 FOOTER NOTE
-  y += 20;
-  doc.setFontSize(11);
-  doc.text(
-    "This is a system generated acknowledgement slip.\nFinal admission confirmation will be done by the university administration.",
-    105,
-    y,
-    { align: "center" }
-  );
+    doc.text("Student Signature", 35, y + 6);
+    doc.text("Authorized Signatory", 125, y + 6);
 
-  // ✍️ SIGNATURE LINES
-  y += 28;
-  doc.line(30, y, 80, y);
-  doc.line(120, y, 170, y);
+    // 🔖 SAVE PDF
+    doc.save(`MBM_UNI_Acknowledgement_${student.rollNo}.pdf`);
+  };
 
-  doc.text("Student Signature", 35, y + 6);
-  doc.text("Authorized Signatory", 125, y + 6);
-
-  // 🔖 SAVE PDF
-  doc.save(`MBM_UNI_Acknowledgement_${student.rollNo}.pdf`);
-};
-  
 
 
 
@@ -209,7 +245,7 @@ const downloadAcknowledgement = () => {
           display: "flex",
           justifyContent: "center",
           alignItems: "center",
-          background: "#f0f2f5",
+          background: "#0B2231",
           padding: 16,
         }}
       >
@@ -256,52 +292,52 @@ const downloadAcknowledgement = () => {
   }
 
   // 🔹 Case 2: Payment done
- // 🔹 Case 2: Payment done
-if (student.paymentStatus === "Paid") {
-  return (
-    <div
-      style={{
-        minHeight: "100vh",
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-        background: "#f0f2f5",
-        padding: 16,
-      }}
-    >
-      <Card
-        title="Payment Status"
+  // 🔹 Case 2: Payment done
+  if (student.paymentStatus === "Paid") {
+    return (
+      <div
         style={{
-          width: 450,
-          borderRadius: 12,
-          boxShadow: "0 8px 24px rgba(0,0,0,0.15)",
+          minHeight: "100vh",
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          background: "#0B2231",
+          padding: 16,
         }}
       >
-        <h3 style={{ color: "#52c41a" }}>🎉 Payment Successful</h3>
-
-        <p><b>Name:</b> {student.fullName}</p>
-        <p><b>Roll No:</b> {student.rollNo}</p>
-        <p><b>Transaction ID:</b> {student.transactionId}</p>
-
-
-        <Button
-          type="primary"
-          style={{ marginTop: 16, width: "100%" }}
-          onClick={downloadAcknowledgement}
+        <Card
+          title="Payment Status"
+          style={{
+            width: 450,
+            borderRadius: 12,
+            boxShadow: "0 8px 24px rgba(0,0,0,0.15)",
+          }}
         >
-          📄 Download Payment Acknowledgement
-        </Button>
+          <h3 style={{ color: "#52c41a" }}>🎉 Payment Successful</h3>
 
-        <Button
-          style={{ marginTop: 10, width: "100%" }}
-          onClick={() => navigate("/student/dashboard")}
-        >
-          Back to Dashboard
-        </Button>
-      </Card>
-    </div>
-  );
-}
+          <p><b>Name:</b> {student.fullName}</p>
+          <p><b>Roll No:</b> {student.rollNo}</p>
+          <p><b>Transaction ID:</b> {student.transactionId}</p>
+
+
+          <Button
+            type="primary"
+            style={{ marginTop: 16, width: "100%" }}
+            onClick={downloadAcknowledgement}
+          >
+            📄 Download Payment Acknowledgement
+          </Button>
+
+          <Button
+            style={{ marginTop: 10, width: "100%" }}
+            onClick={() => navigate("/student/dashboard")}
+          >
+            Back to Dashboard
+          </Button>
+        </Card>
+      </div>
+    );
+  }
 
 
   // 🔹 Case 3: Payment enabled but not yet paid
@@ -312,7 +348,7 @@ if (student.paymentStatus === "Paid") {
         display: "flex",
         justifyContent: "center",
         alignItems: "center",
-        background: "#f0f2f5",
+        background: "#0B2231",
         padding: 16,
       }}
     >

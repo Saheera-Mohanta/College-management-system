@@ -19,11 +19,11 @@ export default function SyllabusDownload() {
 
   const semesters = {
     BTech: [
-      "Semester 1","Semester 2","Semester 3","Semester 4",
-      "Semester 5","Semester 6","Semester 7","Semester 8"
+      "Semester 1", "Semester 2", "Semester 3", "Semester 4",
+      "Semester 5", "Semester 6", "Semester 7", "Semester 8"
     ],
-    Bsc: ["Semester 1","Semester 2","Semester 3","Semester 4"],
-    Mba: ["Semester 1","Semester 2","Semester 3","Semester 4"],
+    Bsc: ["Semester 1", "Semester 2", "Semester 3", "Semester 4"],
+    Mba: ["Semester 1", "Semester 2", "Semester 3", "Semester 4"],
   };
 
   const coursesByBranch = {
@@ -75,12 +75,18 @@ export default function SyllabusDownload() {
   return (
     <Card
       title={<Title level={4} style={{ margin: 0 }}>Download Syllabus</Title>}
-      style={{ maxWidth: 900, margin: "20px auto", borderRadius: 10 }}
+      style={{
+        width: "100%",
+        maxWidth: 900,
+        margin: "20px auto",
+        borderRadius: 10,
+        padding: "0 10px",
+      }}
     >
       {/* Filters */}
-      <Row gutter={16} style={{ marginBottom: 20 }}>
+      <Row gutter={[16, 16]} style={{ marginBottom: 20 }}>
         {/* Branch */}
-        <Col xs={24} sm={8}>
+        <Col xs={24} sm={12} md={8}>
           <Select
             placeholder="Select Branch"
             style={{ width: "100%" }}
@@ -99,7 +105,7 @@ export default function SyllabusDownload() {
         </Col>
 
         {/* Semester */}
-        <Col xs={24} sm={8}>
+        <Col xs={24} sm={12} md={8}>
           <Select
             placeholder="Select Semester"
             style={{ width: "100%" }}
@@ -118,7 +124,7 @@ export default function SyllabusDownload() {
         </Col>
 
         {/* Course */}
-        <Col xs={24} sm={8}>
+        <Col xs={24} sm={12} md={8}>
           <Select
             placeholder="Select Course"
             style={{ width: "100%" }}

@@ -24,6 +24,7 @@ export default function StudentDashboard() {
   const applications = JSON.parse(localStorage.getItem("applications")) || [];
   const examControls = JSON.parse(localStorage.getItem("examControls")) || [];
   const examForms = JSON.parse(localStorage.getItem("examForms")) || [];
+  const publishedResults = JSON.parse(localStorage.getItem("publishedResults")) || [];
 
   const student = applications.find((a) => a.email === currentUser?.email);
 
@@ -41,6 +42,15 @@ export default function StudentDashboard() {
   const studentSemester = student.semester;
 
   const studentForm = examForms.find((f) => f.appId === student.appId);
+
+  const studentResult = publishedResults.find((r) => {
+    return (
+      normalize(r.course) === normalize(student.course) &&
+      normalize(r.branch) === normalize(student.branch) &&
+      normalize(r.semester) === normalize(student.semester)
+    );
+  });
+
   const examControl = examControls.find(
     (e) =>
       normalize(e.course) === normalize(student.course) &&
@@ -150,7 +160,7 @@ export default function StudentDashboard() {
         <Row justify="center" style={{ marginTop: 32 }}>
           <Col xs={24} md={12} lg={10}>
             <Card style={{ borderRadius: 16 }}>
-              <Title level={4}>Notices & Exam Form</Title>
+              <Title level={4}>Notices </Title>
               <Text>Please stay updated with university notifications.</Text>
 
               {/* Exam control not created */}
@@ -237,6 +247,27 @@ export default function StudentDashboard() {
                     style={{ marginTop: 16 }}
                   />
                 )}
+
+              {/* ================= RESULT PUBLISHED ================= */}
+              {studentResult && (
+                <Alert
+                  type="success"
+                  showIcon
+                  banner
+                  message="🎉 Semester Result Published"
+                  description={
+                    <>
+                      <Text strong>Your semester result has been published.</Text>
+                      <br />
+                      <Link to="/student/marks">
+                        👉 Click here to view your result
+                      </Link>
+                    </>
+                  }
+                  style={{ marginTop: 16 }}
+                />
+              )}
+
             </Card>
           </Col>
         </Row>

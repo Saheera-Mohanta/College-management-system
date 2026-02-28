@@ -27,7 +27,7 @@ import StudentPaymentPage from "./pages/hostel/StudentPaymentPage";
 import MessManagement from "./pages/hostel/MessManagement";
 import BillingRefundManagement from "./pages/hostel/BillingRefundManagement";
 import OverduePaymentNotification from "./pages/hostel/OverduePaymentNotification";
-import StudentRegistration from "./pages/pre-examination/StudentRegistration";
+import Registration from "./pages/pre-examination/RegistrationFormApproval";
 import ExamFormApproval from "./pages/pre-examination/ExamFormApproval";
 import AddSubject from "./pages/course/AddSubject";
 import AdminExamPayments from "./pages/pre-examination/AdminExamPayments";
@@ -67,12 +67,14 @@ import BarcodeLabel from "./pages/postexamination/BarcodeLabel";
 import PacketPreparation from "./pages/postexamination/PacketPreparation";
 import StudentScriptMapping from "./pages/postexamination/StudentScriptMapping";
 import ResultProcessing from "./pages/resultprocessing/ResultProcessing";
+import TRSheet from "./pages/resultprocessing/TRSheet";
+import MarkSheet from "./pages/resultprocessing/MarkSheet";
 
 
 /* LAYOUT & ROUTES */
 import AppLayout from "./components/layout/AppLayout";
 import ProtectedRoute from "./routes/ProtectedRoute";
-import ExamForm from "./pages/pre-examination/ExamForm"; // ✅ default
+import ExamForm from "./pages/pre-examination/ExamForm"; 
 
 
 
@@ -137,7 +139,7 @@ function App() {
           <Route path="/student/mess-management" element={<MessManagement />} />
           <Route path="/student/billing-refund" element={<BillingRefundManagement />} />
           <Route path="/student/duepayment" element={<OverduePaymentNotification />} />
-          <Route path="/admin/studentreg" element={<StudentRegistration />} />
+          <Route path="/admin/studentreg" element={<Registration />} />
           <Route path="/admin/examformapproval" element={<ExamFormApproval />} />
           <Route path="/admin/addsubject" element={<AddSubject />} />
           <Route path="/admin/exampayments" element={<AdminExamPayments />} />
@@ -171,6 +173,9 @@ function App() {
           <Route path="/teacher/barcodelabel" element={<BarcodeLabel />} />
           <Route path="/teacher/packetpreparation" element={<PacketPreparation />} />
           <Route path="/teacher/result-processing" element={<ResultProcessing />}/>
+          <Route path="/teacher/tr-sheet" element={<TRSheet />} />
+          <Route path="/teacher/marksheet" element={<MarkSheet />} />
+
 
 
 

@@ -340,7 +340,7 @@ export default function AppLayout({ theme, setTheme }) {
                   icon={<TeamOutlined />}
                   onClick={() => navigate("/admin/studentreg")}
                 >
-                  Student Registration
+                  Registration Form Approval
                 </Menu.Item>
 
                 <Menu.Item
@@ -403,7 +403,7 @@ export default function AppLayout({ theme, setTheme }) {
               {/* =====  Post-Examination===== */}
 
               <Menu.SubMenu
-                key="idcard-admin"
+                key="post-exam-admin"
                 icon={<IdcardOutlined />}
                 title=" Post-Examination"
               >
@@ -538,13 +538,20 @@ export default function AppLayout({ theme, setTheme }) {
                   Post Exam Dashboard
                 </Menu.Item>
               </Menu.SubMenu>
-              
-              {/* ===== Result Processing ===== */} 
+
+              {/* ===== Result Processing ===== */}
               <Menu.SubMenu
                 key="teacher-result-processing"
-                icon={< AuditOutlined/>}
+                icon={< AuditOutlined />}
                 title="Result Processing"
               >
+                <Menu.Item
+                  key="/teacher/tr-sheet"
+                  icon={<FileDoneOutlined />}
+                  onClick={() => navigate("/teacher/tr-sheet")}
+                >
+                  TR Sheet
+                </Menu.Item>
                 <Menu.Item
                   key="/teacher/result-processing"
                   icon={<CalculatorOutlined />}
