@@ -1,198 +1,279 @@
 import React, { useEffect, useState } from "react";
-import { Card, Table, Button, Select, Tag, InputNumber, message } from "antd";
+import {
+  Card,
+  Select,
+  Button,
+  Table,
+  Tag,
+  Typography,
+  Row,
+  Col,
+  message,
+  Input,
+  Badge,
+  Divider,
+} from "antd";
+import {
+  ArrowLeftOutlined,
+  LockOutlined,
+  SearchOutlined,
+} from "@ant-design/icons";
+import { useNavigate } from "react-router-dom";
 
 const { Option } = Select;
+const { Title, Text } = Typography;
 
 const PacketPreparation = () => {
-  const role = localStorage.getItem("role"); // admin | teacher
+  const navigate = useNavigate();
 
-  const [courses, setCourses] = useState([]);
-  const [branches, setBranches] = useState([]);
-  const [semesters, setSemesters] = useState([]);
-  const [subjects, setSubjects] = useState([]);
+  const [mappings, setMappings] = useState([]);
+  const [filtered, setFiltered] = useState([]);
 
   const [course, setCourse] = useState("");
   const [branch, setBranch] = useState("");
   const [semester, setSemester] = useState("");
   const [subject, setSubject] = useState("");
 
-  const [scripts, setScripts] = useState([]);
-  const [packetSize, setPacketSize] = useState(10);
-  const [packets, setPackets] = useState([]);
-  const [locked, setLocked] = useState(false);
+  const [examiner, setExaminer] = useState("");
+  const [examiners, setExaminers] = useState([]);
 
-  /* 🔽 Load Courses from Script Coding */
+  const [copyCount, setCopyCount] = useState(0);
+
+  const [packets, setPackets] = useState([]);
+  const [searched, setSearched] = useState(false);
+  const [packetCode, setPacketCode] = useState("");
+
+  /* ================= LOAD DATA ================= */
   useEffect(() => {
-    const codingData = JSON.parse(localStorage.getItem("answerScriptCoding")) || {};
-    const keys = Object.keys(codingData).filter(k => codingData[k].locked);
-    setCourses([...new Set(keys.map(k => k.split("|")[0]))]);
+    setMappings(
+      JSON.parse(localStorage.getItem("studentScriptMappings")) || [],
+    );
+    setPackets(JSON.parse(localStorage.getItem("examinerPackets")) || []);
+    setExaminers(JSON.parse(localStorage.getItem("examinerList")) || []);
   }, []);
 
-  /* 🔽 Cascading Filters */
-  useEffect(() => {
-    const data = JSON.parse(localStorage.getItem("answerScriptCoding")) || {};
-    const keys = Object.keys(data).filter(k => k.startsWith(course + "|"));
-    setBranches([...new Set(keys.map(k => k.split("|")[1]))]);
-  }, [course]);
+  /* ================= UNIQUE DROPDOWNS ================= */
+  const uniq = (key) => [...new Set(mappings.map((m) => m[key]))];
 
-  useEffect(() => {
-    const data = JSON.parse(localStorage.getItem("answerScriptCoding")) || {};
-    const keys = Object.keys(data).filter(k => k.startsWith(`${course}|${branch}|`));
-    setSemesters([...new Set(keys.map(k => k.split("|")[2]))]);
-  }, [course, branch]);
+  /* ================= SEARCH ================= */
+  const applyFilter = () => {
+    if (!course || !branch || !semester || !subject) {
+      message.error("Please select all filters");
+      return;
+    }
 
-  useEffect(() => {
-    const data = JSON.parse(localStorage.getItem("answerScriptCoding")) || {};
-    const keys = Object.keys(data).filter(k =>
-      k.startsWith(`${course}|${branch}|${semester}|`)
+    const data = mappings.filter(
+      (m) =>
+        m.course === course &&
+        m.branch === branch &&
+        m.semester === semester &&
+        m.subject === subject,
     );
-    setSubjects([...new Set(keys.map(k => k.split("|")[3]))]);
-  }, [course, branch, semester]);
 
-  /* 🔽 Load Scripts */
-  useEffect(() => {
-    if (!course || !branch || !semester || !subject) return;
-
-    const key = `${course}|${branch}|${semester}|${subject}`;
-    const codingData = JSON.parse(localStorage.getItem("answerScriptCoding")) || {};
-    const record = codingData[key];
-
-    if (!record || !record.locked) {
-      setScripts([]);
-      return;
-    }
-
-    setScripts(record.scripts);
-    setPackets([]);
-    setLocked(false);
-  }, [course, branch, semester, subject]);
-
-  /* 🔹 Create Packets */
-  const generatePackets = () => {
-    if (!packetSize || packetSize <= 0) {
-      message.error("Invalid packet size");
-      return;
-    }
-
-    const result = [];
-    let count = 1;
-
-    for (let i = 0; i < scripts.length; i += packetSize) {
-      result.push({
-        packetId: `PKT-${String(count).padStart(2, "0")}`,
-        scripts: scripts.slice(i, i + packetSize).map(s => s.scriptCode),
-        status: "READY"
-      });
-      count++;
-    }
-
-    setPackets(result);
-    message.success("Packets generated");
+    setFiltered(data);
+    setSearched(true);
   };
 
-  /* 🔒 Lock Packets */
-  const lockPackets = () => {
-    const key = `${course}|${branch}|${semester}|${subject}`;
-    const data = JSON.parse(localStorage.getItem("answerScriptPackets")) || {};
+  /* ================= PACKET CODE ================= */
+  const generatePacketCode = () => {
+    const count = packets.length + 1;
+    return `PKT-${course}-${branch}-${semester}-${subject}-${String(
+      count,
+    ).padStart(4, "0")}`;
+  };
 
-    data[key] = {
-      locked: true,
-      packets
+  /* ================= CREATE PACKET ================= */
+  const createPacket = () => {
+    const trimmedExaminer = examiner.trim();
+
+    if (!trimmedExaminer || !copyCount) {
+      message.error("Examiner & copy count required");
+      return;
+    }
+
+    if (filtered.length === 0) {
+      message.error("No scripts found");
+      return;
+    }
+
+    if (copyCount > filtered.length) {
+      message.error("Copy count exceeds available scripts");
+      return;
+    }
+
+    /* 🔹 AUTO SAVE EXAMINER */
+    if (!examiners.includes(trimmedExaminer)) {
+      const updatedExaminers = [...examiners, trimmedExaminer];
+      setExaminers(updatedExaminers);
+      localStorage.setItem("examinerList", JSON.stringify(updatedExaminers));
+    }
+
+    const code = generatePacketCode();
+    setPacketCode(code);
+
+    const packet = {
+      packetCode: code,
+      examiner: trimmedExaminer,
+      course,
+      branch,
+      semester,
+      subject,
+      copiesAssigned: copyCount,
+      scripts: filtered.slice(0, copyCount),
+      status: "LOCKED",
+      createdOn: new Date().toLocaleString(),
     };
 
-    localStorage.setItem("answerScriptPackets", JSON.stringify(data));
-    setLocked(true);
-    message.success("Packets locked. Ready for examiner assignment.");
+    const updatedPackets = [...packets, packet];
+    setPackets(updatedPackets);
+    localStorage.setItem("examinerPackets", JSON.stringify(updatedPackets));
+
+    message.success("Packet created & locked successfully");
   };
 
+  /* ================= TABLE ================= */
   const columns = [
-    { title: "Packet ID", dataIndex: "packetId" },
+    { title: "Roll No", dataIndex: "rollNo" },
+    { title: "Student Name", dataIndex: "studentName" },
     {
-      title: "No. of Scripts",
-      render: (_, r) => r.scripts.length
+      title: "Script Code",
+      dataIndex: "scriptCode",
+      render: (v) => <Tag color="blue">{v}</Tag>,
     },
-    {
-      title: "Scripts",
-      render: (_, r) => r.scripts.join(", ")
-    },
-    {
-      title: "Status",
-      render: (_, r) => <Tag color="blue">{r.status}</Tag>
-    }
   ];
 
-  return (
-    <Card>
-      <h3>Packet Preparation</h3>
-
-      {/* Filters */}
-      <div className="row g-2 mb-3">
-        <div className="col-md-3">
-          <Select value={course} placeholder="Course" style={{ width: "100%" }}
-            onChange={v => { setCourse(v); setBranch(""); setSemester(""); setSubject(""); }}>
-            {courses.map(c => <Option key={c}>{c}</Option>)}
-          </Select>
-        </div>
-
-        <div className="col-md-3">
-          <Select value={branch} placeholder="Branch" style={{ width: "100%" }}
-            disabled={!course}
-            onChange={v => { setBranch(v); setSemester(""); setSubject(""); }}>
-            {branches.map(b => <Option key={b}>{b}</Option>)}
-          </Select>
-        </div>
-
-        <div className="col-md-2">
-          <Select value={semester} placeholder="Semester" style={{ width: "100%" }}
-            disabled={!branch}
-            onChange={v => { setSemester(v); setSubject(""); }}>
-            {semesters.map(s => <Option key={s}>{s}</Option>)}
-          </Select>
-        </div>
-
-        <div className="col-md-4">
-          <Select value={subject} placeholder="Subject" style={{ width: "100%" }}
-            disabled={!semester}
-            onChange={v => setSubject(v)}>
-            {subjects.map(s => <Option key={s}>{s}</Option>)}
-          </Select>
-        </div>
-      </div>
-
-      {/* Packet Size */}
-      {scripts.length > 0 && (
-        <div style={{ marginBottom: 12 }}>
-          Packet Size:&nbsp;
-          <InputNumber min={1} value={packetSize} onChange={setPacketSize} />
-          <Button type="primary" style={{ marginLeft: 8 }} onClick={generatePackets}>
-            Generate Packets
+ return (
+  <Card bordered={false}>
+    {/* HEADER */}
+    <Row
+      justify="space-between"
+      align="middle"
+      gutter={[8, 8]}
+      style={{ flexWrap: "wrap" }}
+    >
+      <Title level={3}>📦 Packet Preparation (Examiner-wise)</Title>
+      <Row gutter={8}>
+        <Col>
+          <Button onClick={() => navigate("/teacher/view-packets")}>
+            View Packets
           </Button>
-        </div>
-      )}
+        </Col>
+        <Col>
+          <Button icon={<ArrowLeftOutlined />} onClick={() => navigate(-1)}>
+            Back
+          </Button>
+        </Col>
+      </Row>
+    </Row>
 
-      {/* Packet Table */}
+    <Divider />
+
+    {/* FILTERS */}
+    <Row gutter={[12, 12]}>
+      <Col xs={24} sm={12} md={6}>
+        <Select placeholder="Course" onChange={setCourse} style={{ width: "100%" }}>
+          {uniq("course").map((v) => (
+            <Option key={v}>{v}</Option>
+          ))}
+        </Select>
+      </Col>
+
+      <Col xs={24} sm={12} md={6}>
+        <Select placeholder="Branch" onChange={setBranch} style={{ width: "100%" }}>
+          {uniq("branch").map((v) => (
+            <Option key={v}>{v}</Option>
+          ))}
+        </Select>
+      </Col>
+
+      <Col xs={24} sm={12} md={6}>
+        <Select placeholder="Semester" onChange={setSemester} style={{ width: "100%" }}>
+          {uniq("semester").map((v) => (
+            <Option key={v}>{v}</Option>
+          ))}
+        </Select>
+      </Col>
+
+      <Col xs={24} sm={12} md={6}>
+        <Select placeholder="Subject" onChange={setSubject} style={{ width: "100%" }}>
+          {uniq("subject").map((v) => (
+            <Option key={v}>{v}</Option>
+          ))}
+        </Select>
+      </Col>
+    </Row>
+
+    <Button
+      type="primary"
+      icon={<SearchOutlined />}
+      onClick={applyFilter}
+      block
+      style={{ marginTop: 16 }}
+    >
+      Search Scripts
+    </Button>
+
+    <Divider />
+
+    {/* EXAMINER INPUT */}
+    <Row gutter={[12, 12]} style={{ marginTop: 16 }}>
+      <Col xs={24} sm={12} md={6}>
+        <Input
+          placeholder="Enter Examiner Name"
+          value={examiner}
+          onChange={(e) => setExaminer(e.target.value)}
+        />
+      </Col>
+
+      <Col xs={24} sm={12} md={6}>
+        <Input
+          placeholder="No. of Copies"
+          type="number"
+          min={1}
+          value={copyCount}
+          onChange={(e) => setCopyCount(Number(e.target.value))}
+        />
+      </Col>
+    </Row>
+
+    {/* CREATE BUTTON */}
+    <Button
+      type="primary"
+      icon={<LockOutlined />}
+      onClick={createPacket}
+      block
+      style={{ width: 250, marginTop: 20 }}
+    >
+      Create & Lock Packet
+    </Button>
+
+    {/* PACKET INFO */}
+    {packetCode && (
+      <Badge.Ribbon text="PACKET CREATED" color="green">
+        <Card style={{ marginTop: 20 }}>
+          <Text strong>Packet Code:</Text> {packetCode}
+          <br />
+          <Text strong>Examiner:</Text> {examiner}
+          <br />
+          <Text strong>Copies Assigned:</Text> {copyCount}
+        </Card>
+      </Badge.Ribbon>
+    )}
+
+    {/* TABLE */}
+    {searched && (
       <Table
         columns={columns}
-        dataSource={packets}
-        rowKey="packetId"
-        bordered
+        dataSource={filtered}
+        rowKey="scriptCode"
+        scroll={{ x: "max-content" }}
         pagination={false}
+        rowClassName={(_, i) => (i < copyCount ? "highlight-row" : "")}
+        style={{ marginTop: 24 }}
       />
-
-      {/* Lock */}
-      {packets.length > 0 && (
-        <Button
-          type="primary"
-          danger
-          style={{ marginTop: 16 }}
-          disabled={locked || role !== "teacher"}
-          onClick={lockPackets}
-        >
-          Lock Packets
-        </Button>
-      )}
-    </Card>
-  );
+    )}
+  </Card>
+);
 };
 
 export default PacketPreparation;

@@ -4,8 +4,6 @@ import { useReactToPrint } from "react-to-print";
 import { message } from "antd";
 import "./createquestion.css";
 import { useNavigate } from "react-router-dom";
-import dayjs from "dayjs";
-import { DatePicker } from "antd";
 
 const QuestionPaperCreator = () => {
   const navigate = useNavigate();
@@ -24,6 +22,7 @@ const QuestionPaperCreator = () => {
   const [paper, setPaper] = useState({
     session: "",
     admissionYear: "",
+    batch: "",
     exam: "",
     course: "",
     branch: "",
@@ -37,15 +36,6 @@ const QuestionPaperCreator = () => {
     questions: [],
   });
 
-  // ⭐ ADD: course duration (years)
-  const courseDurationMap = {
-    "B.Tech": 4,
-    BCA: 3,
-    MCA: 2,
-    "B.Sc": 3,
-    "M.Sc": 2,
-  };
-
   const [question, setQuestion] = useState({
     text: "",
     type: "Descriptive",
@@ -57,6 +47,7 @@ const QuestionPaperCreator = () => {
   const [savedPapers, setSavedPapers] = useState([]);
   const [viewPaper, setViewPaper] = useState(null);
   const [editIndex, setEditIndex] = useState(null);
+  const [batches, setBatches] = useState([]);
 
   // ⭐ NEW (Popup control)
   const [showModal, setShowModal] = useState(false);
@@ -74,29 +65,28 @@ const QuestionPaperCreator = () => {
   // -------------------- HANDLERS --------------------
   const handleCourseChange = (courseName) => {
     const courseData = storedCourses.find((c) => c.courseName === courseName);
-    if (!courseData) return;
+
+    const examControls = JSON.parse(localStorage.getItem("examControls")) || [];
+
+    // 🔥 matching batches
+    const matchedBatches = examControls.filter(
+      (e) => e.course === courseName && e.branch === courseData?.branch,
+    );
+
+    setBatches(matchedBatches);
 
     setPaper((prev) => ({
       ...prev,
       course: courseName,
-      branch: courseData.branch,
+      branch: courseData?.branch || "",
       semester: "",
       subject: "",
-      session: generateSession(prev.admissionYear, courseName),
+      batch: "",
+      session: "",
     }));
 
-    setSemesters(Object.keys(courseData.semesters));
+    setSemesters(Object.keys(courseData?.semesters || {}));
     setSubjects([]);
-  };
-
-  // ⭐ ADD: generate session automatically
-  const generateSession = (admissionYear, courseName) => {
-    if (!admissionYear || !courseName) return "";
-
-    const duration = courseDurationMap[courseName];
-    if (!duration) return "";
-
-    return `${admissionYear}-${admissionYear + duration}`;
   };
 
   const handleSemesterChange = (value) => {
@@ -242,28 +232,7 @@ const QuestionPaperCreator = () => {
           <h4>Create / Edit Paper</h4>
 
           <div className="row g-3">
-            <div className="col-md-3 col-sm-6">
-              <DatePicker
-                picker="year"
-                style={{ width: "100%" }}
-                placeholder="Admission Year"
-                value={
-                  paper.admissionYear
-                    ? dayjs(String(paper.admissionYear), "YYYY")
-                    : null
-                }
-                onChange={(d) => {
-                  const year = d ? d.year() : "";
-                  setPaper((prev) => ({
-                    ...prev,
-                    admissionYear: year,
-                    session: generateSession(year, prev.course),
-                  }));
-                }}
-              />
-            </div>
-
-            <div className="col-md-3 col-sm-6">
+            <div className="col-md-4 col-sm-6">
               <select
                 className="form-select"
                 value={paper.exam}
@@ -276,7 +245,7 @@ const QuestionPaperCreator = () => {
               </select>
             </div>
 
-            <div className="col-md-3 col-sm-6">
+            <div className="col-md-4 col-sm-6">
               <input
                 className="form-control"
                 placeholder="Time (Three Hours)"
@@ -285,7 +254,7 @@ const QuestionPaperCreator = () => {
               />
             </div>
 
-            <div className="col-md-3 col-sm-6">
+            <div className="col-md-4 col-sm-6">
               <input
                 type="number"
                 className="form-control"
@@ -297,7 +266,7 @@ const QuestionPaperCreator = () => {
               />
             </div>
 
-            <div className="col-md-3 col-sm-6">
+            <div className="col-md-2 col-sm-6">
               <select
                 className="form-select"
                 value={paper.course}
@@ -312,7 +281,7 @@ const QuestionPaperCreator = () => {
               </select>
             </div>
 
-            <div className="col-md-3 col-sm-6">
+            <div className="col-md-2 col-sm-6">
               <select className="form-select" disabled>
                 <option>{paper.branch || "Branch"}</option>
               </select>
@@ -328,6 +297,27 @@ const QuestionPaperCreator = () => {
                 {semesters.map((s) => (
                   <option key={s} value={`Sem-${s}`}>
                     Sem {s}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="col-md-2 col-sm-6">
+              <select
+                className="form-select"
+                value={paper.batch}
+                onChange={(e) =>
+                  setPaper({
+                    ...paper,
+                    batch: e.target.value,
+                    session: e.target.value.replace(" - ", "-"),
+                  })
+                }
+              >
+                <option value="">Select Batch</option>
+
+                {batches.map((b, i) => (
+                  <option key={i} value={b.batch}>
+                    {b.batch}
                   </option>
                 ))}
               </select>
@@ -350,7 +340,7 @@ const QuestionPaperCreator = () => {
               </select>
             </div>
 
-            <div className="col-md-6">
+            <div className="col-md-12">
               <input
                 className="form-control"
                 placeholder="Paper Title"

@@ -21,9 +21,10 @@ const ExamTimetable = () => {
 
   const [selectedCourse, setSelectedCourse] = useState(null);
   const [selectedSemester, setSelectedSemester] = useState(null);
+  // const [selectedBatch, setSelectedBatch] = useState(null);
 
   const [tableData, setTableData] = useState(
-    JSON.parse(localStorage.getItem("timetable")) || []
+    JSON.parse(localStorage.getItem("timetable")) || [],
   );
 
   /* ---------------- Course Change ---------------- */
@@ -31,12 +32,34 @@ const ExamTimetable = () => {
     const course = courses.find((c) => c.courseName === value);
     setSelectedCourse(course);
     setSelectedSemester(null);
+    // setSelectedBatch(null);
     form.setFieldsValue({
       semester: undefined,
       examSubjects: [],
     });
   };
 
+
+const batches = React.useMemo(() => {
+  if (!selectedCourse) return [];
+
+  const applications =
+    JSON.parse(localStorage.getItem("applications")) || [];
+
+  const courseApps = applications.filter(
+    (a) =>
+      a.course === selectedCourse.courseName &&
+      a.branch === selectedCourse.branch &&
+      a.session
+  );
+
+  return courseApps.map((a) => {
+    const startYear = parseInt(a.session.split("-")[0], 10);
+    const duration = parseInt(selectedCourse.duration, 10);
+    const endYear = startYear + duration;
+    return `${startYear} - ${endYear}`;
+  });
+}, [ selectedCourse]);
   /* ---------------- Semester Change ---------------- */
   const handleSemesterChange = (value) => {
     setSelectedSemester(value);
@@ -46,14 +69,14 @@ const ExamTimetable = () => {
   /* ---------------- Submit ---------------- */
   const onFinish = (values) => {
     const newRows = values.examSubjects.map((item) => {
-      const subject =
-        selectedCourse.semesters[selectedSemester].find(
-          (s) => s.code === item.subjectCode
-        );
+      const subject = selectedCourse.semesters[selectedSemester].find(
+        (s) => s.code === item.subjectCode,
+      );
 
       return {
         course: selectedCourse.courseName,
         branch: selectedCourse.branch,
+        batch: values.batch,
         semester: selectedSemester,
         subjectName: subject.name,
         paperCode: subject.code,
@@ -77,6 +100,7 @@ const ExamTimetable = () => {
   const columns = [
     { title: "Course", dataIndex: "course" },
     { title: "Branch", dataIndex: "branch" },
+    { title: "Batch", dataIndex: "batch" },
     { title: "Semester", dataIndex: "semester" },
     { title: "Subject", dataIndex: "subjectName" },
     { title: "Paper Code", dataIndex: "paperCode" },
@@ -100,13 +124,33 @@ const ExamTimetable = () => {
               name="course"
               rules={[{ required: true }]}
             >
-              <Select
-                placeholder="Select Course"
-                onChange={handleCourseChange}
-              >
+              <Select placeholder="Select Course" onChange={handleCourseChange}>
                 {courses.map((c, i) => (
                   <Option key={i} value={c.courseName}>
                     {c.courseName} - {c.branch}
+                  </Option>
+                ))}
+              </Select>
+            </Form.Item>
+          </Col>
+
+          <Col span={12}>
+            <Form.Item label="Batch" name="batch" rules={[{ required: true }]}>
+             <Select
+  placeholder="Select Batch"
+  disabled={!selectedCourse}
+  allowClear
+  onChange={() => {
+    setSelectedSemester(null);
+    form.setFieldsValue({
+      semester: undefined,
+      examSubjects: [],
+    });
+  }}
+>
+                {batches.map((b) => (
+                  <Option key={b} value={b}>
+                    {b}
                   </Option>
                 ))}
               </Select>
@@ -125,29 +169,17 @@ const ExamTimetable = () => {
                 onChange={handleSemesterChange}
               >
                 {selectedCourse &&
-                  Object.keys(selectedCourse.semesters).map(
-                    (sem) => (
-                      <Option key={sem} value={sem}>
-                        Semester {sem}
-                      </Option>
-                    )
-                  )}
+                  Object.keys(selectedCourse.semesters).map((sem) => (
+                    <Option key={sem} value={sem}>
+                      Semester {sem}
+                    </Option>
+                  ))}
               </Select>
             </Form.Item>
           </Col>
-           <Form.Item
-  label="Exam Center"
-  name="examCenter"
-  rules={[{ required: true, message: "Please enter exam center" }]}
->
-  <Input placeholder="Enter Exam Center for all subjects" />
-</Form.Item>
-
         </Row>
 
-        <Divider orientation="left">
-          Exam Subjects & Schedule
-        </Divider>
+        <Divider orientation="left">Exam Subjects & Schedule</Divider>
 
         {/* Dynamic Subjects */}
         <Form.List name="examSubjects">
@@ -174,16 +206,13 @@ const ExamTimetable = () => {
                           disabled={!selectedSemester}
                         >
                           {selectedSemester &&
-                            selectedCourse.semesters[
-                              selectedSemester
-                            ].map((sub) => (
-                              <Option
-                                key={sub.code}
-                                value={sub.code}
-                              >
-                                {sub.code} - {sub.name}
-                              </Option>
-                            ))}
+                            selectedCourse.semesters[selectedSemester].map(
+                              (sub) => (
+                                <Option key={sub.code} value={sub.code}>
+                                  {sub.code} - {sub.name}
+                                </Option>
+                              ),
+                            )}
                         </Select>
                       </Form.Item>
                     </Col>
@@ -242,15 +271,13 @@ const ExamTimetable = () => {
       </Form>
 
       {/* Table */}
-      <Divider orientation="left">
-        Scheduled Exams
-      </Divider>
+      <Divider orientation="left">Scheduled Exams</Divider>
 
       <Table
         columns={columns}
         dataSource={tableData}
         rowKey={(r, i) => i}
-          scroll={{ x: 900 }}
+        scroll={{ x: 900 }}
       />
     </Card>
   );

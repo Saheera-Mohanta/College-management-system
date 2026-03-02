@@ -23,19 +23,19 @@ const steps = [
   },
   {
     step: 2,
-    title: "Student–Script Mapping",
-    desc: "Confidential mapping of student with script code",
-    key: "mapping",
-    route: "/teacher/scriptcoding",
-    icon: <UserSwitchOutlined />,
-  },
-  {
-    step: 3,
     title: "Script Coding",
     desc: "Anonymous barcode coding of answer scripts",
     key: "coding",
-    route: "/teacher/studentscriptmapping",
+    route: "/teacher/scriptcoding",
     icon: <BarcodeOutlined />,
+  },
+  {
+    step: 3,
+    title: "Student–Script Mapping",
+    desc: "Confidential mapping of student with script code",
+    key: "mapping",
+    route: "/teacher/studentscriptmapping",
+    icon: <UserSwitchOutlined />,
   },
   {
     step: 4,
@@ -50,7 +50,7 @@ const steps = [
     title: "Evaluation",
     desc: "Marks entry & verification by examiners",
     key: "evaluation",
-    route: "/postexam/evaluation",
+    route: "/teacher/offline-evaluation",
     icon: <EditOutlined />,
   },
   {
@@ -58,7 +58,7 @@ const steps = [
     title: "Result Processing",
     desc: "Result calculation, approval & locking",
     key: "result",
-    route: "/postexam/result",
+    route: "/teacher/marksentryverification",
     icon: <CheckCircleOutlined />,
   },
 ];
@@ -72,8 +72,8 @@ export default function PostExamDashboard() {
     mapping: false,
     coding: false,
     packet: false,
-    evaluation: true,
-    result: true,
+    evaluation: false,
+    result: false,
   };
 
   return (

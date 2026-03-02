@@ -17,11 +17,13 @@ import {
 import { Upload } from "antd";
 import { InboxOutlined } from "@ant-design/icons";
 import { useLocation } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 const { Title, Text } = Typography;
 const { Option } = Select;
 
 const ExamForm = () => {
+  const navigate = useNavigate();
   const [form] = Form.useForm();
   const [student, setStudent] = useState(null);
   const [courseData, setCourseData] = useState(null);
@@ -30,9 +32,8 @@ const ExamForm = () => {
   const [paymentModalOpen, setPaymentModalOpen] = useState(false);
   const [photo, setPhoto] = useState(null);
   const [paymentMode, setPaymentMode] = useState("");
-const [transactionId, setTransactionId] = useState("");
-
-
+  const [transactionId, setTransactionId] = useState("");
+  const [formSubmitted, setFormSubmitted] = useState(false);
 
   /* ===== LOAD DATA ===== */
   const location = useLocation(); // inside the component
@@ -41,7 +42,6 @@ const [transactionId, setTransactionId] = useState("");
     const applications = JSON.parse(localStorage.getItem("applications")) || [];
     const courses = JSON.parse(localStorage.getItem("courses")) || [];
     const currentUser = JSON.parse(localStorage.getItem("currentUser"));
-    
 
     if (!currentUser) return;
 
@@ -67,7 +67,6 @@ const [transactionId, setTransactionId] = useState("");
     setCourseData(matchedCourse);
     setSemesters(Object.keys(matchedCourse.semesters));
 
-    // Auto-open payment modal if redirected
     if (location.state?.openPaymentModal) {
       const examForms = JSON.parse(localStorage.getItem("examForms")) || [];
       const lastIndex = examForms.findIndex(
@@ -90,10 +89,10 @@ const [transactionId, setTransactionId] = useState("");
   const handlePhotoUpload = (file) => {
     const reader = new FileReader();
     reader.onload = () => {
-      setPhoto(reader.result); // Base64 string
+      setPhoto(reader.result);
     };
     reader.readAsDataURL(file);
-    return false; // Prevent default upload behavior
+    return false;
   };
   /* ===== SUBMIT ===== */
   const onFinish = (values) => {
@@ -110,7 +109,6 @@ const [transactionId, setTransactionId] = useState("");
         return { code: s.code, name: s.name };
       }),
       photo: photo || "",
-      // 🔑 IMPORTANT STATUS
       status: "FORM_SUBMITTED",
       paymentStatus: "PENDING",
 
@@ -119,11 +117,32 @@ const [transactionId, setTransactionId] = useState("");
 
     localStorage.setItem("examForms", JSON.stringify(examForms));
 
-    setPaymentModalOpen(true); // 🔥 OPEN PAYMENT POPUP
+    setPaymentModalOpen(true);
 
     message.success("Exam Form Submitted. Please complete payment.");
   };
   if (!student) return null;
+
+  if (formSubmitted) {
+    return (
+      <Card style={{ maxWidth: 600, margin: "60px auto", textAlign: "center" }}>
+        <Title level={3}>✅ Examination Form Submitted</Title>
+        <Text>
+          Your examination form has been successfully submitted and payment is
+          completed.
+        </Text>
+
+        <Divider />
+
+        <Button
+          type="primary"
+          onClick={() => (window.location.href = "/student/dashboard")}
+        >
+          Go to Dashboard
+        </Button>
+      </Card>
+    );
+  }
 
   return (
     <Card
@@ -337,116 +356,119 @@ const [transactionId, setTransactionId] = useState("");
       </Form>
 
       {/* ===== PAYMENT MODAL ===== */}
-     <Modal
-  title="Examination Fee Payment"
-  open={paymentModalOpen}
-  footer={null}
-  closable
-  onCancel={() => {
-    message.warning("Payment not completed");
-    setPaymentModalOpen(false);
-  }}
->
-  <Form
-    layout="vertical"
-    onFinish={() => {
-      // 1️⃣ Create payment payload (backend ready)
-      const paymentPayload = {
-  appId: student.appId,
-  studentName: student.name || `${student.fullName} ${student.lastName}`,
-  course: student.course,
-  branch: student.branch,
-  semester: student.semester,
-
-  amount: 1500,
-  currency: "INR",
-
-  paymentMode,
-  transactionId,
-
-  paymentStatus: "PAID",        // PAID | FAILED | INITIATED
-  gatewayStatus: "SUCCESS",     // SUCCESS | FAILED | PENDING
-  paymentDate: new Date().toISOString(),
-
-  createdBy: "STUDENT",         // STUDENT | ADMIN
-};
-
-
-      // 2️⃣ Save payment (replace with API later)
-      const payments =
-        JSON.parse(localStorage.getItem("examFeePayments")) || [];
-      payments.push(paymentPayload);
-      localStorage.setItem("examFeePayments", JSON.stringify(payments));
-
-      // 3️⃣ Update exam form status ONLY (minimal update)
-      const examForms =
-        JSON.parse(localStorage.getItem("examForms")) || [];
-
-      const idx = examForms.findIndex(
-        (f) => f.appId === student.appId
-      );
-
-      if (idx !== -1) {
-        examForms[idx] = {
-          ...examForms[idx],
-          paymentStatus: "PAID",
-          status: "PAYMENT_SUCCESS",
-        };
-        localStorage.setItem("examForms", JSON.stringify(examForms));
-      }
-
-      message.success("Payment Successful 🎉");
-      setPaymentModalOpen(false);
-      setPaymentMode("");
-      setTransactionId("");
-    }}
-  >
-    {/* Student Info */}
-    <Form.Item label="Student Name">
-      <Input value={student.name || student.fullName} disabled />
-    </Form.Item>
-
-    <Form.Item label="Course">
-      <Input value={`${student.course} (${student.branch})`} disabled />
-    </Form.Item>
-
-    <Form.Item label="Examination Fee">
-      <Input value="₹ 1500" disabled />
-    </Form.Item>
-
-    {/* Payment Mode */}
-    <Form.Item
-      label="Payment Mode"
-      rules={[{ required: true, message: "Select payment mode" }]}
-    >
-      <Select
-        placeholder="Select Payment Mode"
-        onChange={(val) => setPaymentMode(val)}
+      <Modal
+        title="Examination Fee Payment"
+        open={paymentModalOpen}
+        footer={null}
+        closable
+        onCancel={() => {
+          message.warning("Payment not completed");
+          setPaymentModalOpen(false);
+        }}
       >
-        <Select.Option value="UPI">UPI</Select.Option>
-        <Select.Option value="CARD">Debit / Credit Card</Select.Option>
-        <Select.Option value="NET_BANKING">Net Banking</Select.Option>
-      </Select>
-    </Form.Item>
+        <Form
+          layout="vertical"
+          onFinish={() => {
+            // 1️⃣ Create payment payload (backend ready)
+            const paymentPayload = {
+              appId: student.appId,
+              studentName:
+                student.name || `${student.fullName} ${student.lastName}`,
+              course: student.course,
+              branch: student.branch,
+              semester: student.semester,
 
-    {/* Transaction ID */}
-    <Form.Item
-      label="Transaction ID"
-      rules={[{ required: true, message: "Enter transaction ID" }]}
-    >
-      <Input
-        placeholder="Enter Transaction ID"
-        value={transactionId}
-        onChange={(e) => setTransactionId(e.target.value)}
-      />
-    </Form.Item>
+              amount: 1500,
+              currency: "INR",
 
-    <Button type="primary" htmlType="submit" block>
-      Pay Now
-    </Button>
-  </Form>
-    </Modal>
+              paymentMode,
+              transactionId,
 
+              paymentStatus: "PAID",
+              gatewayStatus: "SUCCESS",
+              paymentDate: new Date().toISOString(),
+
+              createdBy: "STUDENT",
+            };
+
+            // 2️⃣ Save payment (replace with API later)
+            const payments =
+              JSON.parse(localStorage.getItem("examFeePayments")) || [];
+            payments.push(paymentPayload);
+            localStorage.setItem("examFeePayments", JSON.stringify(payments));
+
+            // 3️⃣ Update exam form status ONLY (minimal update)
+            const examForms =
+              JSON.parse(localStorage.getItem("examForms")) || [];
+
+            const idx = examForms.findIndex((f) => f.appId === student.appId);
+
+            if (idx !== -1) {
+              examForms[idx] = {
+                ...examForms[idx],
+                paymentStatus: "PAID",
+                status: "PAYMENT_SUCCESS",
+              };
+              localStorage.setItem("examForms", JSON.stringify(examForms));
+            }
+            setFormSubmitted(true);
+
+            message.success("Payment Successful 🎉");
+
+            setTimeout(() => {
+              navigate("/dashboard", { replace: true });
+            }, 2000);
+
+            setPaymentModalOpen(false);
+            setPaymentMode("");
+            setTransactionId("");
+          }}
+        >
+          {/* Student Info */}
+          <Form.Item label="Student Name">
+            <Input value={student.name || student.fullName} disabled />
+          </Form.Item>
+
+          <Form.Item label="Course">
+            <Input value={`${student.course} (${student.branch})`} disabled />
+          </Form.Item>
+
+          <Form.Item label="Examination Fee">
+            <Input value="₹ 1500" disabled />
+          </Form.Item>
+
+          {/* Payment Mode */}
+          <Form.Item
+            label="Payment Mode"
+            rules={[{ required: true, message: "Select payment mode" }]}
+          >
+            <Select
+              placeholder="Select Payment Mode"
+              onChange={(val) => setPaymentMode(val)}
+            >
+              <Select.Option value="UPI">UPI</Select.Option>
+              <Select.Option value="CARD">Debit / Credit Card</Select.Option>
+              <Select.Option value="NET_BANKING">Net Banking</Select.Option>
+            </Select>
+          </Form.Item>
+
+          {/* Transaction ID */}
+          <Form.Item
+            label="Transaction ID"
+            rules={[{ required: true, message: "Enter transaction ID" }]}
+          >
+            <Input
+              placeholder="Enter Transaction ID"
+              value={transactionId}
+              onChange={(e) => setTransactionId(e.target.value)}
+            />
+          </Form.Item>
+
+          <Button type="primary" htmlType="submit" block>
+            Pay Now
+          </Button>
+        </Form>
+      </Modal>
     </Card>
   );
 };

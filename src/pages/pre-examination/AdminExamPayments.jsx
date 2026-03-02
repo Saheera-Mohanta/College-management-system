@@ -11,6 +11,7 @@ import {
   Divider,
   Image,
   message,
+  Select,
 } from "antd";
 import {
   ArrowLeftOutlined,
@@ -20,24 +21,30 @@ import {
 import { useNavigate } from "react-router-dom";
 import logo from "../../assets/images/logo.jpg";
 
-  const { Title, Text } = Typography;
+const { Title, Text } = Typography;
 
-  const AdminExamForms = () => {
+const AdminExamForms = () => {
   const navigate = useNavigate();
 
   const [examForms, setExamForms] = useState([]);
   const [timeTable, setTimeTable] = useState([]); // ✅ NEW
   const [selectedRecord, setSelectedRecord] = useState(null);
   const [modalOpen, setModalOpen] = useState(false);
+  // ================= FILTER STATES =================
+  const [filterCourse, setFilterCourse] = useState("");
+  const [filterBranch, setFilterBranch] = useState("");
+  const [filterBatch, setFilterBatch] = useState("");
+  const [filterSemester, setFilterSemester] = useState("");
+  const [filterCode, setFilterCode] = useState("");
+  const [examControls, setExamControls] = useState([]);
+
+  useEffect(() => {
+    setExamForms(JSON.parse(localStorage.getItem("examForms")) || []);
+    setTimeTable(JSON.parse(localStorage.getItem("timetable")) || []);
+    setExamControls(JSON.parse(localStorage.getItem("examControls")) || []);
+  }, []);
 
   /* ================= LOAD DATA ================= */
-  useEffect(() => {
-    const forms = JSON.parse(localStorage.getItem("examForms")) || [];
-    setExamForms(forms);
-
-    const tt = JSON.parse(localStorage.getItem("timetable")) || [];
-    setTimeTable(tt);
-  }, []);
 
   /* ================= VIEW ADMIT CARD ================= */
   const viewAdmitCard = (record) => {
@@ -108,12 +115,29 @@ import logo from "../../assets/images/logo.jpg";
     },
   ];
 
+  const filteredExamForms = examForms.filter((f) => {
+    return (
+      (!filterCourse || f.course === filterCourse) &&
+      (!filterBranch || f.branch === filterBranch) &&
+      (!filterSemester || String(f.semester) === filterSemester) &&
+      (!filterCode || f.subjects?.some((s) => s.code === filterCode)) &&
+      (!filterBatch ||
+        examControls.some(
+          (ec) =>
+            ec.course === f.course &&
+            ec.branch === f.branch &&
+            ec.semester === String(f.semester) &&
+            ec.batch === filterBatch,
+        ))
+    );
+  });
+
   return (
     <div style={{ padding: 24 }}>
       <Card>
         <Row justify="space-between" align="middle">
-          <Title level={3} style={{ margin: 0 }}>
-            Examination Forms
+          <Title level={3} style={{ margin: 10 }}>
+            Admit Card Genrate
           </Title>
           <Button
             type="primary"
@@ -123,15 +147,92 @@ import logo from "../../assets/images/logo.jpg";
             Back
           </Button>
         </Row>
+        <Row gutter={16} style={{ marginBottom: 16 }}>
+          <Col span={4}>
+            <Select
+              placeholder="Course"
+              allowClear
+              style={{ width: "100%" }}
+              onChange={setFilterCourse}
+            >
+              {[...new Set(examForms.map((e) => e.course))].map((c) => (
+                <Select.Option key={c} value={c}>
+                  {c}
+                </Select.Option>
+              ))}
+            </Select>
+          </Col>
+
+          <Col span={4}>
+            <Select
+              placeholder="Branch"
+              allowClear
+              style={{ width: "100%" }}
+              onChange={setFilterBranch}
+            >
+              {[...new Set(examForms.map((e) => e.branch))].map((b) => (
+                <Select.Option key={b} value={b}>
+                  {b}
+                </Select.Option>
+              ))}
+            </Select>
+          </Col>
+
+          <Col span={4}>
+            <Select
+              placeholder="Batch"
+              allowClear
+              style={{ width: "100%" }}
+              onChange={setFilterBatch}
+            >
+              {[...new Set(examControls.map((e) => e.batch))].map((b) => (
+                <Select.Option key={b} value={b}>
+                  {b}
+                </Select.Option>
+              ))}
+            </Select>
+          </Col>
+
+          <Col span={4}>
+            <Select
+              placeholder="Semester"
+              allowClear
+              style={{ width: "100%" }}
+              onChange={setFilterSemester}
+            >
+              {[...new Set(examForms.map((e) => e.semester))].map((s) => (
+                <Select.Option key={s} value={String(s)}>
+                  Sem {s}
+                </Select.Option>
+              ))}
+            </Select>
+          </Col>
+
+          <Col span={4}>
+            <Button
+              danger
+              block
+              onClick={() => {
+                setFilterCourse("");
+                setFilterBranch("");
+                setFilterBatch("");
+                setFilterSemester("");
+                setFilterCode("");
+              }}
+            >
+              Clear
+            </Button>
+          </Col>
+        </Row>
 
         <Divider />
 
         <Table
           columns={columns}
-          dataSource={examForms}
+          dataSource={filteredExamForms}
           rowKey="appId"
           pagination={{ pageSize: 5 }}
-            scroll={{ x: 900 }}
+          scroll={{ x: 900 }}
         />
       </Card>
 
@@ -156,7 +257,7 @@ import logo from "../../assets/images/logo.jpg";
             {/* ===== HEADER ===== */}
             <Row align="middle">
               <Col span={6}>
-              <Image width={80} src={logo} preview={false} />
+                <Image width={80} src={logo} preview={false} />
               </Col>
 
               <Col span={12} style={{ textAlign: "center" }}>

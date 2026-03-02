@@ -1,11 +1,83 @@
 import React, { useState, useEffect } from "react";
-
 import "./NewApplication.css";
+
+const QualificationBlock = ({
+  title,
+  school,
+  board,
+  year,
+  percentage,
+  formData,
+  handleChange,
+}) => {
+  return (
+    <div
+      className="mb-4 p-4 rounded shadow-sm"
+      style={{ backgroundColor: "#112636" }}
+    >
+      <h6 className="text-primary mb-3 fw-bold">{title}</h6>
+
+      <div className="row g-3">
+        <div className="col-md-6">
+          <input
+            className="form-control"
+            name={school}
+            value={formData[school] || ""}
+            placeholder="School / College"
+            onChange={handleChange}
+          />
+        </div>
+
+        <div className="col-md-6">
+          <input
+            className="form-control"
+            name={board}
+            value={formData[board] || ""}
+            placeholder="Board / University"
+            onChange={handleChange}
+          />
+        </div>
+
+        <div className="col-md-6">
+          <select
+            name={year}
+            value={formData[year]}
+            onChange={handleChange}
+            className="form-select"
+          >
+            <option value="">Select Year</option>
+            {Array.from({ length: 40 }, (_, i) => {
+              const currentYear = new Date().getFullYear();
+              const yearValue = currentYear - i;
+              return (
+                <option key={yearValue} value={yearValue}>
+                  {yearValue}
+                </option>
+              );
+            })}
+          </select>
+        </div>
+
+        <div className="col-md-6">
+          <input
+            type="number"
+            className="form-control"
+            name={percentage}
+            value={formData[percentage] || ""}
+            placeholder="Percentage"
+            onChange={handleChange}
+          />
+        </div>
+      </div>
+    </div>
+  );
+};
 
 export default function NewApplication({ isLoggedIn = false }) {
   const [step, setStep] = useState(1);
   const [submitted, setSubmitted] = useState(false);
   const [appId, setAppId] = useState("");
+  const [errors, setErrors] = useState({});
   const [formData, setFormData] = useState({
     // Step 1: Personal
     fullName: "",
@@ -36,17 +108,34 @@ export default function NewApplication({ isLoggedIn = false }) {
     corrDistrict: "",
     corrState: "",
     corrPin: "",
+    copyAddress: false,
     // Step 3: Academic
-    qualification: "",
-    board: "",
-    schoolName: "",
-    passingYear: "",
-    rollNo: "",
-    marks: "",
-    percentage: "",
-    entranceExam: "",
-    entranceRoll: "",
-    entranceRank: "",
+    lastQualification: "",
+
+    // 10th
+    matricSchool: "",
+    matricBoard: "",
+    matricPassingYear: "",
+    matricPercentage: "",
+
+    // 12th
+    interSchool: "",
+    interBoard: "",
+    interPassingYear: "",
+    interPercentage: "",
+
+    // Graduation
+    gradCollege: "",
+    gradUniversity: "",
+    gradPassingYear: "",
+    gradPercentage: "",
+
+    // Post Graduation
+    pgCollege: "",
+    pgUniversity: "",
+    pgPassingYear: "",
+    pgPercentage: "",
+
     // Step 4: Course
     sessionStart: "", // new
     sessionEnd: "", // new
@@ -57,11 +146,14 @@ export default function NewApplication({ isLoggedIn = false }) {
     hostel: "No",
     transport: "No",
     // Step 5: Documents
+    // Step 5: Documents
     photo: null,
     signature: null,
     aadhaarFile: null,
     markSheet10: null,
     markSheet12: null,
+    markSheetGrad: null,
+    markSheetPG: null,
 
     // Step 6: Declaration
     studentDeclaration: false,
@@ -75,66 +167,117 @@ export default function NewApplication({ isLoggedIn = false }) {
   const [branchList, setBranchList] = useState([]);
 
   useEffect(() => {
+    if (formData.course) {
+      // find the selected course object
+      const selectedCourse = coursesData.find(
+        (c) => c.courseName === formData.course,
+      );
+
+      if (selectedCourse) {
+        setBranchList([selectedCourse.branch]);
+      } else {
+        setBranchList([]);
+        setFormData((prev) => ({ ...prev, branch: "" }));
+      }
+    } else {
+      setBranchList([]);
+      setFormData((prev) => ({ ...prev, branch: "" }));
+    }
+  }, [formData.course, coursesData]);
+
+  useEffect(() => {
     const data = JSON.parse(localStorage.getItem("courses")) || [];
 
+    // ✅ yahin use ho raha hai setter
     setCoursesData(data);
 
-    // unique course list
+    // ✅ unique course names
     const uniqueCourses = [...new Set(data.map((c) => c.courseName))];
     setCourseList(uniqueCourses);
   }, []);
 
-  const handleChange = (e) => {
-    const { name, value, type, checked } = e.target;
+  useEffect(() => {
+    const sessions = JSON.parse(localStorage.getItem("sessions")) || [];
 
-    // 🔹 COURSE CHANGE → LOAD BRANCH
-    if (name === "course") {
-      const branches = coursesData
-        .filter((c) => c.courseName === value)
-        .map((c) => c.branch);
+    // 🔹 active / current session find karo
+    const currentSession = sessions.find((s) => s.admissionOpen === false);
 
-      setBranchList(branches);
+    if (currentSession) {
 
+      // ✅ formData me bhi save karo
       setFormData((prev) => ({
         ...prev,
-        course: value,
-        branch: "", // reset branch
+        session: currentSession.session,
       }));
+    }
+  }, []);
 
-      return; // 🔑 important
+  const handleChange = (e) => {
+    const { name, value, type, checked, files } = e.target;
+
+    let newValue = value;
+
+    // 🔹 File handling
+    if (type === "file") {
+      newValue = files[0];
     }
 
-    setFormData((prev) => {
-      // 🔹 COPY ADDRESS
-      if (name === "copyAddress") {
-        if (checked) {
-          return {
-            ...prev,
-            copyAddress: true,
-            permHouse: prev.currHouse,
-            permStreet: prev.currStreet,
-            permCity: prev.currCity,
-            permState: prev.currState,
-            permPin: prev.currPin,
-          };
-        } else {
-          return {
-            ...prev,
-            copyAddress: false,
-            permHouse: "",
-            permStreet: "",
-            permCity: "",
-            permState: "",
-            permPin: "",
-          };
-        }
+    // ✅ Copy Address Logic
+    if (name === "copyAddress") {
+      if (checked) {
+        setFormData((prev) => ({
+          ...prev,
+          copyAddress: true,
+          permHouse: prev.currHouse,
+          permStreet: prev.currStreet,
+          permCity: prev.currCity,
+          permState: prev.currState,
+          permPin: prev.currPin,
+        }));
+      } else {
+        setFormData((prev) => ({
+          ...prev,
+          copyAddress: false,
+          permHouse: "",
+          permStreet: "",
+          permCity: "",
+          permState: "",
+          permPin: "",
+        }));
       }
+      return;
+    }
 
-      return {
-        ...prev,
-        [name]: type === "checkbox" ? checked : value,
-      };
-    });
+    // 🔹 Mobile only digits
+    if (name === "mobile" || name === "altMobile") {
+      if (!/^\d*$/.test(value)) return;
+    }
+
+    // 🔹 Aadhaar only digits
+    if (name === "aadhaar") {
+      if (!/^\d*$/.test(value)) return;
+    }
+
+    // 🔹 PIN only digits
+    if (name.includes("Pin")) {
+      if (!/^\d*$/.test(value)) return;
+    }
+
+    // 🔹 Percentage limit 0–100
+    if (name.toLowerCase().includes("percentage")) {
+      if (value > 100) return;
+    }
+
+    setFormData((prev) => ({
+      ...prev,
+      [name]: type === "checkbox" ? checked : newValue,
+    }));
+
+    // 🔹 Remove error on typing
+    setErrors((prev) => ({
+      ...prev,
+      [name]: "",
+    }));
   };
 
   const nextStep = () => {
@@ -146,89 +289,102 @@ export default function NewApplication({ isLoggedIn = false }) {
     window.scrollTo(0, 0);
   };
 
-  const submitForm = () => {
-    const id =
-      "APP" +
-      new Date().getFullYear() +
-      Math.floor(1000 + Math.random() * 9000);
-    setAppId(id);
-    const apps = JSON.parse(localStorage.getItem("applications")) || [];
-    apps.push({ ...formData, appId: id });
-    localStorage.setItem("applications", JSON.stringify(apps));
-    setSubmitted(true);
-  };
+ const submitForm = () => {
+  const id =
+    "APP" +
+    new Date().getFullYear() +
+    Math.floor(1000 + Math.random() * 9000);
+
+  setAppId(id);
+
+  const apps = JSON.parse(localStorage.getItem("applications")) || [];
+
+  // ✅ session automatically included (kyunki formData me hai)
+  apps.push({
+    ...formData,
+    appId: id,
+  });
+
+  localStorage.setItem("applications", JSON.stringify(apps));
+  setSubmitted(true);
+};
 
   // ✅ YAHAN ADD KARO (return se pehle)
   const validateStep = () => {
-    let requiredFields = [];
+    let newErrors = {};
 
+    // STEP 1
     if (step === 1) {
-      requiredFields = [
-        "fullName",
-        "lastName",
-        "fatherName",
-        "motherName",
-        "gender",
-        "dob",
-        "category",
-      ];
+      if (!formData.fullName) newErrors.fullName = "First name required";
+      if (!formData.lastName) newErrors.lastName = "Last name required";
+      if (!formData.fatherName) newErrors.fatherName = "Father name required";
+      if (!formData.motherName) newErrors.motherName = "Mother name required";
+      if (!formData.gender) newErrors.gender = "Select gender";
+      if (!formData.dob) newErrors.dob = "Select DOB";
+      if (!formData.category) newErrors.category = "Select category";
     }
 
+    // STEP 2
     if (step === 2) {
-      requiredFields = [
-        "mobile",
-        "email",
-        "currHouse",
-        "currStreet",
-        "currCity",
-        "currState",
-        "currPin",
-        "permHouse",
-        "permStreet",
-        "permCity",
-        "permState",
-        "permPin",
-      ];
+      if (!/^\d{10}$/.test(formData.mobile))
+        newErrors.mobile = "Enter valid 10 digit mobile";
+
+      if (!/^[a-zA-Z0-9._%+-]+@gmail\.com$/.test(formData.email))
+        newErrors.email = "Enter valid Gmail";
+
+      if (!/^\d{12}$/.test(formData.aadhaar))
+        newErrors.aadhaar = "Enter valid 12 digit Aadhaar";
+
+      if (!/^\d{6}$/.test(formData.currPin))
+        newErrors.currPin = "Enter valid 6 digit PIN";
+
+      if (!formData.currHouse) newErrors.currHouse = "Required";
+      if (!formData.currStreet) newErrors.currStreet = "Required";
+      if (!formData.currCity) newErrors.currCity = "Required";
+      if (!formData.currState) newErrors.currState = "Required";
     }
 
+    // STEP 3 Percentage validation
     if (step === 3) {
-      requiredFields = [
-        "lastQualification",
-        "lastSchool",
-        "lastBoard",
-        "lastPassingYear",
-        "lastPercentage",
-        "matricSchool",
-        "matricBoard",
-        "matricPassingYear",
+      const percentageFields = [
         "matricPercentage",
+        "interPercentage",
+        "gradPercentage",
+        "pgPercentage",
       ];
+
+      percentageFields.forEach((field) => {
+        if (formData[field] && (formData[field] < 0 || formData[field] > 100)) {
+          newErrors[field] = "Enter valid percentage (0-100)";
+        }
+      });
     }
 
+    // STEP 4
     if (step === 4) {
-      requiredFields = ["course", "branch", "hostel"];
+      if (!formData.course) newErrors.course = "Select course";
+      if (!formData.branch) newErrors.branch = "Select branch";
     }
 
+    // STEP 5
     if (step === 5) {
-      requiredFields = ["photo", "signature", "markSheet10", "markSheet12"];
+      if (!formData.photo) newErrors.photo = "Upload photo";
+      if (!formData.signature) newErrors.signature = "Upload signature";
+      if (!formData.markSheet10)
+        newErrors.markSheet10 = "Upload 10th marksheet";
     }
 
+    // STEP 6
     if (step === 6) {
-      if (!formData.studentDeclaration) {
-        alert("Please accept the declaration");
-        return false;
-      }
-      requiredFields = ["place", "date"];
+      if (!formData.studentDeclaration)
+        newErrors.studentDeclaration = "Accept declaration";
+      if (!formData.place) newErrors.place = "Enter place";
+      if (!formData.date) newErrors.date = "Select date";
     }
 
-    for (let field of requiredFields) {
-      if (!formData[field]) {
-        alert(`Please fill ${field}`);
-        return false;
-      }
-    }
+    setErrors(newErrors);
 
-    return true;
+    return Object.keys(newErrors).length === 0;
   };
 
   return (
@@ -271,6 +427,7 @@ export default function NewApplication({ isLoggedIn = false }) {
                         <input
                           className="form-control"
                           name="fullName"
+                          value={formData.fullName}
                           onChange={handleChange}
                         />
                       </div>
@@ -279,6 +436,7 @@ export default function NewApplication({ isLoggedIn = false }) {
                         <input
                           className="form-control"
                           name="middleName"
+                          value={formData.middleName || ""}
                           onChange={handleChange}
                         />
                       </div>
@@ -287,6 +445,7 @@ export default function NewApplication({ isLoggedIn = false }) {
                         <input
                           className="form-control"
                           name="lastName"
+                          value={formData.lastName || ""}
                           onChange={handleChange}
                         />
                       </div>
@@ -295,6 +454,7 @@ export default function NewApplication({ isLoggedIn = false }) {
                         <input
                           className="form-control"
                           name="fatherName"
+                          value={formData.fatherName}
                           onChange={handleChange}
                         />
                       </div>
@@ -303,6 +463,7 @@ export default function NewApplication({ isLoggedIn = false }) {
                         <input
                           className="form-control"
                           name="motherName"
+                          value={formData.motherName}
                           onChange={handleChange}
                         />
                       </div>
@@ -311,6 +472,7 @@ export default function NewApplication({ isLoggedIn = false }) {
                         <select
                           className="form-select"
                           name="gender"
+                          value={formData.gender}
                           onChange={handleChange}
                         >
                           <option value="">Select</option>
@@ -324,6 +486,7 @@ export default function NewApplication({ isLoggedIn = false }) {
                           type="date"
                           className="form-control"
                           name="dob"
+                          value={formData.dob}
                           onChange={handleChange}
                         />
                       </div>
@@ -332,6 +495,7 @@ export default function NewApplication({ isLoggedIn = false }) {
                         <select
                           className="form-select"
                           name="category"
+                          value={formData.category}
                           onChange={handleChange}
                         >
                           <option value="">Select</option>
@@ -356,19 +520,22 @@ export default function NewApplication({ isLoggedIn = false }) {
                       <div className="col-md-6">
                         <label className="form-label">Mobile No.*</label>
                         <input
-                          className="form-control"
+                          className={`form-control ${errors.mobile ? "is-invalid" : ""}`}
                           name="mobile"
-                          maxLength={10}
+                          value={formData.mobile}
                           onChange={handleChange}
                         />
+                        <div className="invalid-feedback">{errors.mobile}</div>
                       </div>
                       <div className="col-md-6">
                         <label className="form-label">Email ID*</label>
                         <input
-                          className="form-control"
+                          className={`form-control ${errors.email ? "is-invalid" : ""}`}
                           name="email"
+                          value={formData.email}
                           onChange={handleChange}
                         />
+                        <div className="invalid-feedback">{errors.email}</div>
                       </div>
                       <div className="col-md-6">
                         <label className="form-label">Land Line No.</label>
@@ -382,12 +549,14 @@ export default function NewApplication({ isLoggedIn = false }) {
                       <div className="col-md-6">
                         <label className="form-label">Aadhar Card No.*</label>
                         <input
-                          className="form-control"
+                          className={`form-control ${errors.aadhaar ? "is-invalid" : ""}`}
                           name="aadhaar"
+                          value={formData.aadhaar}
                           maxLength={12}
                           placeholder="Only 12 digit number"
                           onChange={handleChange}
                         />
+                        <div className="invalid-feedback">{errors.aadhaar}</div>
                       </div>
                     </div>
 
@@ -402,6 +571,7 @@ export default function NewApplication({ isLoggedIn = false }) {
                             className="form-control"
                             placeholder="H.No / Qr No.*"
                             name="currHouse"
+                            value={formData.currHouse}
                             onChange={handleChange}
                           />
                         </div>
@@ -410,6 +580,7 @@ export default function NewApplication({ isLoggedIn = false }) {
                             className="form-control"
                             placeholder="Street / Road No.*"
                             name="currStreet"
+                            value={formData.currStreet}
                             onChange={handleChange}
                           />
                         </div>
@@ -418,6 +589,7 @@ export default function NewApplication({ isLoggedIn = false }) {
                             className="form-control"
                             placeholder="City / Village / District*"
                             name="currCity"
+                            value={formData.currCity}
                             onChange={handleChange}
                           />
                         </div>
@@ -426,6 +598,7 @@ export default function NewApplication({ isLoggedIn = false }) {
                             className="form-control"
                             placeholder="State / Union Territory*"
                             name="currState"
+                            value={formData.currState}
                             onChange={handleChange}
                           />
                         </div>
@@ -434,6 +607,7 @@ export default function NewApplication({ isLoggedIn = false }) {
                             className="form-control"
                             placeholder="Pin*"
                             name="currPin"
+                            value={formData.currPin}
                             onChange={handleChange}
                           />
                         </div>
@@ -445,9 +619,10 @@ export default function NewApplication({ isLoggedIn = false }) {
 
                         <div className="form-check mb-3">
                           <input
-                            className="form-check-input"
+                            className="form-check-input "
                             type="checkbox"
                             name="copyAddress"
+                            value={formData.copyAddress}
                             checked={formData.copyAddress || false}
                             onChange={handleChange}
                           />
@@ -457,35 +632,35 @@ export default function NewApplication({ isLoggedIn = false }) {
                         </div>
 
                         <input
-                          className="form-control"
+                          className="form-control mb-2"
                           name="permHouse"
                           value={formData.permHouse || ""}
                           onChange={handleChange}
                         />
 
                         <input
-                          className="form-control"
+                          className="form-control mb-2"
                           name="permStreet"
                           value={formData.permStreet || ""}
                           onChange={handleChange}
                         />
 
                         <input
-                          className="form-control"
+                          className="form-control mb-2"
                           name="permCity"
                           value={formData.permCity || ""}
                           onChange={handleChange}
                         />
 
                         <input
-                          className="form-control"
+                          className="form-control mb-2"
                           name="permState"
                           value={formData.permState || ""}
                           onChange={handleChange}
                         />
 
                         <input
-                          className="form-control"
+                          className="form-control mb-2"
                           name="permPin"
                           value={formData.permPin || ""}
                           onChange={handleChange}
@@ -500,141 +675,79 @@ export default function NewApplication({ isLoggedIn = false }) {
                       Step 3: Academic Qualification
                     </h5>
 
-                    {/* LAST QUALIFICATION */}
-                    <div className="mb-5">
-                      <h6 className="text-center mb-4">Last Qualification</h6>
-
-                      <div className="row g-4">
-                        <div className="col-md-6">
-                          <label className="form-label">
-                            Qualification Name
-                          </label>
-                          <select
-                            className="form-select"
-                            name="lastQualification"
-                            onChange={handleChange}
-                          >
-                            <option value="">Please Select</option>
-                            <option value="12th">12th</option>
-                            <option value="Diploma">Diploma</option>
-                            <option value="Graduation">Graduation</option>
-                            <option value="Post Graduation">
-                              Post Graduation
-                            </option>
-                          </select>
-                        </div>
-
-                        <div className="col-md-6">
-                          <label className="form-label">Discipline</label>
-                          <input
-                            className="form-control"
-                            name="lastDiscipline"
-                            onChange={handleChange}
-                          />
-                        </div>
-
-                        <div className="col-md-6">
-                          <label className="form-label">School / College</label>
-                          <input
-                            className="form-control"
-                            name="lastSchool"
-                            onChange={handleChange}
-                          />
-                        </div>
-
-                        <div className="col-md-6">
-                          <label className="form-label">
-                            Board / University
-                          </label>
-                          <input
-                            className="form-control"
-                            name="lastBoard"
-                            onChange={handleChange}
-                          />
-                        </div>
-
-                        <div className="col-md-6">
-                          <label className="form-label">Year of Passing</label>
-                          <select
-                            className="form-select"
-                            name="lastPassingYear"
-                            onChange={handleChange}
-                          >
-                            <option value="">Please Select</option>
-                            {Array.from({ length: 20 }, (_, i) => (
-                              <option key={i} value={2025 - i}>
-                                {2025 - i}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-
-                        <div className="col-md-6">
-                          <label className="form-label">
-                            Percentage (Convert your CGP into Percentage)
-                          </label>
-                          <input
-                            className="form-control"
-                            name="lastPercentage"
-                            onChange={handleChange}
-                          />
-                        </div>
-                      </div>
+                    {/* Highest Qualification Select */}
+                    <div className="mb-4">
+                      <label className="form-label fw-bold">
+                        Highest Qualification *
+                      </label>
+                      <select
+                        className="form-select"
+                        name="lastQualification"
+                        value={formData.lastQualification}
+                        onChange={handleChange}
+                      >
+                        <option value="">Select Qualification</option>
+                        <option value="10th">10th</option>
+                        <option value="12th">12th</option>
+                        <option value="Graduation">Graduation</option>
+                        <option value="Post Graduation">Post Graduation</option>
+                      </select>
                     </div>
 
-                    {/* MATRIC / CLASS 10 */}
-                    <div>
-                      <h6 className="text-center mb-4">Matric / Class 10</h6>
+                    {/* POST GRADUATION */}
+                    {formData.lastQualification === "Post Graduation" && (
+                      <QualificationBlock
+                        title="Post Graduation Details"
+                        school="pgCollege"
+                        board="pgUniversity"
+                        year="pgPassingYear"
+                        percentage="pgPercentage"
+                        formData={formData}
+                        handleChange={handleChange}
+                      />
+                    )}
 
-                      <div className="row g-4">
-                        <div className="col-md-6">
-                          <label className="form-label">School / College</label>
-                          <input
-                            className="form-control"
-                            name="matricSchool"
-                            onChange={handleChange}
-                          />
-                        </div>
+                    {/* GRADUATION */}
+                    {(formData.lastQualification === "Graduation" ||
+                      formData.lastQualification === "Post Graduation") && (
+                      <QualificationBlock
+                        title="Graduation Details"
+                        school="gradCollege"
+                        board="gradUniversity"
+                        year="gradPassingYear"
+                        percentage="gradPercentage"
+                        formData={formData}
+                        handleChange={handleChange}
+                      />
+                    )}
 
-                        <div className="col-md-6">
-                          <label className="form-label">
-                            Board / University
-                          </label>
-                          <input
-                            className="form-control"
-                            name="matricBoard"
-                            onChange={handleChange}
-                          />
-                        </div>
+                    {/* 12th */}
+                    {(formData.lastQualification === "12th" ||
+                      formData.lastQualification === "Graduation" ||
+                      formData.lastQualification === "Post Graduation") && (
+                      <QualificationBlock
+                        title="12th Details"
+                        school="interSchool"
+                        board="interBoard"
+                        year="interPassingYear"
+                        percentage="interPercentage"
+                        formData={formData}
+                        handleChange={handleChange}
+                      />
+                    )}
 
-                        <div className="col-md-6">
-                          <label className="form-label">Year of Passing</label>
-                          <select
-                            className="form-select"
-                            name="matricPassingYear"
-                            onChange={handleChange}
-                          >
-                            <option value="">Please Select</option>
-                            {Array.from({ length: 30 }, (_, i) => (
-                              <option key={i} value={2025 - i}>
-                                {2025 - i}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-
-                        <div className="col-md-6">
-                          <label className="form-label">
-                            Percentage (Convert your CGP into Percentage)
-                          </label>
-                          <input
-                            className="form-control"
-                            name="matricPercentage"
-                            onChange={handleChange}
-                          />
-                        </div>
-                      </div>
-                    </div>
+                    {/* 10th */}
+                    {formData.lastQualification && (
+                      <QualificationBlock
+                        title="10th Details"
+                        school="matricSchool"
+                        board="matricBoard"
+                        year="matricPassingYear"
+                        percentage="matricPercentage"
+                        formData={formData}
+                        handleChange={handleChange}
+                      />
+                    )}
                   </div>
                 )}
 
@@ -646,36 +759,6 @@ export default function NewApplication({ isLoggedIn = false }) {
                     </h5>
 
                     <div className="row g-3">
-                      {/* SESSION */}
-                      {/* SESSION */}
-                      <div className="col-md-6">
-                        <label>Session Start Year</label>
-                        <input
-                          type="number"
-                          className="form-control"
-                          name="sessionStart"
-                          value={formData.sessionStart || ""}
-                          onChange={handleChange}
-                          min={2020}
-                          max={2030}
-                          placeholder="e.g. 2026"
-                        />
-                      </div>
-
-                      <div className="col-md-6">
-                        <label>Session End Year</label>
-                        <input
-                          type="number"
-                          className="form-control"
-                          name="sessionEnd"
-                          value={formData.sessionEnd || ""}
-                          onChange={handleChange}
-                          min={2021}
-                          max={2031}
-                          placeholder="e.g. 2028"
-                        />
-                      </div>
-
                       {/* COURSE */}
                       <div className="col-md-6">
                         <label>Select Course</label>
@@ -736,7 +819,9 @@ export default function NewApplication({ isLoggedIn = false }) {
                     <h5 className="border-bottom pb-2 mb-4">
                       Step 5: Document Upload
                     </h5>
+
                     <div className="row g-3">
+                      {/* Always Required */}
                       <div className="col-md-6">
                         <label>Passport Photo</label>
                         <input
@@ -746,6 +831,7 @@ export default function NewApplication({ isLoggedIn = false }) {
                           onChange={handleChange}
                         />
                       </div>
+
                       <div className="col-md-6">
                         <label>Signature</label>
                         <input
@@ -755,8 +841,10 @@ export default function NewApplication({ isLoggedIn = false }) {
                           onChange={handleChange}
                         />
                       </div>
+
+                      {/* 10th always */}
                       <div className="col-md-6">
-                        <label>10th MarksSheet</label>
+                        <label>10th Marksheet</label>
                         <input
                           type="file"
                           className="form-control"
@@ -764,15 +852,48 @@ export default function NewApplication({ isLoggedIn = false }) {
                           onChange={handleChange}
                         />
                       </div>
-                      <div className="col-md-6">
-                        <label>12th MarksSheet</label>
-                        <input
-                          type="file"
-                          className="form-control"
-                          name="markSheet12"
-                          onChange={handleChange}
-                        />
-                      </div>
+
+                      {/* 12th */}
+                      {(formData.lastQualification === "12th" ||
+                        formData.lastQualification === "Graduation" ||
+                        formData.lastQualification === "Post Graduation") && (
+                        <div className="col-md-6">
+                          <label>12th Marksheet</label>
+                          <input
+                            type="file"
+                            className="form-control"
+                            name="markSheet12"
+                            onChange={handleChange}
+                          />
+                        </div>
+                      )}
+
+                      {/* Graduation */}
+                      {(formData.lastQualification === "Graduation" ||
+                        formData.lastQualification === "Post Graduation") && (
+                        <div className="col-md-6">
+                          <label>Graduation Marksheet</label>
+                          <input
+                            type="file"
+                            className="form-control"
+                            name="markSheetGrad"
+                            onChange={handleChange}
+                          />
+                        </div>
+                      )}
+
+                      {/* PG */}
+                      {formData.lastQualification === "Post Graduation" && (
+                        <div className="col-md-6">
+                          <label>Post Graduation Marksheet</label>
+                          <input
+                            type="file"
+                            className="form-control"
+                            name="markSheetPG"
+                            onChange={handleChange}
+                          />
+                        </div>
+                      )}
                     </div>
                   </div>
                 )}
@@ -836,7 +957,9 @@ export default function NewApplication({ isLoggedIn = false }) {
                   ) : (
                     <button
                       className="btn btn-success px-5"
-                      onClick={submitForm}
+                      onClick={() => {
+                        if (validateStep()) submitForm();
+                      }}
                     >
                       Submit Application
                     </button>

@@ -197,7 +197,7 @@ export default function AppLayout({ theme, setTheme }) {
                 </Menu.Item>
               </Menu.SubMenu>
 
-              {/* ===== Pre-Examination ===== */}
+              {/* ===== Pre-Examination =====
               <Menu.SubMenu
                 key="Pre-Examination"
                 icon={<IdcardOutlined />}
@@ -210,8 +210,32 @@ export default function AppLayout({ theme, setTheme }) {
                 >
                   Exam Form
                 </Menu.Item>
+              </Menu.SubMenu> */}
+
+              {/* ===== Revaluation ===== */}
+              <Menu.SubMenu
+                key="Revaluation "
+                icon={<IdcardOutlined />}
+                title="Revaluation "
+              >
+                <Menu.Item
+                  key="revaluation-apply"
+                  icon={<TeamOutlined />}
+                  onClick={() => navigate("/student/revaluation-apply")}
+                >
+                  Revaluation Form
+                </Menu.Item>
+
+                 <Menu.Item
+                  key="revaluation-status"
+                  icon={<TeamOutlined />}
+                  onClick={() => navigate("/student/revaluation-status")}
+                >
+                  Revaluation Status
+                </Menu.Item>
               </Menu.SubMenu>
 
+            {/* ===== Syllabus-management ===== */}
               <Menu.SubMenu
                 key="syllabus-management"
                 icon={<FileTextOutlined />}
@@ -237,6 +261,14 @@ export default function AppLayout({ theme, setTheme }) {
                 icon={<CrownOutlined />}
                 title="Admission"
               >
+                <Menu.Item
+                  key="sessionmanagement"
+                  icon={<FileTextOutlined />}
+                  onClick={() => navigate("/admin/sessionmanagement")}
+                >
+                 Session Management
+                </Menu.Item>
+
                 <Menu.Item
                   key="applications"
                   icon={<FileTextOutlined />}
@@ -454,6 +486,22 @@ export default function AppLayout({ theme, setTheme }) {
                 >
                   View Update Syllabus
                 </Menu.Item>
+              </Menu.SubMenu>
+
+               {/* ===== Revaluation ===== */}
+              <Menu.SubMenu
+                key="Revaluation "
+                icon={<IdcardOutlined />}
+                title="Revaluation "
+              >
+                <Menu.Item
+                  key="admin-revaluation"
+                  icon={<TeamOutlined />}
+                  onClick={() => navigate("/admin/admin-revaluation")}
+                >
+                  Revaluation 
+                </Menu.Item>
+
               </Menu.SubMenu>
 
               {/* {---------- Course Management--------} */}

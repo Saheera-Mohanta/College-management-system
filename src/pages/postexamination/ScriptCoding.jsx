@@ -7,6 +7,19 @@ import { useNavigate } from "react-router-dom";
 
 const { Option } = Select;
 
+// 🔹 Script prefix generator
+const getPrefix = (course, branch) => {
+  if (!course || !branch) return "AS";
+
+  const c = course.toUpperCase();
+  const b = branch.toUpperCase().replace(/\s+/g, "");
+
+  if (c === "MBA") return `M${b.substring(0, 3)}`;     // MBA HR → MHR
+  if (c === "BTECH") return `B${b.substring(0, 3)}`;  // BTECH CSE → BCSE
+
+  return `${c.substring(0, 1)}${b.substring(0, 3)}`;
+};
+
 const ScriptCoding = () => {
   const role = localStorage.getItem("role");
   const navigate = useNavigate();
@@ -81,82 +94,86 @@ const ScriptCoding = () => {
   }, [course, branch, semester]);
 
   /* 🔽 Load receipt + validate + generate scripts */
-  useEffect(() => {
-    if (!course || !branch || !semester || !subject) return;
+useEffect(() => {
+  if (!course || !branch || !semester || !subject) return;
 
-    const key = `${course}|${branch}|${semester}|${subject}`;
+  const key = `${course}|${branch}|${semester}|${subject}`;
 
-    const receiptData =
-      JSON.parse(localStorage.getItem("answerScriptReceipt")) || {};
-    const codingData =
-      JSON.parse(localStorage.getItem("answerScriptCoding")) || {};
+  const receiptData =
+    JSON.parse(localStorage.getItem("answerScriptReceipt")) || {};
+  const codingData =
+    JSON.parse(localStorage.getItem("answerScriptCoding")) || {};
 
-    if (codingData[key]?.locked) {
-      message.info("Coding already completed & locked for this subject.");
+  /* 🔒 CASE 1: Coding already locked */
+  if (codingData[key]?.locked) {
+    message.info("Coding already completed & locked for this subject.");
 
-      setScripts(codingData[key].scripts);
-    
+    setScripts(codingData[key].scripts);
 
-      setRows(
-        codingData[key].scripts.reduce((acc, s) => {
-          const found = acc.find((a) => a.centre === s.centre);
-          if (found) found.coded++;
-          else
-            acc.push({
-              key: acc.length,
-              centre: s.centre,
-              received: null,
-              coded: 1,
-              status: "Coded",
-            });
-          return acc;
-        }, []),
-      );
+    setRows(
+      codingData[key].scripts.reduce((acc, s) => {
+        const found = acc.find((a) => a.centre === s.centre);
+        if (found) found.coded++;
+        else
+          acc.push({
+            key: acc.length,
+            centre: s.centre,
+            received: null,
+            coded: 1,
+            status: "Coded",
+          });
+        return acc;
+      }, []),
+    );
 
-      return;
+    setCodingLocked(true);
+    return;
+  }
+
+  /* 🔓 CASE 2: Fresh coding allowed */
+  const receipt = receiptData[key];
+  if (!receipt) return;
+
+  setReceiptInfo(receipt);
+
+  if (!receipt.readyForCoding) {
+    message.error("Receipt has mismatch. Coding not allowed.");
+    setRows([]);
+    setScripts([]);
+    return;
+  }
+
+  /* 🔹 Summary rows */
+  const summaryRows = receipt.rows.map((r, i) => ({
+    key: i,
+    centre: r.centre,
+    received: r.received || 0,
+    coded: 0,
+    status: "Pending",
+  }));
+
+  setRows(summaryRows);
+
+  /* 🔹 Generate scripts with relatable prefix */
+  const prefix = getPrefix(course, branch); // 👈 IMPORTANT
+  let counter = 1;
+  const generatedScripts = [];
+
+  receipt.rows.forEach((r) => {
+    for (let i = 0; i < r.received; i++) {
+      generatedScripts.push({
+        scriptCode: `${prefix}-${String(counter).padStart(4, "0")}`,
+        centre: r.centre,
+        received: 1,
+        status: "PENDING",
+      });
+      counter++;
     }
+  });
 
-    /* 🔓 CASE 2: Fresh coding allowed */
-    const receipt = receiptData[key];
-    if (!receipt) return;
-
-    setReceiptInfo(receipt);
-
-    if (!receipt.readyForCoding) {
-      message.error("Receipt has mismatch. Coding not allowed.");
-      setRows([]);
-      setScripts([]);
-      return;
-    }
-
-    const summaryRows = receipt.rows.map((r, i) => ({
-      key: i,
-      centre: r.centre,
-      received: r.received || 0,
-      coded: 0,
-      status: "Pending",
-    }));
-
-    setRows(summaryRows);
-
-    let counter = 1;
-    const generatedScripts = [];
-
-    receipt.rows.forEach((r) => {
-      for (let i = 0; i < r.received; i++) {
-        generatedScripts.push({
-          scriptCode: `AS-${String(counter).padStart(4, "0")}`,
-          centre: r.centre,
-          received: 1,
-          status: "PENDING",
-        });
-        counter++;
-      }
-    });
-
-    setScripts(generatedScripts);
-    setCodingLocked(false);
-  }, [course, branch, semester, subject]);
+  setScripts(generatedScripts);
+  setCodingLocked(false);
+}, [course, branch, semester, subject]);
 
   /* 🔹 Code centre-wise */
   const handleCode = (key) => {

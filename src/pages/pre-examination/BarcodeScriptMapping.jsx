@@ -19,6 +19,7 @@ const BarcodeMapping = () => {
   const [selectedSemester, setSelectedSemester] = useState("");
   const [selectedSubject, setSelectedSubject] = useState("");
   const [selectedPaper, setSelectedPaper] = useState("");
+  const [selectedBatch, setSelectedBatch] = useState("");
 
   useEffect(() => {
     const data =
@@ -26,12 +27,21 @@ const BarcodeMapping = () => {
     setRequirements(data);
   }, []);
 
+  useEffect(() => {
+    setSelectedBatch("");
+    setSelectedSemester("");
+    setSelectedSubject("");
+    setSelectedPaper("");
+  }, [selectedCourse, selectedBranch]);
+
   // 🔹 FILTERED DATA
   const filteredRequirements = useMemo(() => {
     return requirements.filter((r) => {
       if (selectedCourse && normalize(r.course) !== normalize(selectedCourse))
         return false;
       if (selectedBranch && normalize(r.branch) !== normalize(selectedBranch))
+        return false;
+      if (selectedBatch && normalize(r.batch) !== normalize(selectedBatch))
         return false;
       if (
         selectedSemester &&
@@ -50,6 +60,7 @@ const BarcodeMapping = () => {
     requirements,
     selectedCourse,
     selectedBranch,
+    selectedBatch,
     selectedSemester,
     selectedSubject,
     selectedPaper,
@@ -238,6 +249,20 @@ const BarcodeMapping = () => {
         .map((r) => r.branch),
     ),
   ];
+
+  const batches = [
+    ...new Set(
+      requirements
+        .filter(
+          (r) =>
+            (!selectedCourse || r.course === selectedCourse) &&
+            (!selectedBranch || r.branch === selectedBranch) &&
+            (!selectedBatch || r.batch === selectedBatch),
+        )
+        .map((r) => r.batch),
+    ),
+  ];
+
   const semesters = [
     ...new Set(
       requirements
@@ -256,6 +281,7 @@ const BarcodeMapping = () => {
           (r) =>
             (!selectedCourse || r.course === selectedCourse) &&
             (!selectedBranch || r.branch === selectedBranch) &&
+            (!selectedBatch || r.batch === selectedBatch) &&
             (!selectedSemester || r.semester === selectedSemester),
         )
         .map((r) => r.subject),
@@ -268,6 +294,7 @@ const BarcodeMapping = () => {
           (r) =>
             (!selectedCourse || r.course === selectedCourse) &&
             (!selectedBranch || r.branch === selectedBranch) &&
+            (!selectedBatch || r.batch === selectedBatch) &&
             (!selectedSemester || r.semester === selectedSemester) &&
             (!selectedSubject || r.subject === selectedSubject),
         )
@@ -303,6 +330,24 @@ const BarcodeMapping = () => {
             <option value="">Branch</option>
             {branches.map((b) => (
               <option key={b}>{b}</option>
+            ))}
+          </select>
+
+          <select
+            className="col form-select"
+            value={selectedBatch}
+            onChange={(e) => {
+              setSelectedBatch(e.target.value);
+              setSelectedSemester("");
+              setSelectedSubject("");
+              setSelectedPaper("");
+            }}
+          >
+            <option value="">Batch</option>
+            {batches.map((b) => (
+              <option key={b} value={b}>
+                {b}
+              </option>
             ))}
           </select>
 
@@ -382,13 +427,23 @@ const BarcodeMapping = () => {
               </tbody>
             </table>
 
-            <button className="btn btn-success me-3" onClick={saveStatus}>
-              Save
-            </button>
+            <div className="d-flex align-items-center">
+              <button
+                className="btn btn-success me-3"
+                style={{ width: "250px" }}
+                onClick={saveStatus}
+              >
+                Save
+              </button>
 
-            <button className="btn btn-primary" onClick={downloadReport}>
-              Download PDF
-            </button>
+              <button
+                className="btn btn-primary"
+                style={{ width: "250px" }}
+                onClick={downloadReport}
+              >
+                Download PDF
+              </button>
+            </div>
           </>
         )}
       </div>

@@ -13,6 +13,7 @@ const AdminExamBulkControl = () => {
   const [startDate, setStartDate] = useState(null);
   const [endDate, setEndDate] = useState(null);
   const [examControls, setExamControls] = useState([]);
+  const [batch, setBatch] = useState(null);
 
   // Load courses and exam controls from localStorage
   useEffect(() => {
@@ -38,7 +39,7 @@ const AdminExamBulkControl = () => {
     today <= alreadyAllowed.examEndDate;
 
   const allowExamForm = () => {
-    if (!course || !branch || !semester || !startDate || !endDate) {
+    if (!course || !branch || !batch || !semester || !startDate || !endDate) { 
       message.error("Please select all fields");
       return;
     }
@@ -55,13 +56,13 @@ const AdminExamBulkControl = () => {
 
     // Save exam control
     const newControl = {
-      course: course.trim(),
-      branch: branch.trim(),
-      semester: semester.trim(),
-      examStartDate: startDate,
-      examEndDate: endDate,
-    };
-
+  course: course.trim(),
+  branch: branch.trim(),
+  batch: batch.trim(),
+  semester: semester.trim(),
+  examStartDate: startDate,
+  examEndDate: endDate,
+};
     const updatedControls = [...examControls, newControl];
     setExamControls(updatedControls);
     localStorage.setItem("examControls", JSON.stringify(updatedControls));
@@ -69,7 +70,7 @@ const AdminExamBulkControl = () => {
     // Update applications
     const applications = JSON.parse(localStorage.getItem("applications")) || [];
     const updatedApps = applications.map((app) =>
-      app.course === course && app.branch === branch && app.semester === semester
+      app.course === course && app.branch === branch && app.batch === batch && app.semester === semester
         ? { ...app, examAllowed: true, examStartDate: startDate, examEndDate: endDate }
         : app
     );
@@ -81,6 +82,39 @@ const AdminExamBulkControl = () => {
   // Get branches for selected course
   const branches = course
     ? coursesData.filter((c) => c.courseName === course).map((c) => c.branch)
+    : [];
+
+const batches =
+  course && branch
+    ? [
+        ...new Set(
+          (JSON.parse(localStorage.getItem("applications")) || [])
+            .filter(
+              (a) =>
+                a.course === course &&
+                a.branch === branch &&
+                a.session
+            )
+            .map((a) => {
+              const courseObj = coursesData.find(
+                (c) =>
+                  c.courseName === a.course &&
+                  c.branch === a.branch
+              );
+
+              if (!courseObj) return null;
+
+              const startYear = parseInt(
+                a.session.split("-")[0].trim()
+              );
+              const endYear =
+                startYear + parseInt(courseObj.duration);
+
+              return `${startYear} - ${endYear}`;
+            })
+            .filter(Boolean)
+        ),
+      ]
     : [];
 
   // Get semesters for selected course & branch
@@ -99,6 +133,7 @@ const AdminExamBulkControl = () => {
   return (
     <Card style={{ maxWidth: 540, margin: "30px auto" }}>
       <Title level={3}>Admin – Exam Form Control</Title>
+      {/* Batch */}
 
       {/* Course */}
       <Select
@@ -135,6 +170,25 @@ const AdminExamBulkControl = () => {
           </Option>
         ))}
       </Select>
+
+{/* Batch */}
+<Select
+  placeholder="Select Batch"
+  style={{ width: "100%", marginBottom: 15 }}
+  value={batch}
+  onChange={(value) => {
+    setBatch(value);
+    setSemester(null);
+  }}
+  disabled={!branch}
+>
+  {batches.map((b) => (
+    <Option key={b} value={b}>
+      {b}
+    </Option>
+  ))}
+</Select>
+
 
       {/* Semester */}
       <Select

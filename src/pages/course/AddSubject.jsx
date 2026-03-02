@@ -79,25 +79,26 @@ const CourseSemesterSubjectMaster = () => {
 
   /* ================= ADD COURSE ================= */
   if (addType === "course") {
-    if (courses.find(c => c.courseName === v.courseName && c.branch === v.branch)) {
-      return message.error("This branch already exists for the selected course");
-    }
-
-    const updated = [...courses, { ...v, semesters: {} }];
-    saveData(updated);
-
-    message.success("✅ Course added successfully");
-
-    // 🔗 CONNECT FLOW
-    // setFlowCourse(v.courseName);
-    // setFlowBranch(v.branch);
-
-    // 🔁 MOVE TO NEXT TAB
-    setAddType("semester");
-
-    courseForm.resetFields();
+  if (courses.find(c => c.courseName === v.courseName && c.branch === v.branch)) {
+    return message.error("This branch already exists for the selected course");
   }
 
+  const updated = [
+    ...courses,
+    {
+      ...v,
+      semesters: {},
+      duration: v.duration || 4, // ✅ duration user input se, default 4
+    }
+  ];
+
+  saveData(updated);
+
+  message.success("✅ Course added successfully");
+
+  setAddType("semester");
+  courseForm.resetFields();
+}
   /* ================= ADD SEMESTER ================= */
   else if (addType === "semester") {
     const updated = [...courses];
@@ -483,6 +484,15 @@ const CourseSemesterSubjectMaster = () => {
             >
               <Input />
             </Form.Item>
+
+             <Form.Item
+      label="Duration (in years)"
+      name="duration"
+      rules={[{ required: true, message: "Please enter course duration" }]}
+    >
+      <Input type="number" min={1} max={10} />
+    </Form.Item>
+
             <Form.Item
               label="Branch"
               name="branch"

@@ -10,6 +10,7 @@ import ResetPassword from "./pages/auth/ResetPassword";
 import StudentDashboard from "./pages/dashboard/student/StudentDashboard";
 import AdminDashboard from "./pages/dashboard/admin/AdminDashboard";
 
+import SessionManagement from "./pages/administration/SessionManagement";
 import Applications from "./pages/administration/Applications";
 import DocumentVerification from "./pages/administration/DocumentVerification";
 import InterviewSchedule from "./pages/administration/InterviewSchedule";
@@ -36,7 +37,7 @@ import CreateQuestionPaper from "./pages/pre-examination/CreateQuestionPaper";
 import QuestionPaperDashboard from "./pages/pre-examination/QuestionPaperDashboard";
 import BarcodeScriptMapping from "./pages/pre-examination/BarcodeScriptMapping";
 import CentreQuestionPaperRequirement from "./pages/pre-examination/CentreQuestionPaperRequirement";
-import SeatingDashboard from "./pages/pre-examination/SeatingDashboard";
+import SeatingDashboard from "./pages/pre-examination/SeatingDashboard";  
 import CentreAllocation from "./pages/pre-examination/CentreAllocation";
 import SeatingArrangement from "./pages/pre-examination/SeatingArrangement";
 import SeatingPreview from "./pages/pre-examination/SeatingPreview";
@@ -69,6 +70,12 @@ import StudentScriptMapping from "./pages/postexamination/StudentScriptMapping";
 import ResultProcessing from "./pages/resultprocessing/ResultProcessing";
 import TRSheet from "./pages/resultprocessing/TRSheet";
 import MarkSheet from "./pages/resultprocessing/MarkSheet";
+import ViewPackets from "./pages/postexamination/ViewPackets";
+import OfflineEvaluation from "./pages/postexamination/OfflineEvaluation";
+import MarksEntryVerification from "./pages/postexamination/MarksEntryVerification";
+import RevaluationApply from "./pages/revaluation/RevaluationApply";
+import RevaluationStatus from "./pages/revaluation/RevaluationStatus";
+import AdminRevaluation from "./pages/revaluation/AdminRevaluation";
 
 
 /* LAYOUT & ROUTES */
@@ -105,11 +112,9 @@ function App() {
 
 
         {/* ================= DASHBOARD LAYOUT ================= */}
-        <Route element={
-          <ProtectedRoute allowedRoles={["admin", "student", "teacher"]}>
-            <AppLayout theme={theme} setTheme={setTheme} />
-          </ProtectedRoute>
-        }>
+      
+          <Route element={<ProtectedRoute allowedRoles={["admin", "student", "teacher"]} />}>
+              <Route element={<AppLayout theme={theme} setTheme={setTheme} />}>
 
           {/* STUDENT */}
           <Route path="/dashboard" element={<StudentDashboard />} />
@@ -120,12 +125,15 @@ function App() {
           <Route path="/student/examform" element={<ExamForm />} />
           <Route path="/student/enrollment" element={<IDCardApplication />} />
           <Route path="/student/applicationstatus" element={<ApplicationStatus />} />
-          <Route path="/student/BranchAllotment" element={<BranchAllotment />} />
+          <Route path="/student/branchAllotment" element={<BranchAllotment />} />
           <Route path="/student/notification" element={<Notification />} />
           <Route path="/student/syllabusdownload" element={<SyllabusDownload />} />
+          <Route path="/student/revaluation-apply" element={<RevaluationApply />} />
+          <Route path="/student/revaluation-status" element={<RevaluationStatus />}/>
 
           {/* ADMIN */}
           <Route path="/admin/dashboard" element={<AdminDashboard />} />
+          <Route path="/admin/sessionmanagement" element={<SessionManagement />} />
           <Route path="/admin/applications" element={<Applications />} />
           <Route path="/admin/documentverification" element={<DocumentVerification />} />
           <Route path="/admin/interviewschedule" element={<InterviewSchedule />} />
@@ -148,10 +156,10 @@ function App() {
           <Route path="/admin/questioncreate" element={<CreateQuestionPaper />} />
           <Route path="/admin/question-paper-barcode" element={<BarcodeScriptMapping />} />
           <Route path="/admin/CentreQuestionPaper" element={<CentreQuestionPaperRequirement />} />
-          <Route path="/admin/seatingdashboard" element={< SeatingDashboard />} />
-          <Route path="/admin/centerallocation" element={< CentreAllocation />} />
-          <Route path="/admin/seatingarrangement" element={< SeatingArrangement />} />
-          <Route path="/admin/seatingpreview" element={< SeatingPreview />} />
+          <Route path="/admin/seatingdashboard" element={<SeatingDashboard />} />
+          <Route path="/admin/centerallocation" element={<CentreAllocation />} />
+          <Route path="/admin/seatingarrangement" element={<SeatingArrangement />} />
+          <Route path="/admin/seatingpreview" element={<SeatingPreview />} />
           <Route path="/admin/id-card-verification" element={<IDCardVerification />} />
 
           <Route path="/admin/coursewisesyllabus" element={<CourseWiseSyllabus />} />
@@ -163,6 +171,8 @@ function App() {
           <Route path="/admin/RegistrationReports" element={<RegistrationReports />} />
           <Route path="/admin/CentreReports" element={<CentreReports />} />
           <Route path="/admin/answerscriptreceipt" element={<AnswerScriptReceipt />} />
+          <Route path="/admin/admin-revaluation" element={<AdminRevaluation />} />
+          
 
 
           {/* teacher */}
@@ -176,6 +186,11 @@ function App() {
           <Route path="/teacher/tr-sheet" element={<TRSheet />} />
           <Route path="/teacher/marksheet" element={<MarkSheet />} />
 
+          <Route path="/teacher/view-packets" element={<ViewPackets />}/>
+          <Route path="/teacher/offline-evaluation" element={<OfflineEvaluation />}/>
+          <Route path="/teacher/marksentryverification" element={<MarksEntryVerification />}/>
+          
+          
 
 
 
@@ -187,11 +202,12 @@ function App() {
 
 
           <Route path="/teacher/studentattendance" element={<StudentAttendance />} />
-          <Route path="/teacher/facultyattendance" element={< FacultyAttendance />} />
+          <Route path="/teacher/facultyattendance" element={<FacultyAttendance />} />
           <Route path="/teacher/attendance/report" element={<AttendanceReport />} />
           <Route path="/teacher/timetable" element={<Timetable />} />
 
 
+        </Route>
         </Route>
 
       </Routes>

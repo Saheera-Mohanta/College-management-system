@@ -10,367 +10,388 @@ import {
   Typography,
   Row,
   Col,
-  DatePicker,
+  Checkbox,
 } from "antd";
 import { ArrowLeftOutlined } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
-import dayjs from "dayjs";
 
 const { Option } = Select;
 const { Title } = Typography;
 
 /* ================= HELPERS ================= */
-const normalizeSemester = (s = "") =>
-  s.toString().replace("Sem-", "").trim();
+const normalizeSemester = (s = "") => s.toString().replace("Sem-", "").trim();
 
-const normalizeSubject = (s = "") =>
-  s.split("(")[0].trim();
-
-const startYearMatch = (selectedYear, sessionStart) => {
-  if (!selectedYear) return true;
-  return Number(selectedYear) >= Number(sessionStart);
-};
+const normalizeSubject = (s = "") => s.split("(")[0].trim();
 /* =========================================== */
 
 const StudentScriptMapping = () => {
   const [form] = Form.useForm();
   const navigate = useNavigate();
 
-  const [courses, setCourses] = useState([]);
-  const [branches, setBranches] = useState([]);
-  const [semesters, setSemesters] = useState([]);
-  const [subjects, setSubjects] = useState([]);
-
+  /* Filters */
   const [course, setCourse] = useState("");
   const [branch, setBranch] = useState("");
   const [semester, setSemester] = useState("");
   const [subject, setSubject] = useState("");
 
-  const [selectedYear, setSelectedYear] = useState(null);
+  /* Dropdown data */
+  const [courses, setCourses] = useState([]);
+  const [branches, setBranches] = useState([]);
+  const [semesters, setSemesters] = useState([]);
+  const [subjects, setSubjects] = useState([]);
 
-  const [availableScripts, setAvailableScripts] = useState([]);
+  /* Core data */
   const [mappings, setMappings] = useState([]);
   const [filteredMappings, setFilteredMappings] = useState([]);
+  const [availableScripts, setAvailableScripts] = useState([]);
+  const [availableStudents, setAvailableStudents] = useState([]);
 
-  /* Load saved mappings */
+  /* UI control */
+  const [showTable, setShowTable] = useState(false);
+  const [mappingExists, setMappingExists] = useState(false);
+
+  /* ================= LOAD SAVED MAPPINGS ================= */
   useEffect(() => {
     const saved =
       JSON.parse(localStorage.getItem("studentScriptMappings")) || [];
     setMappings(saved);
   }, []);
 
-  /* Load courses */
+  /* ================= LOAD COURSES ================= */
   useEffect(() => {
-    const codingData =
-      JSON.parse(localStorage.getItem("answerScriptCoding")) || {};
-    const keys = Object.keys(codingData).filter((k) => codingData[k].locked);
+    const coding = JSON.parse(localStorage.getItem("answerScriptCoding")) || {};
+    const keys = Object.keys(coding).filter((k) => coding[k].locked);
     setCourses([...new Set(keys.map((k) => k.split("|")[0]))]);
   }, []);
 
-  /* Branch */
+  /* ================= BRANCH ================= */
   useEffect(() => {
     if (!course) return;
-    const codingData =
-      JSON.parse(localStorage.getItem("answerScriptCoding")) || {};
-    const keys = Object.keys(codingData).filter((k) =>
-      k.startsWith(course + "|")
-    );
+    const coding = JSON.parse(localStorage.getItem("answerScriptCoding")) || {};
+    const keys = Object.keys(coding).filter((k) => k.startsWith(course + "|"));
     setBranches([...new Set(keys.map((k) => k.split("|")[1]))]);
   }, [course]);
 
-  /* Semester */
+  /* ================= SEMESTER ================= */
   useEffect(() => {
     if (!course || !branch) return;
-    const codingData =
-      JSON.parse(localStorage.getItem("answerScriptCoding")) || {};
-    const keys = Object.keys(codingData).filter((k) =>
-      k.startsWith(`${course}|${branch}|`)
+    const coding = JSON.parse(localStorage.getItem("answerScriptCoding")) || {};
+    const keys = Object.keys(coding).filter((k) =>
+      k.startsWith(`${course}|${branch}|`),
     );
     setSemesters([...new Set(keys.map((k) => k.split("|")[2]))]);
   }, [course, branch]);
 
-  /* Subject */
+  /* ================= SUBJECT ================= */
   useEffect(() => {
     if (!course || !branch || !semester) return;
-    const codingData =
-      JSON.parse(localStorage.getItem("answerScriptCoding")) || {};
-    const keys = Object.keys(codingData).filter((k) =>
-      k.startsWith(`${course}|${branch}|${semester}|`)
+    const coding = JSON.parse(localStorage.getItem("answerScriptCoding")) || {};
+    const keys = Object.keys(coding).filter((k) =>
+      k.startsWith(`${course}|${branch}|${semester}|`),
     );
     setSubjects([...new Set(keys.map((k) => k.split("|")[3]))]);
   }, [course, branch, semester]);
 
-  /* Available scripts */
+  /* ================= CHECK MAPPING EXISTS ================= */
+  useEffect(() => {
+    if (!course || !branch || !semester || !subject) return;
+
+    const exists = mappings.some(
+      (m) =>
+        m.course === course &&
+        m.branch === branch &&
+        normalizeSemester(m.semester) === normalizeSemester(semester) &&
+        normalizeSubject(m.subject) === normalizeSubject(subject),
+    );
+
+    setMappingExists(exists);
+    setShowTable(false);
+    setFilteredMappings([]);
+  }, [course, branch, semester, subject, mappings]);
+
+  /* ================= AVAILABLE SCRIPTS ================= */
   useEffect(() => {
     if (!course || !branch || !semester || !subject) return;
 
     const key = `${course}|${branch}|${semester}|${subject}`;
-    const codingData =
-      JSON.parse(localStorage.getItem("answerScriptCoding")) || {};
-    const scripts = codingData[key]?.scripts || [];
-    const usedScripts = mappings.map((m) => m.scriptCode);
+    const coding = JSON.parse(localStorage.getItem("answerScriptCoding")) || {};
+    const scripts = coding[key]?.scripts || [];
 
-    setAvailableScripts(
-      scripts.filter((s) => !usedScripts.includes(s.scriptCode))
-    );
+    const used = mappings.map((m) => m.scriptCode);
+    setAvailableScripts(scripts.filter((s) => !used.includes(s.scriptCode)));
   }, [course, branch, semester, subject, mappings]);
 
-  /* Filter mapped table (FIXED) */
+  /* ================= AVAILABLE STUDENTS ================= */
   useEffect(() => {
-    const filtered = mappings.filter((m) => {
-      return (
-        startYearMatch(selectedYear, m.sessionStart) &&
-        (!course || m.course === course) &&
-        (!branch || m.branch === branch) &&
-        (!semester ||
-          normalizeSemester(m.semester) ===
-            normalizeSemester(semester)) &&
-        (!subject ||
-          normalizeSubject(m.subject) ===
-            normalizeSubject(subject))
-      );
-    });
+    if (!course || !branch || !semester || !subject) return;
 
-    setFilteredMappings(filtered);
-  }, [course, branch, semester, subject, selectedYear, mappings]);
+    const forms = JSON.parse(localStorage.getItem("examForms")) || [];
+    const usedRolls = mappings.map((m) => m.rollNo);
 
-  const onFinish = (values) => {
-    const exists = mappings.find(
-      (m) => m.scriptCode === values.scriptCode || m.rollNo === values.rollNo
+    const filtered = forms.filter(
+      (s) =>
+        s.course === course &&
+        s.branch === branch &&
+        normalizeSemester(s.semester) === normalizeSemester(semester) &&
+        s.subjects.some(
+          (sub) => normalizeSubject(sub.name) === normalizeSubject(subject),
+        ) &&
+        !usedRolls.includes(s.appId),
     );
-    if (exists) {
-      message.error("This Script Code or Student is already mapped!");
+
+    setAvailableStudents(filtered);
+  }, [course, branch, semester, subject, mappings]);
+
+  /* ================= AUTO NAME ================= */
+  // const onRollSelect = (rollNo) => {
+  //   const student = availableStudents.find((s) => s.appId === rollNo);
+  //   if (student) {
+  //     form.setFieldsValue({ studentName: student.name });
+  //   }
+  // };
+
+  /* ================= SUBMIT ================= */
+  const onFinish = (values) => {
+    const { rollNos, scriptCodes } = values;
+
+    if (rollNos.length !== scriptCodes.length) {
+      message.error("Number of students and script codes must be equal");
       return;
     }
 
-    const newEntry = {
-      key: values.scriptCode,
-      ...values,
-      course,
-      branch,
-      semester,
-      subject,
-      sessionStart: selectedYear,
-      status: "MAPPED",
-    };
+    const newEntries = rollNos.map((rollNo, index) => {
+      const student = availableStudents.find((s) => s.appId === rollNo);
 
-    const updated = [...mappings, newEntry];
+      return {
+        key: `${rollNo}-${scriptCodes[index]}`,
+        course,
+        branch,
+        semester,
+        subject,
+        rollNo,
+        studentName: student?.name || "",
+        scriptCode: scriptCodes[index],
+        status: "MAPPED",
+      };
+    });
+
+    const updated = [...mappings, ...newEntries];
+
     setMappings(updated);
-    localStorage.setItem(
-      "studentScriptMappings",
-      JSON.stringify(updated)
-    );
+    localStorage.setItem("studentScriptMappings", JSON.stringify(updated));
 
-    message.success("Script mapped successfully");
+    message.success("Students mapped with script codes");
+
     form.resetFields();
   };
 
+  /* ================= SEARCH ================= */
+  const handleSearch = () => {
+    const filtered = mappings.filter(
+      (m) =>
+        m.course === course &&
+        m.branch === branch &&
+        normalizeSemester(m.semester) === normalizeSemester(semester) &&
+        normalizeSubject(m.subject) === normalizeSubject(subject),
+    );
+
+    setFilteredMappings(filtered);
+    setShowTable(true);
+  };
+
+  /* ================= TABLE ================= */
   const columns = [
-    { title: "Script Code", dataIndex: "scriptCode" },
     { title: "Roll No", dataIndex: "rollNo" },
     { title: "Student Name", dataIndex: "studentName" },
+    {
+      title: "Script Code",
+      dataIndex: "scriptCode",
+      render: (v) => <Tag color="blue">{v}</Tag>,
+    },
     { title: "Subject", dataIndex: "subject" },
-    { title: "Session Start", dataIndex: "sessionStart" },
     {
       title: "Status",
-      dataIndex: "status",
-      render: (s) => <Tag color="green">{s}</Tag>,
+      render: () => <Tag color="green">MAPPED</Tag>,
     },
   ];
 
-  const allStudents = JSON.parse(localStorage.getItem("applications")) || [];
+ return (
+  <Card>
+    {/* HEADER */}
+    <Row
+      justify="space-between"
+      align="middle"
+      gutter={[8, 8]}
+      style={{ flexWrap: "wrap" }}
+    >
+      <Col xs={24} sm={18}>
+        <Title level={3} style={{ marginBottom: 0 }}>
+          Student ↔ Answer Script Mapping
+        </Title>
+      </Col>
 
-  const availableStudents = allStudents
-    .filter((a) => !mappings.some((m) => m.rollNo === a.rollNo))
-    .filter(
-      (a) =>
-        a.course === course &&
-        a.branch === branch &&
-        normalizeSemester(a.semester) === normalizeSemester(semester) &&
-        normalizeSubject(a.subject) === normalizeSubject(subject) &&
-        startYearMatch(selectedYear, a.sessionStart)
-    );
-
-  return (
-    <Card>
-      {/* HEADER */}
-      <Row align="middle" justify="space-between" gutter={[8, 8]}>
-        <Col xs={24} sm={18}>
-          <Title level={3} style={{ margin: 0 }}>
-            Student ↔ Answer Script Mapping
-          </Title>
-        </Col>
-        <Col xs={24} sm={6} style={{ textAlign: "right" }}>
-          <Button
-            type="primary"
-            ghost
-            icon={<ArrowLeftOutlined />}
-            onClick={() => navigate(-1)}
-            block
-          >
-            Back
-          </Button>
-        </Col>
-      </Row>
-
-      {/* FILTERS */}
-      <Row gutter={[8, 8]} style={{ marginTop: 16 }}>
-        <Col xs={24} md={6}>
-          <DatePicker
-            picker="year"
-            style={{ width: "100%" }}
-            placeholder="Admission Year"
-            value={selectedYear ? dayjs(String(selectedYear), "YYYY") : null}
-            onChange={(d) =>
-              setSelectedYear(d ? d.year() : null)
-            }
-          />
-        </Col>
-
-        <Col xs={24} md={6}>
-          <Select
-            placeholder="Course"
-            value={course}
-            style={{ width: "100%" }}
-            onChange={(v) => {
-              setCourse(v);
-              setBranch("");
-              setSemester("");
-              setSubject("");
-            }}
-          >
-            {courses.map((c) => (
-              <Option key={c} value={c}>{c}</Option>
-            ))}
-          </Select>
-        </Col>
-
-        <Col xs={24} md={6}>
-          <Select
-            placeholder="Branch"
-            value={branch}
-            disabled={!course}
-            style={{ width: "100%" }}
-            onChange={(v) => {
-              setBranch(v);
-              setSemester("");
-              setSubject("");
-            }}
-          >
-            {branches.map((b) => (
-              <Option key={b} value={b}>{b}</Option>
-            ))}
-          </Select>
-        </Col>
-
-        <Col xs={24} md={6}>
-          <Select
-            placeholder="Semester"
-            value={semester}
-            disabled={!branch}
-            style={{ width: "100%" }}
-            onChange={(v) => {
-              setSemester(v);
-              setSubject("");
-            }}
-          >
-            {semesters.map((s) => (
-              <Option key={s} value={s}>{s}</Option>
-            ))}
-          </Select>
-        </Col>
-      </Row>
-
-      <Row gutter={[8, 8]} style={{ marginTop: 8 }}>
-        <Col xs={24} md={6}>
-          <Select
-            placeholder="Subject"
-            value={subject}
-            disabled={!semester}
-            style={{ width: "100%" }}
-            onChange={(v) => setSubject(v)}
-          >
-            {subjects.map((s) => (
-              <Option key={s} value={s}>{s}</Option>
-            ))}
-          </Select>
-        </Col>
-      </Row>
-
-      {/* FORM */}
-      {subject && availableScripts.length > 0 && availableStudents.length > 0 && (
-        <Form
-          layout="vertical"
-          form={form}
-          onFinish={onFinish}
-          style={{ marginTop: 24 }}
+      <Col xs={24} sm={6} style={{ textAlign: "right" }}>
+        <Button
+          icon={<ArrowLeftOutlined />}
+          onClick={() => navigate(-1)}
+          block={window.innerWidth < 576}
         >
-          <Row gutter={[8, 8]}>
-            <Col xs={24} md={12}>
-              <Form.Item
-                label="Answer Script Code"
-                name="scriptCode"
-                rules={[{ required: true }]}
-              >
-                <Select>
-                  {availableScripts.map((s) => (
-                    <Option key={s.scriptCode} value={s.scriptCode}>
-                      {s.scriptCode}
-                    </Option>
-                  ))}
-                </Select>
-              </Form.Item>
-            </Col>
+          Back
+        </Button>
+      </Col>
+    </Row>
 
-            <Col xs={24} md={12}>
-              <Form.Item
-                label="Roll Number"
-                name="rollNo"
-                rules={[{ required: true }]}
-              >
-                <Select>
-                  {availableStudents.map((a) => (
-                    <Option key={a.rollNo} value={a.rollNo}>
-                      {a.rollNo}
-                    </Option>
-                  ))}
-                </Select>
-              </Form.Item>
-            </Col>
+    {/* FILTERS */}
+    <Row gutter={[8, 8]} style={{ marginTop: 16 }}>
+      <Col xs={24} sm={12} md={6}>
+        <Select
+          placeholder="Course"
+          value={course}
+          onChange={setCourse}
+          style={{ width: "100%" }}
+        >
+          {courses.map((c) => (
+            <Option key={c}>{c}</Option>
+          ))}
+        </Select>
+      </Col>
 
-            <Col xs={24}>
-              <Form.Item
-                label="Student Name"
-                name="studentName"
-                rules={[{ required: true }]}
-              >
-                <Select>
-                  {availableStudents.map((a) => (
-                    <Option key={a.appId} value={a.fullName}>
-                      {a.fullName}
-                    </Option>
-                  ))}
-                </Select>
-              </Form.Item>
-            </Col>
-          </Row>
+      <Col xs={24} sm={12} md={6}>
+        <Select
+          placeholder="Branch"
+          value={branch}
+          onChange={setBranch}
+          disabled={!course}
+          style={{ width: "100%" }}
+        >
+          {branches.map((b) => (
+            <Option key={b}>{b}</Option>
+          ))}
+        </Select>
+      </Col>
 
-          <Button type="primary" htmlType="submit" block>
-            Map Script
+      <Col xs={24} sm={12} md={6}>
+        <Select
+          placeholder="Semester"
+          value={semester}
+          onChange={setSemester}
+          disabled={!branch}
+          style={{ width: "100%" }}
+        >
+          {semesters.map((s) => (
+            <Option key={s}>{s}</Option>
+          ))}
+        </Select>
+      </Col>
+
+      <Col xs={24} sm={12} md={6}>
+        <Select
+          placeholder="Subject"
+          value={subject}
+          onChange={setSubject}
+          disabled={!semester}
+          style={{ width: "100%" }}
+        >
+          {subjects.map((s) => (
+            <Option key={s}>{s}</Option>
+          ))}
+        </Select>
+      </Col>
+    </Row>
+
+    {/* SEARCH BUTTON */}
+    {mappingExists && (
+      <Row style={{ marginTop: 16 }}>
+        <Col xs={24} sm={8}>
+          <Button type="primary" onClick={handleSearch} block>
+            Search Mappings
           </Button>
-        </Form>
-      )}
+        </Col>
+      </Row>
+    )}
 
-      {/* TABLE */}
+    {/* FORM */}
+    {!mappingExists && subject && (
+      <Form
+        form={form}
+        layout="vertical"
+        onFinish={onFinish}
+        style={{ marginTop: 24 }}
+      >
+        <Row gutter={[8, 8]}>
+          <Col xs={24} md={8}>
+            <Form.Item
+              label="Script Codes"
+              name="scriptCodes"
+              rules={[{ required: true, message: "Select script codes" }]}
+            >
+              <Select
+                mode="multiple"
+                placeholder="Select Script Codes"
+                maxTagCount="responsive"
+                showSearch
+                filterOption={(input, option) =>
+                  option?.value
+                    ?.toLowerCase()
+                    .includes(input.toLowerCase())
+                }
+              >
+                {availableScripts.map((s) => (
+                  <Option
+                    key={s.scriptCode}
+                    value={s.scriptCode}
+                    label={s.scriptCode}
+                  >
+                    <Checkbox style={{ pointerEvents: "none" }}>
+                      {s.scriptCode}
+                    </Checkbox>
+                  </Option>
+                ))}
+              </Select>
+            </Form.Item>
+          </Col>
+
+          <Col xs={24} md={8}>
+            <Form.Item
+              label="Roll No(s)"
+              name="rollNos"
+              rules={[{ required: true, message: "Select students" }]}
+            >
+              <Select mode="multiple" placeholder="Select students">
+                {availableStudents.map((s) => (
+                  <Option key={s.appId} value={s.appId}>
+                    {s.appId} – {s.name}
+                  </Option>
+                ))}
+              </Select>
+            </Form.Item>
+          </Col>
+
+          <Col xs={24} md={8}>
+            <Form.Item label="Student Name" name="studentName">
+              <input disabled className="ant-input" />
+            </Form.Item>
+          </Col>
+        </Row>
+
+        <Button type="primary" htmlType="submit" block>
+          Map Script
+        </Button>
+      </Form>
+    )}
+
+    {/* TABLE */}
+    {showTable && (
       <Table
         columns={columns}
         dataSource={filteredMappings}
-        style={{ marginTop: 30 }}
+        style={{ marginTop: 24 }}
         pagination={false}
-        scroll={{ x: 900 }}
+        scroll={{ x: "max-content" }}
       />
-    </Card>
-  );
+    )}
+  </Card>
+);
 };
 
 export default StudentScriptMapping;
