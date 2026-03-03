@@ -12,75 +12,127 @@ const CentreAllocation = () => {
   const [students, setStudents] = useState([]);
   const [selectedStudents, setSelectedStudents] = useState([]);
   const [centreName, setCentreName] = useState("");
+  const [batch, setBatch] = useState("");
 
   const [course, setCourse] = useState("");
   const [branch, setBranch] = useState("");
   const [semester, setSemester] = useState("");
   const [exam] = useState("Mid Semester");
-    const [alreadyAllocated, setAlreadyAllocated] = useState(false);
+  const [subject, setSubject] = useState("");
+  // const [paperBarcodes, setPaperBarcodes] = useState([]);
+
+  const [alreadyAllocated, setAlreadyAllocated] = useState(false);
 
   const navigate = useNavigate();
   const courses = JSON.parse(localStorage.getItem("courses")) || [];
+  const currentUser = JSON.parse(localStorage.getItem("currentUser"));
+  const isAdmin = currentUser?.role === "admin";
 
+  /* Reset filters on change */
   useEffect(() => {
     setBranch("");
     setSemester("");
+    setBatch("");
+    setSubject("");
     setStudents([]);
     setSelectedStudents([]);
-    setCentreName("");
+    // setPaperBarcodes([]);
   }, [course]);
 
-useEffect(() => {
-  if (!course || !branch || !semester) return;
+  useEffect(() => {
+    setSemester("");
+    setBatch("");
+    setSubject("");
+    setStudents([]);
+    setSelectedStudents([]);
+    // setPaperBarcodes([]);
+  }, [branch]);
 
-  const apps = JSON.parse(localStorage.getItem("applications")) || [];
-  const examForms = JSON.parse(localStorage.getItem("examForms")) || [];
+  useEffect(() => {
+    setBatch("");
+    setSubject("");
+    setStudents([]);
+    setSelectedStudents([]);
+    // setPaperBarcodes([]);
+  }, [semester]);
 
-  const semesterKey = normalizeSemester(semester); // "1"
+  useEffect(() => {
+    if (!course || !branch || !semester) return;
 
-  const eligibleAppIds = examForms
-    .filter(
-      (f) =>
-        f.course === course &&
-        f.branch === branch &&
-        String(f.semester) === semesterKey
-    )
-    .map((f) => f.appId);
+    const apps = JSON.parse(localStorage.getItem("applications")) || [];
+    const examForms = JSON.parse(localStorage.getItem("examForms")) || [];
 
-  const filtered = apps.filter(
-    (s) =>
-      s.course === course &&
-      s.branch === branch &&
-      eligibleAppIds.includes(s.appId)
-  );
+    const semesterKey = normalizeSemester(semester);
 
-  setStudents(filtered);
-}, [course, branch, semester]);
+    const eligibleAppIds = examForms
+      .filter(
+        (f) =>
+          f.course === course &&
+          f.branch === branch &&
+          String(f.semester) === semesterKey
+      )
+      .map((f) => f.appId);
 
-useEffect(() => {
-  if (!course || !branch || !semester) return;
+    const filtered = apps.filter(
+      (s) =>
+        s.course === course &&
+        s.branch === branch &&
+        s.batch === batch &&
+        eligibleAppIds.includes(s.appId)
+    );
 
-  const allocations =
-    JSON.parse(localStorage.getItem("centreAllocations")) || [];
+    setStudents(filtered);
+  }, [course, branch, semester, batch]);
 
-  const exists = allocations.find(
-    (a) =>
-      a.exam === exam &&
-      a.course === course &&
-      a.branch === branch &&
-      normalizeSemester(a.semester) === normalizeSemester(semester)
-  );
+  /* Auto-fill centre and check allocation */
+  useEffect(() => {
+    if (!course || !branch || !semester || !batch) return;
 
-  if (exists) {
-    setAlreadyAllocated(true);
-    setSelectedStudents(exists.students); // previously allocated students tick honge
-  } else {
-    setAlreadyAllocated(false);
-  }
-}, [course, branch, semester, exam]);
+    const requirements =
+      JSON.parse(localStorage.getItem("questionPaperRequirements")) || [];
+    const semKey = normalizeSemester(semester);
 
+    const reqMatch = requirements.find(
+      (r) =>
+        r.course === course &&
+        r.branch === branch &&
+        r.batch === batch &&
+        String(r.semester) === semKey
+    );
 
+    if (reqMatch && reqMatch.requirements?.length > 0) {
+      setCentreName(reqMatch.requirements[0].centreName);
+    } else {
+      setCentreName("");
+    }
 
+    const allocations =
+      JSON.parse(localStorage.getItem("centreAllocations")) || [];
+
+    const allocMatch = allocations.find(
+      (a) =>
+        a.course === course &&
+        a.branch === branch &&
+        a.batch === batch &&
+        String(normalizeSemester(a.semester)) === semKey
+    );
+
+    setAlreadyAllocated(!!allocMatch);
+  }, [course, branch, semester, batch]);
+
+  /* Load barcodes for selected subject */
+  useEffect(() => {
+    if (!course || !branch || !semester || !subject || !centreName) {
+      // setPaperBarcodes([]);
+      return;
+    }
+
+   
+
+    // setPaperBarcodes(match?.barcodes || []);
+  }, [course, branch, semester, subject, centreName]);
+
+  /* COURSE, BRANCH, SEMESTER, BATCH, SUBJECT LISTS */
   const courseList = [...new Set(courses.map((c) => c.courseName))];
 
   const branches = [
@@ -94,52 +146,72 @@ useEffect(() => {
       ?.semesters || {}
   );
 
-  const toggleStudent = (appId) => {
+  const batches = [
+    ...new Set(
+      (JSON.parse(localStorage.getItem("applications")) || [])
+        .filter((a) => a.course === course && a.branch === branch && a.batch)
+        .map((a) => a.batch)
+    ),
+  ];
+
+  const barcodeData = JSON.parse(localStorage.getItem("barcodeData")) || [];
+
+  const subjects = [
+    ...new Set(
+      barcodeData
+        .filter(
+          (d) =>
+            d.course === course &&
+            d.branch === branch &&
+            String(d.semester) === normalizeSemester(semester) &&
+            d.dispatched === true
+        )
+        .map((d) => d.subject)
+    ),
+  ];
+
+  const toggleStudent = (rollNo) => {
     setSelectedStudents((prev) =>
-      prev.includes(appId)
-        ? prev.filter((id) => id !== appId)
-        : [...prev, appId]
+      prev.includes(rollNo)
+        ? prev.filter((id) => id !== rollNo)
+        : [...prev, rollNo]
     );
   };
 
- const saveAllocation = () => {
-  if (alreadyAllocated) {
-    alert("Centre already allocated for this Course / Branch / Semester");
-    return;
-  }
+  /* Save Allocation */
+  const saveAllocation = () => {
+    if (alreadyAllocated) {
+      alert("Centre already allocated for this Course / Branch / Semester");
+      return;
+    }
 
-  if (!centreName || selectedStudents.length === 0) {
-    alert("Please select centre and students");
-    return;
-  }
+    if (!centreName || selectedStudents.length === 0) {
+      alert("Please select centre and students");
+      return;
+    }
 
-  const allocations =
-    JSON.parse(localStorage.getItem("centreAllocations")) || [];
+    const allocations =
+      JSON.parse(localStorage.getItem("centreAllocations")) || [];
 
-  allocations.push({
-    exam,
-    course,
-    branch,
-    semester,
-    centreName,
-    students: selectedStudents,
-    createdAt: new Date().toISOString(),
-  });
+    allocations.push({
+      exam,
+      course,
+      branch,
+      semester,
+      batch,
+      subject,
+      centreName,
+      students: selectedStudents,
+      createdAt: new Date().toISOString(),
+    });
 
-  localStorage.setItem("centreAllocations", JSON.stringify(allocations));
-  alert("Centre allocated successfully!");
-  setAlreadyAllocated(true);
-};
-
+    localStorage.setItem("centreAllocations", JSON.stringify(allocations));
+    alert("Centre allocated successfully!");
+    setAlreadyAllocated(true);
+  };
 
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        // background: "linear-gradient(135deg, #061826, #0b2a3d)",
-        padding: "30px",
-      }}
-    >
+    <div style={{ minHeight: "100vh", padding: "30px" }}>
       <div className="container">
         <div className="card shadow-lg border-0">
           {/* HEADER */}
@@ -213,13 +285,46 @@ useEffect(() => {
                 </select>
               </div>
 
-              <div className="col-md-3">
+              <div className="col-md-3 ">
+                <label className="fw-bold">Subject / Paper</label>
+                <select
+                  className="form-select"
+                  value={subject}
+                  disabled={!semester || subjects.length === 0}
+                  onChange={(e) => setSubject(e.target.value)}
+                >
+                  <option value="">Select Subject</option>
+                  {subjects.map((sub) => (
+                    <option key={sub} value={sub}>
+                      {sub}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="col-md-3 mt-2">
+                <label className="fw-bold">Batch</label>
+                <select
+                  className="form-select"
+                  value={batch}
+                  disabled={!semester}
+                  onChange={(e) => setBatch(e.target.value)}
+                >
+                  <option value="">Select Batch</option>
+                  {batches.map((b) => (
+                    <option key={b} value={b}>
+                      {b}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="col-md-3 mt-2">
                 <label className="fw-bold">Centre Name</label>
                 <input
                   className="form-control"
-                  placeholder="Enter Centre Name"
                   value={centreName}
-                  onChange={(e) => setCentreName(e.target.value)}
+                  disabled={isAdmin}
                 />
               </div>
             </div>
@@ -230,7 +335,7 @@ useEffect(() => {
                 <thead className="table-dark">
                   <tr>
                     <th>Select</th>
-                    <th>App ID</th>
+                    <th>Roll No</th>
                     <th>Name</th>
                     <th>Course</th>
                     <th>Branch</th>
@@ -245,15 +350,15 @@ useEffect(() => {
                     </tr>
                   ) : (
                     students.map((s) => (
-                      <tr key={s.appId}>
+                      <tr key={s.rollNo}>
                         <td>
                           <input
                             type="checkbox"
-                            checked={selectedStudents.includes(s.appId)}
-                            onChange={() => toggleStudent(s.appId)}
+                            checked={selectedStudents.includes(s.rollNo)}
+                            onChange={() => toggleStudent(s.rollNo)}
                           />
                         </td>
-                        <td>{s.appId}</td>
+                        <td>{s.rollNo}</td>
                         <td>{s.fullName}</td>
                         <td>{s.course}</td>
                         <td>{s.branch}</td>
@@ -264,14 +369,15 @@ useEffect(() => {
               </table>
             </div>
 
-           <button
-  className="btn btn-success mt-3"
-  onClick={saveAllocation}
-  disabled={alreadyAllocated}
->
-  {alreadyAllocated ? "Already Allocated" : "Save Centre Allocation"}
-</button>
-
+            <button
+              className="btn btn-success mt-3"
+              onClick={saveAllocation}
+              disabled={alreadyAllocated}
+            >
+              {alreadyAllocated
+                ? "Already Allocated"
+                : "Save Centre Allocation"}
+            </button>
           </div>
         </div>
       </div>

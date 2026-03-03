@@ -214,7 +214,7 @@ export default function AppLayout({ theme, setTheme }) {
 
               {/* ===== Revaluation ===== */}
               <Menu.SubMenu
-                key="Revaluation "
+                key="revaluation "
                 icon={<IdcardOutlined />}
                 title="Revaluation "
               >
@@ -566,7 +566,6 @@ export default function AppLayout({ theme, setTheme }) {
                   icon={<CheckCircleOutlined />}
                   onClick={() => navigate("/admin/question-paper-barcode")}
                 >
-                  Question Paper
                   Question Paper
                 </Menu.Item>
               </Menu.SubMenu>

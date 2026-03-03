@@ -1,6 +1,6 @@
-import { Navigate } from "react-router-dom";
+import { Navigate, Outlet } from "react-router-dom";
 
-const ProtectedRoute = ({ allowedRoles = [], children }) => {
+const ProtectedRoute = ({ allowedRoles = [] }) => {
   const isAuth = localStorage.getItem("auth") === "true";
   const userRole = localStorage.getItem("role");
 
@@ -12,7 +12,7 @@ const ProtectedRoute = ({ allowedRoles = [], children }) => {
     return <Navigate to="/unauthorized" replace />;
   }
 
-  return children;
+  return <Outlet />;
 };
 
 export default ProtectedRoute;

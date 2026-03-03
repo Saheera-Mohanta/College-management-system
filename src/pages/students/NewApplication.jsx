@@ -200,7 +200,7 @@ export default function NewApplication({ isLoggedIn = false }) {
     const sessions = JSON.parse(localStorage.getItem("sessions")) || [];
 
     // 🔹 active / current session find karo
-    const currentSession = sessions.find((s) => s.admissionOpen === false);
+    const currentSession = sessions.find((s) => s.admissionOpen === true);
 
     if (currentSession) {
 

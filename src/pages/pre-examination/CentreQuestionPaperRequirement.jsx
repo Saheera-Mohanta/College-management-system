@@ -94,43 +94,6 @@ const CentreQuestionPaperRequirement = () => {
         )
       : [];
 
-  // ---------------- AUTO-FETCH CENTRES ----------------
-  useEffect(() => {
-    if (
-      !selectedCourse ||
-      !selectedBranch ||
-      !selectedSemester ||
-      !selectedSubject
-    )
-      return;
-
-    const storedTimetable = JSON.parse(localStorage.getItem("timetable")) || [];
-
-    const centresFromTimetable = storedTimetable
-      .filter(
-        (t) =>
-          t.course === selectedCourse &&
-          t.branch === selectedBranch &&
-          t.semester.toString() === selectedSemester.toString() &&
-          t.subjectName === selectedSubject &&
-          t.examCenter,
-      )
-      .map((t) => t.examCenter);
-
-    const uniqueCenters = Array.from(new Set(centresFromTimetable)).map(
-      (name) => ({
-        centreName: name,
-        quantity: 0,
-      }),
-    );
-
-    setCentres(
-      uniqueCenters.length > 0
-        ? uniqueCenters
-        : [{ centreName: "", quantity: 0 }],
-    );
-  }, [selectedCourse, selectedBranch, selectedSemester, selectedSubject]);
-
   // ---------------- HANDLERS ----------------
   const handleCentreChange = (index, value) => {
     const updated = [...centres];
@@ -143,7 +106,7 @@ const CentreQuestionPaperRequirement = () => {
     if (
       !selectedCourse ||
       !selectedBranch ||
-      !selectedBatch || 
+      !selectedBatch ||
       !selectedSemester ||
       !selectedSubject ||
       !selectedPaperId
@@ -176,7 +139,7 @@ const CentreQuestionPaperRequirement = () => {
       paperTitle: paper.title,
       course: selectedCourse,
       branch: selectedBranch,
-        batch: selectedBatch,  
+      batch: selectedBatch,
       semester: selectedSemester,
       subject: selectedSubject,
       requirements: centres.map((c) => ({
@@ -217,7 +180,7 @@ const CentreQuestionPaperRequirement = () => {
 
     setSelectedCourse(r.course);
     setSelectedBranch(r.branch);
-    setSelectedBatch(r.batch || "");  
+    setSelectedBatch(r.batch || "");
     setSelectedSemester(r.semester.toString());
     setSelectedSubject(r.subject);
     setSelectedPaperId(r.paperTitle);
@@ -243,9 +206,6 @@ const CentreQuestionPaperRequirement = () => {
       r.subject.toLowerCase().includes(searchText.toLowerCase()) ||
       r.paperTitle.toLowerCase().includes(searchText.toLowerCase()),
   );
-
-  // ---------------- TOTAL QUANTITY ----------------
-  const totalQuantity = centres.reduce((sum, c) => sum + (c.quantity || 0), 0);
 
   // ---------------- RENDER ----------------
   return (
@@ -361,16 +321,21 @@ const CentreQuestionPaperRequirement = () => {
         )}
 
         {/* CENTRES */}
-        <h5 className="mt-3">Centres (auto-fetched from timetable)</h5>
-
-        <div className="mb-2">
-          <span className="fw-bold ms-3">Total Copies: {totalQuantity}</span>
-        </div>
+        <h5 className="mt-3">Add Centre Name and Quantity</h5>
 
         {centres.map((c, i) => (
           <div className="row g-2 mb-2" key={i}>
             <div className="col-md-8">
-              <input className="form-control" value={c.centreName} disabled />
+              <input
+                className="form-control"
+                placeholder="Centre Name"
+                value={c.centreName}
+                onChange={(e) => {
+                  const updated = [...centres];
+                  updated[i].centreName = e.target.value;
+                  setCentres(updated);
+                }}
+              />
             </div>
             <div className="col-md-4">
               <input
@@ -473,3 +438,4 @@ const CentreQuestionPaperRequirement = () => {
 };
 
 export default CentreQuestionPaperRequirement;
+  
