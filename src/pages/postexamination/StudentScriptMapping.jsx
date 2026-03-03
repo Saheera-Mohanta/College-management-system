@@ -30,12 +30,14 @@ const StudentScriptMapping = () => {
 
   /* Filters */
   const [course, setCourse] = useState("");
+  const [batch, setBatch] = useState("");
   const [branch, setBranch] = useState("");
   const [semester, setSemester] = useState("");
   const [subject, setSubject] = useState("");
 
   /* Dropdown data */
   const [courses, setCourses] = useState([]);
+  const [batches, setBatches] = useState([]);  
   const [branches, setBranches] = useState([]);
   const [semesters, setSemesters] = useState([]);
   const [subjects, setSubjects] = useState([]);
@@ -64,41 +66,62 @@ const StudentScriptMapping = () => {
     setCourses([...new Set(keys.map((k) => k.split("|")[0]))]);
   }, []);
 
+  /* ================= BATCH ================= */
+useEffect(() => {
+  if (!course) return;
+
+  const forms = JSON.parse(localStorage.getItem("examForms")) || [];
+  const filtered = forms.filter((f) => f.course === course);
+
+  setBatches([...new Set(filtered.map((f) => f.batch))]);
+
+  // reset downstream
+  setBatch("");
+  setBranch("");
+  setSemester("");
+  setSubject("");
+}, [course]);
+
   /* ================= BRANCH ================= */
-  useEffect(() => {
-    if (!course) return;
-    const coding = JSON.parse(localStorage.getItem("answerScriptCoding")) || {};
-    const keys = Object.keys(coding).filter((k) => k.startsWith(course + "|"));
-    setBranches([...new Set(keys.map((k) => k.split("|")[1]))]);
-  }, [course]);
+useEffect(() => {
+  if (!course || !batch) return;
+
+  const coding = JSON.parse(localStorage.getItem("answerScriptCoding")) || {};
+  const keys = Object.keys(coding).filter((k) =>
+    k.startsWith(course + "|")
+  );
+
+  setBranches([...new Set(keys.map((k) => k.split("|")[1]))]);
+}, [course, batch]);
 
   /* ================= SEMESTER ================= */
   useEffect(() => {
-    if (!course || !branch) return;
+    if (!course || !batch || !branch) return;
     const coding = JSON.parse(localStorage.getItem("answerScriptCoding")) || {};
     const keys = Object.keys(coding).filter((k) =>
       k.startsWith(`${course}|${branch}|`),
     );
     setSemesters([...new Set(keys.map((k) => k.split("|")[2]))]);
-  }, [course, branch]);
+  }, [course, batch, branch]);
 
   /* ================= SUBJECT ================= */
   useEffect(() => {
-    if (!course || !branch || !semester) return;
+    if (!course || !batch || !branch || !semester) return;
     const coding = JSON.parse(localStorage.getItem("answerScriptCoding")) || {};
     const keys = Object.keys(coding).filter((k) =>
       k.startsWith(`${course}|${branch}|${semester}|`),
     );
     setSubjects([...new Set(keys.map((k) => k.split("|")[3]))]);
-  }, [course, branch, semester]);
+  }, [course,batch, branch, semester]);
 
   /* ================= CHECK MAPPING EXISTS ================= */
-  useEffect(() => {
-    if (!course || !branch || !semester || !subject) return;
+   useEffect(() => {
+  if (!course || !batch || !branch || !semester || !subject) return;
 
     const exists = mappings.some(
       (m) =>
         m.course === course &&
+        m.batch === batch && 
         m.branch === branch &&
         normalizeSemester(m.semester) === normalizeSemester(semester) &&
         normalizeSubject(m.subject) === normalizeSubject(subject),
@@ -107,23 +130,22 @@ const StudentScriptMapping = () => {
     setMappingExists(exists);
     setShowTable(false);
     setFilteredMappings([]);
-  }, [course, branch, semester, subject, mappings]);
+  }, [course, batch, branch, semester, subject, mappings]);
 
   /* ================= AVAILABLE SCRIPTS ================= */
   useEffect(() => {
-    if (!course || !branch || !semester || !subject) return;
-
-    const key = `${course}|${branch}|${semester}|${subject}`;
+    if (!course || !batch || !branch || !semester || !subject) return;
+    const key = `${course}|${branch}|Sem-${normalizeSemester(semester)}|${subject}`;
     const coding = JSON.parse(localStorage.getItem("answerScriptCoding")) || {};
     const scripts = coding[key]?.scripts || [];
 
     const used = mappings.map((m) => m.scriptCode);
     setAvailableScripts(scripts.filter((s) => !used.includes(s.scriptCode)));
-  }, [course, branch, semester, subject, mappings]);
+  }, [course, batch, branch, semester, subject, mappings]);
 
   /* ================= AVAILABLE STUDENTS ================= */
   useEffect(() => {
-    if (!course || !branch || !semester || !subject) return;
+    if (!course || !batch || !branch || !semester || !subject) return;
 
     const forms = JSON.parse(localStorage.getItem("examForms")) || [];
     const usedRolls = mappings.map((m) => m.rollNo);
@@ -131,6 +153,7 @@ const StudentScriptMapping = () => {
     const filtered = forms.filter(
       (s) =>
         s.course === course &&
+        s.batch === batch &&   
         s.branch === branch &&
         normalizeSemester(s.semester) === normalizeSemester(semester) &&
         s.subjects.some(
@@ -165,6 +188,7 @@ const StudentScriptMapping = () => {
       return {
         key: `${rollNo}-${scriptCodes[index]}`,
         course,
+        batch,  
         branch,
         semester,
         subject,
@@ -190,6 +214,7 @@ const StudentScriptMapping = () => {
     const filtered = mappings.filter(
       (m) =>
         m.course === course &&
+        m.batch === batch && 
         m.branch === branch &&
         normalizeSemester(m.semester) === normalizeSemester(semester) &&
         normalizeSubject(m.subject) === normalizeSubject(subject),
@@ -257,11 +282,26 @@ const StudentScriptMapping = () => {
       </Col>
 
       <Col xs={24} sm={12} md={6}>
+  <Select
+    placeholder="Batch"
+    value={batch}
+    onChange={setBatch}
+    disabled={!course}
+    
+    style={{ width: "100%" }}
+  >
+    {batches.map((b) => (
+      <Option key={b}>{b}</Option>
+    ))}
+  </Select>
+</Col>
+
+      <Col xs={24} sm={12} md={6}>
         <Select
           placeholder="Branch"
           value={branch}
           onChange={setBranch}
-          disabled={!course}
+           disabled={!batch} 
           style={{ width: "100%" }}
         >
           {branches.map((b) => (

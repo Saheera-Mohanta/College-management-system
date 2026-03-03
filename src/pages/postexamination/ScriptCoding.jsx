@@ -14,8 +14,8 @@ const getPrefix = (course, branch) => {
   const c = course.toUpperCase();
   const b = branch.toUpperCase().replace(/\s+/g, "");
 
-  if (c === "MBA") return `M${b.substring(0, 3)}`;     // MBA HR → MHR
-  if (c === "BTECH") return `B${b.substring(0, 3)}`;  // BTECH CSE → BCSE
+  if (c === "MBA") return `M${b.substring(0, 3)}`; // MBA HR → MHR
+  if (c === "BTECH") return `B${b.substring(0, 3)}`; // BTECH CSE → BCSE
 
   return `${c.substring(0, 1)}${b.substring(0, 3)}`;
 };
@@ -33,13 +33,14 @@ const ScriptCoding = () => {
   const [branch, setBranch] = useState("");
   const [semester, setSemester] = useState("");
   const [subject, setSubject] = useState("");
+  const [batch, setBatch] = useState("");
+  const [batches, setBatches] = useState([]);
 
   const [rows, setRows] = useState([]);
   const [receiptInfo, setReceiptInfo] = useState(null);
 
   const [scripts, setScripts] = useState([]);
   const [codingLocked, setCodingLocked] = useState(false);
-
 
   /* 🔽 Load courses ONLY from locked receipts */
   useEffect(() => {
@@ -65,7 +66,6 @@ const ScriptCoding = () => {
     setBranches([...new Set(keys.map((k) => k.split("|")[1]))]);
   }, [course]);
 
-  /* 🔽 Semester filter */
   useEffect(() => {
     if (!course || !branch) return;
 
@@ -76,104 +76,116 @@ const ScriptCoding = () => {
       k.startsWith(`${course}|${branch}|`),
     );
 
-    setSemesters([...new Set(keys.map((k) => k.split("|")[2]))]);
+    const uniqueBatches = [...new Set(keys.map((k) => k.split("|")[2]))];
+    setBatches(uniqueBatches);
   }, [course, branch]);
 
-  /* 🔽 Subject filter */
+  /* 🔽 Semester filter */
   useEffect(() => {
-    if (!course || !branch || !semester) return;
+    if (!course || !branch || !batch) return;
 
     const receiptData =
       JSON.parse(localStorage.getItem("answerScriptReceipt")) || {};
 
     const keys = Object.keys(receiptData).filter((k) =>
-      k.startsWith(`${course}|${branch}|${semester}|`),
+      k.startsWith(`${course}|${branch}|${batch}|`),
     );
 
-    setSubjects([...new Set(keys.map((k) => k.split("|")[3]))]);
-  }, [course, branch, semester]);
+    setSemesters([...new Set(keys.map((k) => k.split("|")[3]))]);
+  }, [course, branch, batch]);
+
+  useEffect(() => {
+    if (!course || !branch || !batch || !semester || !subject) return;
+
+    const receiptData =
+      JSON.parse(localStorage.getItem("answerScriptReceipt")) || {};
+
+    const allocationData =
+      JSON.parse(localStorage.getItem("centreAllocations")) || [];
+
+    const key = `${course}|${branch}|${batch}|${semester}|${subject}`;
+    const receipt = receiptData[key];
+
+    if (!receipt || !receipt.readyForCoding) {
+      setRows([]);
+      setScripts([]);
+      setReceiptInfo(null);
+      return;
+    }
+
+    setReceiptInfo({ receiptStatus: "Ready", readyForCoding: true });
+
+    // 🔹 Centre allocations (REAL centres)
+    const centres = allocationData.filter(
+      (a) =>
+        a.course === course &&
+        a.branch === branch &&
+        a.batch === batch &&
+        a.semester === semester &&
+        a.subject === subject,
+    );
+
+    const tableRows = centres.map((c, idx) => ({
+      key: idx,
+      centre: c.centreName,
+      received: c.students.filter(Boolean).length,
+      coded: 0,
+      status: "Pending",
+    }));
+
+    setRows(tableRows);
+
+    // 🔹 Script generation
+    const prefix = getPrefix(course, branch);
+    let counter = 1;
+    const generated = [];
+
+    tableRows.forEach((r) => {
+      for (let i = 0; i < r.received; i++) {
+        generated.push({
+          scriptCode: `${prefix}${String(counter).padStart(5, "0")}`,
+          centre: r.centre,
+          status: "PENDING",
+        });
+        counter++;
+      }
+    });
+
+    setScripts(generated);
+  }, [course, branch, batch, semester, subject]);
 
   /* 🔽 Load receipt + validate + generate scripts */
-useEffect(() => {
-  if (!course || !branch || !semester || !subject) return;
+  useEffect(() => {
+    if (!course || !branch || !semester || !batch) return;
 
-  const key = `${course}|${branch}|${semester}|${subject}`;
+    const receiptData =
+      JSON.parse(localStorage.getItem("answerScriptReceipt")) || {};
 
-  const receiptData =
-    JSON.parse(localStorage.getItem("answerScriptReceipt")) || {};
-  const codingData =
-    JSON.parse(localStorage.getItem("answerScriptCoding")) || {};
-
-  /* 🔒 CASE 1: Coding already locked */
-  if (codingData[key]?.locked) {
-    message.info("Coding already completed & locked for this subject.");
-
-    setScripts(codingData[key].scripts);
-
-    setRows(
-      codingData[key].scripts.reduce((acc, s) => {
-        const found = acc.find((a) => a.centre === s.centre);
-        if (found) found.coded++;
-        else
-          acc.push({
-            key: acc.length,
-            centre: s.centre,
-            received: null,
-            coded: 1,
-            status: "Coded",
-          });
-        return acc;
-      }, []),
+    const keys = Object.keys(receiptData).filter((k) =>
+      k.startsWith(`${course}|${branch}|${batch}|${semester}|`),
     );
 
-    setCodingLocked(true);
-    return;
-  }
+    setSubjects([...new Set(keys.map((k) => k.split("|")[4]))]); // 👈 subject
+  }, [course, branch, semester, batch]);
 
-  /* 🔓 CASE 2: Fresh coding allowed */
-  const receipt = receiptData[key];
-  if (!receipt) return;
+  const handleReset = () => {
+  setCourse("");
+  setBranch("");
+  setBatch("");
+  setSemester("");
+  setSubject("");
 
-  setReceiptInfo(receipt);
+  setBatches([]);
+  setSemesters([]);
+  setSubjects([]);
 
-  if (!receipt.readyForCoding) {
-    message.error("Receipt has mismatch. Coding not allowed.");
-    setRows([]);
-    setScripts([]);
-    return;
-  }
-
-  /* 🔹 Summary rows */
-  const summaryRows = receipt.rows.map((r, i) => ({
-    key: i,
-    centre: r.centre,
-    received: r.received || 0,
-    coded: 0,
-    status: "Pending",
-  }));
-
-  setRows(summaryRows);
-
-  /* 🔹 Generate scripts with relatable prefix */
-  const prefix = getPrefix(course, branch); // 👈 IMPORTANT
-  let counter = 1;
-  const generatedScripts = [];
-
-  receipt.rows.forEach((r) => {
-    for (let i = 0; i < r.received; i++) {
-      generatedScripts.push({
-        scriptCode: `${prefix}-${String(counter).padStart(4, "0")}`,
-        centre: r.centre,
-        received: 1,
-        status: "PENDING",
-      });
-      counter++;
-    }
-  });
-
-  setScripts(generatedScripts);
+  setRows([]);
+  setScripts([]);
+  setReceiptInfo(null);
   setCodingLocked(false);
-}, [course, branch, semester, subject]);
+
+  message.success("Filters reset successfully");
+};
 
   /* 🔹 Code centre-wise */
   const handleCode = (key) => {
@@ -328,14 +340,20 @@ useEffect(() => {
             Answer Script Coding & Packet Preparation
           </h3>
 
-          <Button onClick={() => navigate(-1)} type="default">
-            ← Back
-          </Button>
+        <div style={{ display: "flex", gap: 8 }}>
+  <Button onClick={() => navigate(-1)} type="default">
+    ← Back
+  </Button>
+
+  <Button onClick={handleReset} danger>
+    Reset
+  </Button>
+</div>
         </div>
 
         {/* Filters */}
         <div className="row g-2 mb-3">
-          <div className="col-md-3">
+          <div className="col-md-2">
             <Select
               placeholder="Course"
               style={{ width: "100%" }}
@@ -357,7 +375,7 @@ useEffect(() => {
             </Select>
           </div>
 
-          <div className="col-md-3">
+          <div className="col-md-2">
             <Select
               placeholder="Branch"
               style={{ width: "100%" }}
@@ -372,6 +390,28 @@ useEffect(() => {
               }}
             >
               {branches.map((b) => (
+                <Option key={b} value={b}>
+                  {b}
+                </Option>
+              ))}
+            </Select>
+          </div>
+
+          <div className="col-md-2">
+            <Select
+              placeholder="Batch"
+              style={{ width: "100%" }}
+              value={batch}
+              disabled={!branch}
+              onChange={(v) => {
+                setBatch(v);
+                setSemester("");
+                setSubject("");
+                setRows([]);
+                setScripts([]);
+              }}
+            >
+              {batches.map((b) => (
                 <Option key={b} value={b}>
                   {b}
                 </Option>
