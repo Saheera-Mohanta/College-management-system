@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Card, Select, Button, Typography, message, Divider,  } from "antd";
+import { Card, Select, Button, Typography, message, Divider } from "antd";
 import { FileSearchOutlined } from "@ant-design/icons";
 
 const { Title, Text } = Typography;
@@ -9,7 +9,6 @@ const RevaluationApply = () => {
   const currentUser = JSON.parse(localStorage.getItem("currentUser"));
   const applications = JSON.parse(localStorage.getItem("applications")) || [];
   const examForms = JSON.parse(localStorage.getItem("examForms")) || [];
-  
 
   const student = applications.find(
     (s) => s.email === currentUser?.email
@@ -23,20 +22,17 @@ const RevaluationApply = () => {
   const [subjects, setSubjects] = useState([]);
 
   useEffect(() => {
-    const marksEntry = JSON.parse(localStorage.getItem("marksEntry")) || [];
-
     if (examForm?.subjects) {
-      // only show subjects which have marks
-      const eligible = examForm.subjects.filter((sub) =>
-        marksEntry.some(
-          (m) =>
-            m.rollNo === student.appId &&
-            m.subject === sub.name
-        )
-      );
-      setSubjects(eligible);
+      // fetch all subjects
+      setSubjects(examForm.subjects);
     }
-  }, [examForm, student]);
+  }, [examForm]);
+
+  // fetch already applied subjects
+  const appliedSubjects =
+    (JSON.parse(localStorage.getItem("revaluationApplications")) || [])
+      .filter((r) => r.rollNo === student?.appId)
+      .map((r) => r.subject);
 
   const applyRevaluation = () => {
     if (!subject) {
@@ -111,44 +107,38 @@ const RevaluationApply = () => {
 
             <Divider />
 
-          {/* STUDENT BASIC DETAILS */}
-<div className="border rounded-3 p-3 bg-white">
+            {/* STUDENT BASIC DETAILS */}
+            <div className="border rounded-3 p-3 bg-white">
+              <div className="row mb-2">
+                <div className="col-12 col-md-6">
+                  <span className="text-secondary">Name:</span>{" "}
+                  <span className="fw-semibold">{student.fullName}</span>
+                </div>
+                <div className="col-12 col-md-6">
+                  <span className="text-secondary">Roll No:</span>{" "}
+                  <span className="fw-semibold">{student.appId}</span>
+                </div>
+              </div>
 
-  {/* Row 1 */}
-  <div className="row mb-2">
-    <div className="col-12 col-md-6">
-      <span className="text-secondary">Name:</span>{" "}
-      <span className="fw-semibold">{student.fullName}</span>
-    </div>
+              <div className="row mb-2">
+                <div className="col-12 col-md-6">
+                  <span className="text-secondary">Course:</span>{" "}
+                  <span className="fw-semibold">{student.course}</span>
+                </div>
+                <div className="col-12 col-md-6">
+                  <span className="text-secondary">Branch:</span>{" "}
+                  <span className="fw-semibold">{examForm.branch}</span>
+                </div>
+              </div>
 
-    <div className="col-12 col-md-6">
-      <span className="text-secondary">Roll No:</span>{" "}
-      <span className="fw-semibold">{student.appId}</span>
-    </div>
-  </div>
+              <div className="row">
+                <div className="col-12 col-md-6">
+                  <span className="text-secondary">Semester:</span>{" "}
+                  <span className="fw-semibold">{examForm.semester}</span>
+                </div>
+              </div>
+            </div>
 
-  {/* Row 2 */}
-  <div className="row mb-2">
-    <div className="col-12 col-md-6">
-      <span className="text-secondary">Course:</span>{" "}
-      <span className="fw-semibold">{student.course}</span>
-    </div>
-
-    <div className="col-12 col-md-6">
-      <span className="text-secondary">Branch:</span>{" "}
-      <span className="fw-semibold">{examForm.branch}</span>
-    </div>
-  </div>
-
-  {/* Row 3 */}
-  <div className="row">
-   <div className="col-12 col-md-6">
-      <span className="text-secondary">Semester:</span>{" "}
-      <span className="fw-semibold">{examForm.semester}</span>
-    </div>
-  </div>
-
-</div>
             <Divider />
 
             {/* SUBJECT SELECT */}
@@ -160,7 +150,11 @@ const RevaluationApply = () => {
               style={{ width: "100%", marginTop: 8 }}
             >
               {subjects.map((s) => (
-                <Option key={s.code} value={s.name}>
+                <Option
+                  key={s.code}
+                  value={s.name}
+                  disabled={appliedSubjects.includes(s.name)} // ✅ disable already applied
+                >
                   {s.name}
                 </Option>
               ))}

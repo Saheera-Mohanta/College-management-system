@@ -31,6 +31,7 @@ const PacketPreparation = () => {
 
   const [course, setCourse] = useState("");
   const [branch, setBranch] = useState("");
+  const [batch, setBatch] = useState(""); // batch state
   const [semester, setSemester] = useState("");
   const [subject, setSubject] = useState("");
 
@@ -45,9 +46,23 @@ const PacketPreparation = () => {
 
   /* ================= LOAD DATA ================= */
   useEffect(() => {
-    setMappings(
-      JSON.parse(localStorage.getItem("studentScriptMappings")) || [],
+    // Fetch mappings from studentAnswerScripts
+    const scripts = JSON.parse(localStorage.getItem("studentAnswerScripts")) || [];
+    const allMappings = scripts.flatMap((s) =>
+      s.students.map((student) => ({
+        course: s.course,
+        branch: s.branch,
+        batch: s.batch,
+        semester: s.semester,
+        subject: s.subject,
+        rollNo: student.roll,
+        studentName: student.name,
+        scriptCode: student.script,
+        centre: student.centre,
+      }))
     );
+    setMappings(allMappings);
+
     setPackets(JSON.parse(localStorage.getItem("examinerPackets")) || []);
     setExaminers(JSON.parse(localStorage.getItem("examinerList")) || []);
   }, []);
@@ -57,18 +72,31 @@ const PacketPreparation = () => {
 
   /* ================= SEARCH ================= */
   const applyFilter = () => {
-    if (!course || !branch || !semester || !subject) {
+    if (!course || !branch || !batch || !semester || !subject) {
       message.error("Please select all filters");
       return;
     }
 
-    const data = mappings.filter(
+    // initial filter
+    let data = mappings.filter(
       (m) =>
         m.course === course &&
         m.branch === branch &&
+        m.batch === batch &&
         m.semester === semester &&
-        m.subject === subject,
+        m.subject === subject
     );
+
+    // exclude scripts already assigned in packets
+    const assignedScripts = packets.flatMap((p) => p.scripts.map((s) => s.scriptCode));
+    data = data.filter((s) => !assignedScripts.includes(s.scriptCode));
+
+    if (data.length === 0) {
+      message.error("All scripts for this selection are already assigned in packets.");
+      setFiltered([]);
+      setSearched(false);
+      return;
+    }
 
     setFiltered(data);
     setSearched(true);
@@ -77,8 +105,8 @@ const PacketPreparation = () => {
   /* ================= PACKET CODE ================= */
   const generatePacketCode = () => {
     const count = packets.length + 1;
-    return `PKT-${course}-${branch}-${semester}-${subject}-${String(
-      count,
+    return `PKT-${course}-${branch}-${batch}-${semester}-${subject}-${String(
+      count
     ).padStart(4, "0")}`;
   };
 
@@ -116,6 +144,7 @@ const PacketPreparation = () => {
       examiner: trimmedExaminer,
       course,
       branch,
+      batch,
       semester,
       subject,
       copiesAssigned: copyCount,
@@ -142,138 +171,168 @@ const PacketPreparation = () => {
     },
   ];
 
- return (
-  <Card bordered={false}>
-    {/* HEADER */}
-    <Row
-      justify="space-between"
-      align="middle"
-      gutter={[8, 8]}
-      style={{ flexWrap: "wrap" }}
-    >
-      <Title level={3}>📦 Packet Preparation (Examiner-wise)</Title>
-      <Row gutter={8}>
-        <Col>
-          <Button onClick={() => navigate("/teacher/view-packets")}>
-            View Packets
-          </Button>
+  return (
+    <Card bordered={false}>
+      {/* HEADER */}
+      <Row
+        justify="space-between"
+        align="middle"
+        gutter={[8, 8]}
+        style={{ flexWrap: "wrap" }}
+      >
+        <Title level={3}>📦 Packet Preparation (Examiner-wise)</Title>
+        <Row gutter={8}>
+          <Col>
+            <Button onClick={() => navigate("/teacher/view-packets")}>
+              View Packets
+            </Button>
+          </Col>
+          <Col>
+            <Button icon={<ArrowLeftOutlined />} onClick={() => navigate(-1)}>
+              Back
+            </Button>
+          </Col>
+        </Row>
+      </Row>
+
+      <Divider />
+
+      {/* FILTERS */}
+      <Row gutter={[12, 12]}>
+        <Col xs={24} sm={12} md={6}>
+          <Select
+            placeholder="Course"
+            onChange={setCourse}
+            style={{ width: "100%" }}
+          >
+            {uniq("course").map((v) => (
+              <Option key={v}>{v}</Option>
+            ))}
+          </Select>
         </Col>
-        <Col>
-          <Button icon={<ArrowLeftOutlined />} onClick={() => navigate(-1)}>
-            Back
-          </Button>
+
+        <Col xs={24} sm={12} md={6}>
+          <Select
+            placeholder="Branch"
+            onChange={setBranch}
+            style={{ width: "100%" }}
+          >
+            {uniq("branch").map((v) => (
+              <Option key={v}>{v}</Option>
+            ))}
+          </Select>
+        </Col>
+
+        <Col xs={24} sm={12} md={6}>
+          <Select
+            placeholder="Batch"
+            onChange={setBatch}
+            style={{ width: "100%" }}
+          >
+            {uniq("batch").map((v) => (
+              <Option key={v}>{v}</Option>
+            ))}
+          </Select>
+        </Col>
+
+        <Col xs={24} sm={12} md={6}>
+          <Select
+            placeholder="Semester"
+            onChange={setSemester}
+            style={{ width: "100%" }}
+          >
+            {uniq("semester").map((v) => (
+              <Option key={v}>{v}</Option>
+            ))}
+          </Select>
+        </Col>
+
+        <Col xs={24} sm={12} md={6}>
+          <Select
+            placeholder="Subject"
+            onChange={setSubject}
+            style={{ width: "100%" }}
+          >
+            {uniq("subject").map((v) => (
+              <Option key={v}>{v}</Option>
+            ))}
+          </Select>
         </Col>
       </Row>
-    </Row>
 
-    <Divider />
+      <Button
+        type="primary"
+        icon={<SearchOutlined />}
+        onClick={applyFilter}
+        block
+        style={{ marginTop: 16 }}
+      >
+        Search Scripts
+      </Button>
 
-    {/* FILTERS */}
-    <Row gutter={[12, 12]}>
-      <Col xs={24} sm={12} md={6}>
-        <Select placeholder="Course" onChange={setCourse} style={{ width: "100%" }}>
-          {uniq("course").map((v) => (
-            <Option key={v}>{v}</Option>
-          ))}
-        </Select>
-      </Col>
+      <Divider />
 
-      <Col xs={24} sm={12} md={6}>
-        <Select placeholder="Branch" onChange={setBranch} style={{ width: "100%" }}>
-          {uniq("branch").map((v) => (
-            <Option key={v}>{v}</Option>
-          ))}
-        </Select>
-      </Col>
+      {/* EXAMINER INPUT */}
+      <Row gutter={[12, 12]} style={{ marginTop: 16 }}>
+        <Col xs={24} sm={12} md={6}>
+          <Input
+            placeholder="Enter Examiner Name"
+            value={examiner}
+            onChange={(e) => setExaminer(e.target.value)}
+          />
+        </Col>
 
-      <Col xs={24} sm={12} md={6}>
-        <Select placeholder="Semester" onChange={setSemester} style={{ width: "100%" }}>
-          {uniq("semester").map((v) => (
-            <Option key={v}>{v}</Option>
-          ))}
-        </Select>
-      </Col>
+        <Col xs={24} sm={12} md={6}>
+          <Input
+            placeholder="No. of Copies"
+            type="number"
+            min={1}
+            value={copyCount}
+            onChange={(e) => setCopyCount(Number(e.target.value))}
+          />
+        </Col>
+      </Row>
 
-      <Col xs={24} sm={12} md={6}>
-        <Select placeholder="Subject" onChange={setSubject} style={{ width: "100%" }}>
-          {uniq("subject").map((v) => (
-            <Option key={v}>{v}</Option>
-          ))}
-        </Select>
-      </Col>
-    </Row>
+      {/* CREATE BUTTON */}
+      <Button
+        type="primary"
+        icon={<LockOutlined />}
+        onClick={createPacket}
+        block
+        style={{ width: 250, marginTop: 20 }}
+      >
+        Create & Lock Packet
+      </Button>
 
-    <Button
-      type="primary"
-      icon={<SearchOutlined />}
-      onClick={applyFilter}
-      block
-      style={{ marginTop: 16 }}
-    >
-      Search Scripts
-    </Button>
+      {/* PACKET INFO */}
+      {packetCode && (
+        <Badge.Ribbon text="PACKET CREATED" color="green">
+          <Card style={{ marginTop: 20 }}>
+            <Text strong>Packet Code:</Text> {packetCode}
+            <br />
+            <Text strong>Examiner:</Text> {examiner}
+            <br />
+            <Text strong>Copies Assigned:</Text> {copyCount}
+            <br />
+            <Text strong>Batch:</Text> {batch}
+          </Card>
+        </Badge.Ribbon>
+      )}
 
-    <Divider />
-
-    {/* EXAMINER INPUT */}
-    <Row gutter={[12, 12]} style={{ marginTop: 16 }}>
-      <Col xs={24} sm={12} md={6}>
-        <Input
-          placeholder="Enter Examiner Name"
-          value={examiner}
-          onChange={(e) => setExaminer(e.target.value)}
+      {/* TABLE */}
+      {searched && (
+        <Table
+          columns={columns}
+          dataSource={filtered}
+          rowKey="scriptCode"
+          scroll={{ x: "max-content" }}
+          pagination={false}
+          rowClassName={(_, i) => (i < copyCount ? "highlight-row" : "")}
+          style={{ marginTop: 24 }}
         />
-      </Col>
-
-      <Col xs={24} sm={12} md={6}>
-        <Input
-          placeholder="No. of Copies"
-          type="number"
-          min={1}
-          value={copyCount}
-          onChange={(e) => setCopyCount(Number(e.target.value))}
-        />
-      </Col>
-    </Row>
-
-    {/* CREATE BUTTON */}
-    <Button
-      type="primary"
-      icon={<LockOutlined />}
-      onClick={createPacket}
-      block
-      style={{ width: 250, marginTop: 20 }}
-    >
-      Create & Lock Packet
-    </Button>
-
-    {/* PACKET INFO */}
-    {packetCode && (
-      <Badge.Ribbon text="PACKET CREATED" color="green">
-        <Card style={{ marginTop: 20 }}>
-          <Text strong>Packet Code:</Text> {packetCode}
-          <br />
-          <Text strong>Examiner:</Text> {examiner}
-          <br />
-          <Text strong>Copies Assigned:</Text> {copyCount}
-        </Card>
-      </Badge.Ribbon>
-    )}
-
-    {/* TABLE */}
-    {searched && (
-      <Table
-        columns={columns}
-        dataSource={filtered}
-        rowKey="scriptCode"
-        scroll={{ x: "max-content" }}
-        pagination={false}
-        rowClassName={(_, i) => (i < copyCount ? "highlight-row" : "")}
-        style={{ marginTop: 24 }}
-      />
-    )}
-  </Card>
-);
+      )}
+    </Card>
+  );
 };
 
 export default PacketPreparation;
