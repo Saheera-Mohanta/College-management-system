@@ -23,7 +23,7 @@ import {
   CalculatorOutlined,
 } from "@ant-design/icons";
 import { Outlet, useNavigate } from "react-router-dom";
-import logo from "../../assets/images/logo.jpg";
+import logo from "../../assets/images/logo.png";
 
 const { Header, Sider, Content } = Layout;
 const { Title } = Typography;
@@ -75,7 +75,7 @@ export default function AppLayout({ theme, setTheme }) {
         >
           <img
             src={logo}
-            alt="MBM University"
+            alt="ABCUniversity"
             style={{
               width: collapsed ? 42 : 60,
               height: collapsed ? 42 : 60,
@@ -89,7 +89,7 @@ export default function AppLayout({ theme, setTheme }) {
         {/* MENU */}
         <Menu
           mode="inline"
-          theme={isDark ? "dark" : "light"}
+          theme={isDark ? "dark" : "dark"}
           style={{ height: "calc(100vh - 80px)", overflowY: "auto", background: "transparent", }}
         >
           {/* DASHBOARD */}
@@ -635,7 +635,7 @@ export default function AppLayout({ theme, setTheme }) {
             level={isMobile ? 5 : 4}
             style={{ margin: 0, color: isDark ? "#fff" : "#001529" }}
           >
-            MBM University
+            ABC University
           </Title>
 
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>

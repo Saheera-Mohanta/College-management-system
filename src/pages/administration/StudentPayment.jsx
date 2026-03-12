@@ -128,12 +128,12 @@ const StudentPayment = () => {
     // 🏫 UNIVERSITY HEADER
     doc.setFont("helvetica", "bold");
     doc.setFontSize(18);
-    doc.text("M.B.M. UNIVERSITY", 105, 20, { align: "center" });
+    doc.text("A.B.C UNIVERSITY", 105, 20, { align: "center" });
 
     doc.setFont("helvetica", "normal");
     doc.setFontSize(11);
     doc.text(
-      "Mugneeram Bangur Memorial University\nAir Force Area, Ratanada, Jodhpur - 342011, Rajasthan, India\nPhone: +91-94142-84352 | Email: admissions@mbm.ac.in",
+      "ABC University\nAir Force Area, Ratanada, Jodhpur - 342011, Rajasthan, India\nPhone: +91-94142-84352 | Email: admissions@mbm.ac.in",
       105,
       28,
       { align: "center" }

@@ -235,7 +235,7 @@ export default function TRSheet() {
                 {/* HEADER */}
                 <div style={{ textAlign: "center" }}>
                     <Title level={3} style={{ marginBottom: 0 }}>
-                        MBM UNIVERSITY
+                        ABC UNIVERSITY
                     </Title>
                     <Text>Office of the Controller of Examinations</Text>
                     <Divider />

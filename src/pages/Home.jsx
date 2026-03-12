@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import loginBg from "../assets/images/admin-bg.jpeg";
-import logo from "../assets/images/logo.jpg";
+import logo from "../assets/images/logo.png";
 import NewApplication from "./students/NewApplication";
+import Footer from "../components/Footer";
 
-export default function Home({ theme, setTheme }) {
+export default function Home() {
   const navigate = useNavigate();
   const [showForm, setShowForm] = useState(false);
 
@@ -14,167 +14,214 @@ export default function Home({ theme, setTheme }) {
     }
   };
 
-  const toggleTheme = () => {
-    setTheme(theme === "dark" ? "light" : "dark");
-  };
-
   return (
     <>
-      {/* ================= MAIN HOME PAGE ================= */}
+      {/* HERO SECTION */}
+
       <div
         className="container-fluid p-0"
         style={{
           minHeight: "100vh",
-          backgroundImage: `url(${loginBg})`,
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-          position: "relative",
-          transition: "all 0.3s",
+          background: "linear-gradient(135deg,#0f172a,#1e293b,#020617)",
         }}
       >
-        {/* Overlay */}
-        <div
-          className="position-absolute top-0 start-0 w-100 h-100"
-          style={{ backgroundColor: theme === "dark" ? "rgba(5,20,35,0.85)" : "rgba(255,255,255,0.2)" }}
-        />
 
-        {/* Navbar */}
+        {/* NAVBAR */}
+
         <nav
-          className={`navbar navbar-expand-lg navbar-${theme === "dark" ? "dark" : "light"} position-relative`}
+          className="navbar navbar-expand-lg navbar-dark py-3"
           style={{
-            zIndex: 3,
-            background: theme === "dark" ? "rgba(10,25,45,0.55)" : "rgba(255,255,255,0.6)",
-            backdropFilter: "blur(12px)",
-            boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
-            borderBottom: theme === "dark" ? "1px solid rgba(255,255,255,0.1)" : "1px solid rgba(0,0,0,0.1)",
+            borderBottom: "1px solid rgba(255,255,255,0.25)",
+            boxShadow: "0 2px 10px rgba(255,255,255,0.08)",
           }}
         >
-          <div className="container-fluid px-4 py-3 d-flex justify-content-between align-items-center">
-            {/* Logo */}
-            <div className="d-flex align-items-center gap-2">
+          <div className="container">
+
+            <a className="navbar-brand d-flex align-items-center gap-2">
+
               <img
                 src={logo}
-                alt="MBM ERP Logo"
-                width="70"
-                height="70"
-                className="rounded-circle p-1"
+                alt="logo"
                 style={{
-                  backgroundColor: theme === "dark" ? "#fff" : "#041a2b",
-                  transition: "all 0.3s",
+                  width: "50px",
+                  height: "50px",
+                  borderRadius: "50%",
                 }}
               />
-              <span className={`fw-bold fs-4 ${theme === "dark" ? "text-white" : "text-dark"}`}>
-                MBM UNIVERSITY
+
+              <span className="fw-bold text-white">
+                ABC UNIVERSITY
               </span>
+
+            </a>
+
+            <button
+              className="navbar-toggler"
+              data-bs-toggle="collapse"
+              data-bs-target="#navbar"
+            >
+              <span className="navbar-toggler-icon"></span>
+            </button>
+
+            <div
+              className="collapse navbar-collapse justify-content-end"
+              id="navbar"
+            >
+
+              <div className="d-flex gap-3">
+
+                <button
+                  className="btn btn-outline-light"
+                  onClick={() => navigate("/login")}
+                >
+                  Sign In
+                </button>
+
+                <button
+                  className="btn text-white"
+                  style={{
+                    background:
+                      "linear-gradient(45deg,#4f46e5,#3b82f6)",
+                  }}
+                  onClick={() => navigate("/register")}
+                >
+                  Sign Up
+                </button>
+
+              </div>
+
             </div>
 
-            {/* Right Buttons */}
-            <div className="d-flex gap-3 align-items-center">
-              <button
-                className={`btn ${theme === "dark" ? "btn-outline-light" : "btn-outline-dark"} fw-bold`}
-                onClick={() => navigate("/login")}
-              >
-                Log in
-              </button>
-              <button
-                className="btn px-4 rounded-pill text-white"
-                style={{ backgroundColor: "#00a3ff" }}
-                onClick={() => navigate("/register")}
-              >
-                Get started
-              </button>
-              {/* Theme Toggle */}
-              <button
-                className={`btn btn-sm ${theme === "dark" ? "btn-light" : "btn-dark"} rounded-circle`}
-                onClick={toggleTheme}
-                title="Toggle Dark/Light Mode"
-              >
-                {theme === "dark" ? "🌞" : "🌙"}
-              </button>
-            </div>
           </div>
         </nav>
 
-        {/* Hero Section */}
-        <div className="container position-relative text-white" style={{ zIndex: 2 }}>
-          <div className="row min-vh-100 align-items-center">
-            {/* LEFT */}
-            <div className="col-lg-6">
-              <h1 className="display-4 fw-bold">MBM UNIVERSITY</h1>
-              <p className="fs-5 text-light mt-3">
-                MBM University ERP System simplifies admissions, academics, and administration.
+
+        {/* HERO CONTENT */}
+
+        <div className="container py-5">
+
+          <div className="row align-items-center gy-5">
+
+            {/* LEFT CONTENT */}
+
+            <div className="col-lg-6 text-white heroText">
+
+              <span
+                className="px-3 py-2 rounded-pill small"
+                style={{
+                  background: "rgba(255,255,255,0.1)",
+                }}
+              >
+                University ERP Platform
+              </span>
+
+              <h1 className="fw-bold display-4 mt-4 heroHeading">
+
+                Digital Solutions for
+                <br />
+                Your University
+
+              </h1>
+
+              <p className="text-light mt-3">
+
+                ABC University ERP simplifies admissions,
+                academics, examinations and administration
+                with a single integrated digital platform.
+
               </p>
 
               <div className="d-flex gap-3 mt-4">
-                <button className="btn btn-danger btn-lg px-4" onClick={() => navigate("/login")}>
-                  Get Started
+
+                <button
+                  className="btn btn-primary btn-lg"
+                  onClick={() => navigate("/login")}
+                >
+                  Get Started →
                 </button>
-                <button className="btn btn-outline-light btn-lg px-4" onClick={() => navigate("/register")}>
+
+                <button
+                  className="btn btn-outline-light btn-lg"
+                  onClick={() => navigate("/register")}
+                >
                   Apply Now
                 </button>
+
               </div>
+
             </div>
 
-            {/* RIGHT BOX */}
-            <div className="col-lg-6">
+
+            {/* ERP MODULE CARD */}
+
+            <div className="col-lg-6 heroCard">
+
               <div
-                className="p-5 rounded-4 shadow-lg border border-secondary"
+                className="p-4 rounded-4 shadow-lg"
                 style={{
-                  backgroundColor: theme === "dark" ? "#041a2b" : "#f8f9fa",
-                  minHeight: "420px",
-                  transition: "all 0.3s",
+                  background: "rgba(255,255,255,0.05)",
+                  backdropFilter: "blur(12px)",
+                  border: "1px solid rgba(255,255,255,0.1)",
                 }}
               >
-                <div className="d-flex justify-content-between mb-4 border-bottom pb-2">
-                  <span className={`badge ${theme === "dark" ? "bg-primary" : "bg-info"} fs-6`}>
-                    ERP MODULES
-                  </span>
-                  <span className={`small ${theme === "dark" ? "text-secondary" : "text-dark"}`}>
+
+                <div className="d-flex justify-content-between mb-3 border-bottom border-secondary pb-2">
+
+                  <h5 className="text-white mb-0">
+                    ERP Modules
+                  </h5>
+
+                  <small className="text-secondary">
                     Click to Preview
-                  </span>
+                  </small>
+
                 </div>
 
-                <ul className="list-unstyled mt-4">
-                  {[
-                    "Admission Form",
-                    "Student Information System",
-                    "Examination & Results",
-                    "Fees & Accounts",
-                    "Reports & Analytics",
-                  ].map((item, index) => (
-                    <li
-                      key={index}
-                      className="mb-3 p-3 rounded"
-                      style={{
-                        background: theme === "dark" ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.05)",
-                        cursor: "pointer",
-                        transition: "all 0.3s",
-                      }}
-                      onMouseEnter={(e) =>
-                        (e.currentTarget.style.background = theme === "dark" ? "rgba(0,123,255,0.2)" : "rgba(0,123,255,0.1)")
-                      }
-                      onMouseLeave={(e) =>
-                        (e.currentTarget.style.background = theme === "dark" ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.05)")
-                      }
-                      onClick={() => handleFeatureClick(item)}
-                    >
-                      {item}
-                    </li>
-                  ))}
-                </ul>
+                {[
+                  "Admission Form",
+                  "Student Information System",
+                  "Examination & Results",
+                  "Fees & Accounts",
+                  "Reports & Analytics",
+                ].map((item, index) => (
+
+                  <div
+                    key={index}
+                    className="p-3 mb-3 rounded moduleCard"
+                    style={{
+                      background: "rgba(201, 190, 190, 0.07)",
+                      cursor: "pointer",
+                      color:"white",
+                    }}
+                    onClick={() => handleFeatureClick(item)}
+                  >
+
+                    {item}
+
+                  </div>
+
+                ))}
+
               </div>
+
             </div>
+
           </div>
+
         </div>
+
       </div>
 
-      {/* ================= POPUP MODAL ================= */}
+
+      {/* ADMISSION MODAL */}
+
       {showForm && (
+
         <div
           style={{
             position: "fixed",
             inset: 0,
-            background: "rgba(0,0,0,0.75)",
+            background: "rgba(0,0,0,0.85)",
             zIndex: 9999,
             display: "flex",
             justifyContent: "center",
@@ -182,23 +229,45 @@ export default function Home({ theme, setTheme }) {
             padding: "20px",
           }}
         >
-          <div className="erp-modal">
-            {/* Modal Header */}
-            <div className="erp-modal-header d-flex justify-content-between align-items-center">
-              <h5 className="mb-0 text-white">Admission Form</h5>
 
-              <button className="btn btn-sm btn-danger" onClick={() => setShowForm(false)}>
+          <div
+            style={{
+              width: "100%",
+              maxWidth: "900px",
+              maxHeight: "90vh",
+              overflowY: "auto",
+              background: "#0f172a",
+              borderRadius: "12px",
+            }}
+          >
+
+            <div className="d-flex justify-content-between p-3 border-bottom border-secondary">
+
+              <h5 className="text-white mb-0">
+                Admission Form
+              </h5>
+
+              <button
+                className="btn btn-danger btn-sm"
+                onClick={() => setShowForm(false)}
+              >
                 ✕
               </button>
+
             </div>
 
-            {/* Modal Body */}
-            <div className="erp-modal-body">
+            <div className="p-3">
               <NewApplication />
             </div>
+
           </div>
+
         </div>
+
       )}
+
+      <Footer />
+
     </>
   );
 }

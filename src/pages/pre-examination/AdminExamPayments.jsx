@@ -19,7 +19,7 @@ import {
   CheckCircleOutlined,
 } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
-import logo from "../../assets/images/logo.jpg";
+import logo from "../../assets/images/logo.png";
 
 const { Title, Text } = Typography;
 
@@ -262,9 +262,9 @@ const AdminExamForms = () => {
 
               <Col span={12} style={{ textAlign: "center" }}>
                 <Title level={3} style={{ marginBottom: 0 }}>
-                  MBM University
+                  ABC University
                 </Title>
-                <Text>Jodhpur, Rajasthan – 342001</Text>
+                <Text>Jamshedpur, Jharkhand – 831001</Text>
                 <br />
                 <Text strong>ADMIT CARD</Text>
               </Col>
@@ -296,7 +296,7 @@ const AdminExamForms = () => {
               <Col span={12}>
                 <Text strong>Application ID:</Text> {selectedRecord.appId}
                 <br />
-                <Text strong>Examination Centre:</Text> MBM University Campus
+                <Text strong>Examination Centre:</Text> ABC University Campus
                 <br />
                 <Text strong>Room No:</Text> A-102
               </Col>

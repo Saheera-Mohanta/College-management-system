@@ -90,7 +90,7 @@ export default function StudentDashboard() {
           Welcome, {student.fullName}
         </Title>
         <Text style={{ color: "#e0e0ff", fontSize: 16 }}>
-          Student Dashboard – MBM University
+          Student Dashboard – ABC University
         </Text>
 
         <div style={{ marginTop: 12 }}>

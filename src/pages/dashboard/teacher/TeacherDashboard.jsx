@@ -51,7 +51,7 @@ export default function TeacherDashboard() {
         </Title>
 
         <Text style={{ color: "#d6e4ff", fontSize: 16 }}>
-          Teacher Dashboard – MBM University
+          Teacher Dashboard – ABC University
         </Text>
 
         <div style={{ marginTop: 12 }}>

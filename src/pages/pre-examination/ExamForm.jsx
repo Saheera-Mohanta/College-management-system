@@ -156,7 +156,7 @@ const ExamForm = () => {
       {/* ===== COLLEGE HEADER ===== */}
       <div style={{ textAlign: "center" }}>
         <Title level={3} style={{ marginBottom: 0 }}>
-          MBM University
+          ABC University
         </Title>
         <Text type="secondary">Jodhpur, Rajasthan – 342001</Text>
 

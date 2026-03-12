@@ -23,7 +23,7 @@ export default function AdminDashboard() {
         }}
       >
         <Title level={2} style={{ color: "#fff", marginBottom: 6 }}>
-          MBM University – Admin Dashboard
+          ABC University – Admin Dashboard
         </Title>
         <Text style={{ color: "#e0e0ff", fontSize: 16 }}>
           University ERP Control Panel

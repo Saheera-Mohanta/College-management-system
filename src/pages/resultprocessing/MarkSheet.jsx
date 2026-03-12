@@ -263,14 +263,14 @@ const MarkSheet = () => {
                         <Row justify="center" align="middle" style={{ marginTop: 12, gap: 12 }}>
                             <img
                                 src="/mbm-logo.png"
-                                alt="MBM University Logo"
+                                alt="ABC University Logo"
                                 style={{ width: 45, height: 45, objectFit: "contain" }}
                             />
                             <Title
                                 level={3}
                                 style={{ margin: 0, color: "#003a8c", fontWeight: "bold", fontSize: 16 }}
                             >
-                                Mugneeram Bangur Memorial University, Jodhpur
+                            ABC University, Jamshedpur
                             </Title>
                         </Row>
 

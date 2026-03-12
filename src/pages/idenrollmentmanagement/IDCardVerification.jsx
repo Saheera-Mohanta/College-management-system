@@ -228,7 +228,7 @@ export default function IdCardApproval() {
                   fontSize: 18,
                 }}
               >
-                MBM University
+                ABC University
               </div>
 
               <div style={{ display: "flex", padding: 20, gap: 16 }}>
@@ -313,14 +313,14 @@ export default function IdCardApproval() {
 
               <div style={{ padding: 16, fontSize: 13 }}>
                 <p><b>Emergency Contact:</b> +91-XXXXXXXXXX</p>
-                <p><b>University Address:</b> MBM University, Jodhpur</p>
+                <p><b>University Address:</b> ABC University, Jamshedpur, Jharkhand – 831001</p>
                 <ul>
                   <li>Carry this card inside campus</li>
                   <li>Non-transferable</li>
                   <li>Report if lost</li>
                 </ul>
                 <p style={{ textAlign: "center", marginTop: 20 }}>
-                  Property of MBM University
+                  Property of ABC University
                 </p>
               </div>
             </div>
